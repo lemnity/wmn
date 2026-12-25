@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { UrgentPanel } from './UrgentPanel'
 
 export const metadata: Metadata = {
-  title: 'Срочно — Скоро встреча',
+  title: 'Срочно — Мама рядом',
   description: 'Скорая 103, единый номер 112 и телефон вашего роддома. Работает без интернета.',
 }
 

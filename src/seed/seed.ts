@@ -5,6 +5,7 @@ import { dueDateFromWeek, localToday } from '@/lib/pregnancy'
 import { DAILY, TIP_SOURCE } from './data/daily'
 import { EXCURSIONS, MATERNITIES, WASHING } from './data/maternities'
 import { BAG_ITEMS, EVENTS, MEDIA_CONTENT, RED_FLAGS, SUPPORT_CONTACTS } from './data/reference'
+import { SPECIALISTS } from './data/specialists'
 import { POSTPARTUM_WEEKS, PREGNANCY_WEEKS, type WeekSeed } from './data/weeks'
 import { atLocalTime, dayFromToday, draft, richText, Seeder, type SeedStats } from './helpers'
 
@@ -182,6 +183,18 @@ export async function seed(payload: Payload): Promise<SeedStats> {
   }
   for (const m of MEDIA_CONTENT) {
     await s.upsert('media-content', { title: { equals: m.title } }, m)
+  }
+
+  // --- Помогающие специалисты (вымышленные) ---
+  for (const { verifiedDaysAgo, ...sp } of SPECIALISTS) {
+    await s.upsert(
+      'specialists',
+      { slug: { equals: sp.slug } },
+      {
+        ...sp,
+        verifiedAt: verifiedDaysAgo === null ? null : dayFromToday(-verifiedDaysAgo, today).toISOString(),
+      },
+    )
   }
 
   // --- Пользователи (пароль — только из SEED_PASSWORD) ---

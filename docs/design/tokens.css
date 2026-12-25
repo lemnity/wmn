@@ -1,9 +1,9 @@
 /*
- * Дизайн-токены «Скоро встреча» (рабочее название), Tailwind CSS v4. Версия 2 (26.12.2026):
- * стилистика по референсу заказчика — фиолетовая шапка-блок, белая «шторка», группы списков как в iOS.
- * v1 «Тёплый лён и уральская хвоя» заменена (см. art-direction.md, раздел «История»).
+ * Дизайн-токены «Мама рядом» (Челябинск и область), Tailwind CSS v4. Версия 3 (26.12.2026):
+ * «бежевый основной, фиолетовый акцент» — бежевая шапка-блок, кремовый фон, белые группы как в iOS,
+ * фиолетовый только для действий. v1 «лён и хвоя» и v2 «фиолетовая шапка» заменены (art-direction.md, «История»).
  * Семантические имена сохранены: canvas, surface, accent, on-accent… — экраны не нужно переписывать.
- * Новые токены: --color-hero, --color-on-hero, --color-on-hero-muted.
+ * Токены шапки: --color-hero, --color-on-hero, --color-on-hero-muted, --color-brand-mark (знак логотипа на шапке).
  * Рабочая копия подключена в src/app/(frontend)/styles.css — держать файлы одинаковыми.
  *
  * ПРАВИЛО: --color-urgent* используется ТОЛЬКО для кнопки «Срочно» и раздела «Красные флаги».
@@ -11,33 +11,36 @@
  */
 
 @theme {
-  /* ---------- Цвета: светлая тема (по умолчанию) ---------- */
+  /* ---------- Цвета: светлая тема (по умолчанию) — v3 «бежевый основной, фиолетовый акцент» ---------- */
 
-  /* Фоны и поверхности: светло-серый фон, белые группы и «шторка» */
-  --color-canvas: #F0F0F2;          /* фон экрана под шторкой */
-  --color-surface: #FFFFFF;         /* группы списков, плитки, шторка, листы */
-  --color-surface-sunken: #E6E5EA;  /* поле поиска, скелетоны, нажатая строка */
-  --color-line: #E3E2E8;            /* разделители строк в группах (декоративные) */
-  --color-border: #8A8794;          /* границы полей и контролов: 3.52 на surface, 3.09 на canvas */
+  /* Фоны: тёплый кремовый фон, белые группы и плитки */
+  --color-canvas: #FAF5EF;          /* фон экрана и «шторки» */
+  --color-surface: #FFFFFF;         /* группы списков, плитки, листы */
+  --color-surface-sunken: #F1E9E0;  /* поле поиска, скелетоны, нажатая строка */
+  --color-line: #EDE3D8;            /* разделители строк (декоративные) */
+  --color-border: #8F807A;          /* границы полей: 3.79 на surface, 3.50 на canvas */
 
-  /* Текст */
-  --color-ink: #1C1B22;             /* 17.08 на surface, 15.01 на canvas */
-  --color-ink-muted: #5E5B68;       /* 6.62 на surface, 5.82 на canvas, 5.28 на sunken */
+  /* Текст: тёплый тёмно-коричневый */
+  --color-ink: #2B221E;             /* 15.55 на surface, 14.35 на canvas */
+  --color-ink-muted: #665650;       /* 6.97 на surface, 6.43 на canvas, 5.80 на sunken */
   --color-ink-inverse: #FFFFFF;
 
-  /* Акцент: фиолетовый референса — кнопки, иконки строк, ссылки, активная вкладка */
-  --color-accent: #7D4DB5;          /* белый на нём 5.83; на surface 5.83, на canvas 5.12 */
+  /* Акцент: фиолетовый — кнопки, ссылки, иконки строк, активная вкладка, переключатели, фокус.
+     Большими площадями не заливать. */
+  --color-accent: #7D4DB5;          /* белый на нём 5.83; на surface 5.83, на canvas 5.38, на hero 4.62 */
   --color-accent-strong: #6B3FA6;   /* pressed; белый 7.27 */
-  --color-accent-soft: #EFE7F8;     /* выбранный чип; accent на нём 4.85, ink 14.20 */
+  --color-accent-soft: #EFE7F8;     /* выбранный чип; accent на нём 4.85 */
   --color-on-accent: #FFFFFF;
 
-  /* Шапка-блок (hero): цветная плашка во всю ширину с белым текстом */
-  --color-hero: #7D4DB5;            /* белый 5.83 */
-  --color-on-hero: #FFFFFF;
-  --color-on-hero-muted: #EDE4F8;   /* вторичный текст на шапке, 4.74 */
+  /* Основной цвет — бежевый: шапка-блок (hero) в родстве с фоном логотипа */
+  --color-hero: #F3E2D3;
+  --color-on-hero: #5A3A2E;         /* коричневый логотипа, 8.00 на hero */
+  --color-on-hero-muted: #74503F;   /* 5.61 на hero */
+  /* Знак логотипа на шапке: углублённая терракота (3.38 на hero) — фирменная #D9967A там теряется (1.94) */
+  --color-brand-mark: #B5654A;
 
   /* Вторичный: инфо, мероприятия, ИИ-чат, этап «после родов» */
-  --color-secondary: #2F5F8A;       /* 6.72 на surface; белый на нём 6.72 */
+  --color-secondary: #2F5F8A;       /* 6.72 на surface, 6.20 на canvas; белый на нём 6.72 */
   --color-secondary-soft: #E4ECF5;  /* secondary на нём 5.64 */
   --color-on-secondary: #FFFFFF;
 
@@ -46,12 +49,12 @@
   --color-success-soft: #E5F0E3;    /* success на нём 5.46 */
 
   /* Предупреждение «мойка» */
-  --color-wash-warning: #8A6100;       /* 5.54 на surface */
+  --color-wash-warning: #8A6100;       /* 5.54 на surface, 5.11 на canvas */
   --color-wash-warning-ink: #6B4A00;   /* 7.04 на soft */
   --color-wash-warning-soft: #FBEFCF;
 
-  /* СРОЧНО / Красные флаги — зарезервировано, не меняется при смене стилистики */
-  --color-urgent: #B3261E;             /* белый 6.54; на surface 6.54, на canvas 5.74 */
+  /* СРОЧНО / Красные флаги — зарезервировано */
+  --color-urgent: #B3261E;             /* белый 6.54; на surface 6.54, на canvas 6.03, на hero 5.18 */
   --color-urgent-strong: #A1302A;
   --color-urgent-soft: #FCE9E7;
   --color-urgent-ink: #8C1D17;         /* 7.79 на urgent-soft */
@@ -93,10 +96,10 @@
   --radius-pill: 999px;    /* кнопки, чипы, «Срочно» */
 
   /* ---------- Тени: нейтральные, мягкие ---------- */
-  --shadow-xs: 0 1px 2px rgb(28 27 34 / 0.06);
-  --shadow-card: 0 1px 2px rgb(28 27 34 / 0.04), 0 2px 8px rgb(28 27 34 / 0.05);
-  --shadow-raised: 0 2px 4px rgb(28 27 34 / 0.08), 0 8px 20px rgb(28 27 34 / 0.12);
-  --shadow-sheet: 0 -4px 24px rgb(28 27 34 / 0.14);
+  --shadow-xs: 0 1px 2px rgb(43 34 30 / 0.06);
+  --shadow-card: 0 1px 2px rgb(43 34 30 / 0.04), 0 2px 8px rgb(90 58 46 / 0.07);
+  --shadow-raised: 0 2px 4px rgb(43 34 30 / 0.08), 0 8px 20px rgb(90 58 46 / 0.12);
+  --shadow-sheet: 0 -4px 24px rgb(43 34 30 / 0.14);
 
   /* ---------- Движение ---------- */
   --ease-calm: cubic-bezier(0.2, 0, 0, 1);
@@ -108,24 +111,26 @@
 /* ---------- Тёмная тема ---------- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-canvas: #121116;
-    --color-surface: #1C1B22;
-    --color-surface-sunken: #26252D;
-    --color-line: #2E2D36;
-    --color-border: #7E7B88;          /* 4.13 на surface */
+    /* Тёплая тёмно-коричневая тема с фиолетовым акцентом */
+    --color-canvas: #1A1411;
+    --color-surface: #241C18;
+    --color-surface-sunken: #2E2420;
+    --color-line: #382C26;
+    --color-border: #857670;          /* 3.84 на surface */
 
-    --color-ink: #E8E8EC;             /* 15.38 на canvas */
-    --color-ink-muted: #B6B3C0;       /* 8.30 на surface, 7.36 на sunken */
+    --color-ink: #ECE4DE;             /* 14.51 на canvas */
+    --color-ink-muted: #BCAEA6;       /* 7.77 на surface, 7.01 на sunken */
     --color-ink-inverse: #1A1023;
 
-    --color-accent: #C4A8EC;          /* 8.26 на surface; текст на нём #1A1023 8.89 */
+    --color-accent: #C4A8EC;          /* 8.10 на surface; текст на нём #1A1023 8.89 */
     --color-accent-strong: #D5C0F2;
-    --color-accent-soft: #2D2440;     /* accent на нём 7.07 */
+    --color-accent-soft: #33264A;     /* accent на нём 6.70 */
     --color-on-accent: #1A1023;
 
-    --color-hero: #4A2B78;            /* белый 11.01 */
-    --color-on-hero: #FFFFFF;
-    --color-on-hero-muted: #E2D6F3;
+    --color-hero: #3A2A22;
+    --color-on-hero: #F3E2D3;         /* 10.84 */
+    --color-on-hero-muted: #D2BBA9;   /* 7.44 */
+    --color-brand-mark: #E8B49A;      /* 7.45 */
 
     --color-secondary: #9DB8D6;
     --color-secondary-soft: #22303E;
@@ -156,7 +161,7 @@
 }
 
 /* ---------- Тихий режим ----------
- * .quiet на <html>: графитовая палитра без фиолетового, эмодзи скрыты (.quiet .emoji / in-[.quiet]:hidden).
+ * .quiet на <html>: графитовая палитра без бежевого и фиолетового, эмодзи скрыты (.quiet .emoji / in-[.quiet]:hidden).
  * Красный «Срочно» НЕ приглушается.
  */
 .quiet {
@@ -178,6 +183,7 @@
   --color-hero: #4F5B66;            /* белый 6.95 */
   --color-on-hero: #FFFFFF;
   --color-on-hero-muted: #E2E4E7;   /* 5.46 */
+  --color-brand-mark: #FFFFFF;
 
   --color-secondary: #4F5B66;
   --color-secondary-soft: #E6E8EA;
@@ -213,6 +219,7 @@
     --color-hero: #353B42;            /* белый 11.32 */
     --color-on-hero: #FFFFFF;
     --color-on-hero-muted: #D5D9DD;
+    --color-brand-mark: #FFFFFF;
 
     --color-secondary: #AAB4BE;
     --color-secondary-soft: #2B3035;

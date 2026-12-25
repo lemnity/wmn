@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { mockPostpartumRedFlags, mockRedFlags } from '../mock'
 import { RedFlagCard } from '../safety/RedFlagCard'
 import { bottomNav } from '../shell/nav'
+import { Logo } from '../shell/Logo'
 import { UrgentButton } from '../shell/UrgentButton'
 import { MATERNITY_PHONE_KEY } from '../shell/phone'
 import {
@@ -109,6 +110,24 @@ export function KitShowcase() {
         </Card>
       </header>
 
+      <Section id="kit-logo" title="Логотип">
+        <Row label="color — светлые экраны (вход, ошибки)">
+          <div className="w-full rounded-md bg-surface p-4">
+            <Logo variant="color" tagline="always" href={null} />
+          </div>
+        </Row>
+        <Row label="header — бежевая шапка (по умолчанию; в тёмной теме и тихом режиме перекрашивается токенами)">
+          <div className="w-full rounded-md bg-hero p-4">
+            <Logo tagline="always" href={null} />
+          </div>
+        </Row>
+        <Row label="white — на фиолетовых плашках и фото">
+          <div className="w-full rounded-md bg-accent p-4">
+            <Logo variant="white" tagline="always" href={null} />
+          </div>
+        </Row>
+      </Section>
+
       <Section id="kit-urgent" title="Срочно">
         <Row label="В шапке — компактная пилюля 44px (см. вверху экрана). Крупный вариант 56px:">
           <UrgentButton size="block" />
@@ -143,7 +162,7 @@ export function KitShowcase() {
           </Button>
           <Button disabled>Недоступно</Button>
         </Row>
-        <Row label="inverse — белая pill на цветной шапке">
+        <Row label="inverse — главная кнопка на бежевой шапке (фиолетовая pill с тенью)">
           <div className="w-full rounded-md bg-hero p-4">
             <Button variant="inverse" size="lg" fullWidth icon={<CalendarDays aria-hidden="true" className="size-5" />}>
               Моя неделя

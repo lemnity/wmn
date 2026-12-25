@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { listBagItems } from '@/data/content'
 
 export const metadata: Metadata = {
-  title: 'Сумка в роддом: чек-лист — Скоро встреча',
+  title: 'Сумка в роддом: чек-лист — Мама рядом',
   description: 'Документы, вещи для вас и для ребёнка, на выписку. Отметки сохраняются на телефоне.',
 }
 

@@ -1,5 +1,8 @@
 import * as migration_20261225_210049_initial from './20261225_210049_initial';
 import * as migration_20261225_211105_daily_tips_unique_day from './20261225_211105_daily_tips_unique_day';
+import * as migration_20261225_213153_excursion_requests_slot_consent from './20261225_213153_excursion_requests_slot_consent';
+import * as migration_20261225_215728_lab_results from './20261225_215728_lab_results';
+import * as migration_20261225_221324_specialists from './20261225_221324_specialists';
 
 export const migrations = [
   {
@@ -10,6 +13,21 @@ export const migrations = [
   {
     up: migration_20261225_211105_daily_tips_unique_day.up,
     down: migration_20261225_211105_daily_tips_unique_day.down,
-    name: '20261225_211105_daily_tips_unique_day'
+    name: '20261225_211105_daily_tips_unique_day',
+  },
+  {
+    up: migration_20261225_213153_excursion_requests_slot_consent.up,
+    down: migration_20261225_213153_excursion_requests_slot_consent.down,
+    name: '20261225_213153_excursion_requests_slot_consent',
+  },
+  {
+    up: migration_20261225_215728_lab_results.up,
+    down: migration_20261225_215728_lab_results.down,
+    name: '20261225_215728_lab_results',
+  },
+  {
+    up: migration_20261225_221324_specialists.up,
+    down: migration_20261225_221324_specialists.down,
+    name: '20261225_221324_specialists'
   },
 ];

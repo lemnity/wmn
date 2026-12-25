@@ -84,10 +84,14 @@ export interface Config {
     users: User;
     consents: Consent;
     'diary-entries': DiaryEntry;
+    'lab-documents': LabDocument;
+    'lab-values': LabValue;
     'task-completions': TaskCompletion;
     'notification-channels': NotificationChannel;
     listings: Listing;
     'listing-reports': ListingReport;
+    specialists: Specialist;
+    'specialist-applications': SpecialistApplication;
     payments: Payment;
     accesses: Access;
     'login-codes': LoginCode;
@@ -116,10 +120,14 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     consents: ConsentsSelect<false> | ConsentsSelect<true>;
     'diary-entries': DiaryEntriesSelect<false> | DiaryEntriesSelect<true>;
+    'lab-documents': LabDocumentsSelect<false> | LabDocumentsSelect<true>;
+    'lab-values': LabValuesSelect<false> | LabValuesSelect<true>;
     'task-completions': TaskCompletionsSelect<false> | TaskCompletionsSelect<true>;
     'notification-channels': NotificationChannelsSelect<false> | NotificationChannelsSelect<true>;
     listings: ListingsSelect<false> | ListingsSelect<true>;
     'listing-reports': ListingReportsSelect<false> | ListingReportsSelect<true>;
+    specialists: SpecialistsSelect<false> | SpecialistsSelect<true>;
+    'specialist-applications': SpecialistApplicationsSelect<false> | SpecialistApplicationsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     accesses: AccessesSelect<false> | AccessesSelect<true>;
     'login-codes': LoginCodesSelect<false> | LoginCodesSelect<true>;
@@ -323,6 +331,8 @@ export interface Excursion {
   createdAt: string;
 }
 /**
+ * Заявки на экскурсии в ваш роддом. Позвоните по телефону, договоритесь и смените статус: пользовательница получит письмо. Новые заявки — со статусом «Новая».
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "excursion-requests".
  */
@@ -334,10 +344,27 @@ export interface ExcursionRequest {
    * Подставляется из экскурсии автоматически.
    */
   maternity?: (number | null) | Maternity;
+  /**
+   * Подставляется из экскурсии автоматически.
+   */
+  slotAt?: string | null;
   name: string;
+  /**
+   * Позвоните, чтобы подтвердить запись.
+   */
   phone: string;
+  /**
+   * При смене на «Подтверждена» или «Отклонена» пользовательнице уходит письмо.
+   */
   status: 'new' | 'confirmed' | 'rejected';
+  /**
+   * Видит пользовательница: что взять с собой или почему отклонили. Без медицинских подробностей.
+   */
   staffComment?: string | null;
+  /**
+   * Когда пользовательница дала согласие (ставит сервер).
+   */
+  sharingConsentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -536,7 +563,7 @@ export interface MediaContent {
 export interface Consent {
   id: number;
   user: number | User;
-  type: 'pd' | 'health';
+  type: 'pd' | 'health' | 'lab_ocr';
   version: string;
   acceptedAt?: string | null;
   updatedAt: string;
@@ -565,6 +592,51 @@ export interface DiaryEntry {
   bodyEncrypted?: string | null;
   mood?: ('great' | 'good' | 'ok' | 'anxious' | 'bad') | null;
   askDoctor?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-documents".
+ */
+export interface LabDocument {
+  id: number;
+  user: number | User;
+  takenAt: string;
+  phase: 'pregnancy' | 'postpartum';
+  week?: number | null;
+  kind: 'cbc' | 'biochem' | 'coag' | 'thyroid' | 'glucose' | 'urine' | 'other';
+  lab?: string | null;
+  note?: string | null;
+  noteEncrypted?: string | null;
+  fileCipher?: string | null;
+  fileMime?: ('image/jpeg' | 'application/pdf') | null;
+  fileSize?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-values".
+ */
+export interface LabValue {
+  id: number;
+  user: number | User;
+  document?: (number | null) | LabDocument;
+  takenAt: string;
+  phase: 'pregnancy' | 'postpartum';
+  week?: number | null;
+  /**
+   * Ключ справочника (src/lib/lab/indicators.ts) или название как на бланке.
+   */
+  indicator: string;
+  value?: number | null;
+  valueText?: string | null;
+  unit?: string | null;
+  refLow?: number | null;
+  refHigh?: number | null;
+  refText?: string | null;
+  source: 'manual' | 'ocr_confirmed';
   updatedAt: string;
   createdAt: string;
 }
@@ -661,6 +733,116 @@ export interface ListingReport {
   reason: 'forbidden_item' | 'fraud' | 'spam' | 'offensive' | 'other';
   comment?: string | null;
   resolved?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Специалисты каталога не оказывают медицинскую помощь. Не размещаем: медицинский массаж, психотерапевтов, врачей и акушерок с медицинскими услугами (нужна лицензия). Отзывы и рейтинги в MVP не публикуем. Публикация — только после проверки документов (дата проверки обязательна).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialists".
+ */
+export interface Specialist {
+  id: number;
+  /**
+   * Как хочет представляться специалист: «Ирина Соколова» или «Ирина».
+   */
+  name: string;
+  slug: string;
+  /**
+   * Психолог — не психотерапевт: психотерапию и диагнозы в каталоге не размещаем. Массаж — только немедицинский (общий, расслабляющий, для беременных без медицинских показаний).
+   */
+  specializations: ('doula' | 'breastfeeding' | 'psychologist' | 'nanny' | 'sleep' | 'massage')[];
+  /**
+   * Обязательно для публикации с направлением «Массаж»: специалист не делает лечебный массаж, редакция видела документ об обучении.
+   */
+  massageNonMedical?: boolean | null;
+  /**
+   * Чем помогает, с какими запросами работает. Без обещаний вылечить и без медицинских терминов.
+   */
+  about: string;
+  /**
+   * Что подтверждено документами: учебное заведение, курс, год.
+   */
+  education?: string | null;
+  experienceYears?: number | null;
+  priceFrom?: string | null;
+  /**
+   * Где принимает или куда выезжает. Для «только онлайн» можно не заполнять.
+   */
+  districts?:
+    | (
+        | 'kalininsky'
+        | 'kurchatovsky'
+        | 'leninsky'
+        | 'metallurgichesky'
+        | 'sovetsky'
+        | 'traktorozavodsky'
+        | 'centralny'
+        | 'region'
+      )[]
+    | null;
+  formats?: ('visit' | 'online' | 'office')[] | null;
+  /**
+   * Только с письменного согласия специалиста.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Видят только пользовательницы с «Доступом до родов» (или все вошедшие при SPECIALISTS_CONTACTS_PAID=false).
+   */
+  contacts?: {
+    phone?: string | null;
+    vk?: string | null;
+    website?: string | null;
+  };
+  status: 'draft' | 'published' | 'hidden';
+  /**
+   * Дата, когда редакция проверила документы. Без неё карточка не публикуется.
+   */
+  verifiedAt?: string | null;
+  /**
+   * Подставляется автоматически — тот, кто поставил дату проверки.
+   */
+  verifiedBy?: (number | null) | User;
+  /**
+   * Только для редакции. Сами документы не загружаем — смотрим лично или по видеосвязи.
+   */
+  verificationNote?: string | null;
+  /**
+   * Карточка получит пометку «Реклама» (rules.md 7.2).
+   */
+  isSponsored?: boolean | null;
+  /**
+   * Для маркировки рекламы (38-ФЗ). Показывается под пометкой «Реклама».
+   */
+  adAdvertiser?: string | null;
+  /**
+   * Заглушка: заполнится, когда подключим оператора рекламных данных.
+   */
+  adErid?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Свяжитесь со специалистом, попросите показать документы об образовании (лично или по видеосвязи) и только потом создайте карточку в «Специалистах» с датой проверки. Документы в приложение не загружаем.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-applications".
+ */
+export interface SpecialistApplication {
+  id: number;
+  name: string;
+  specializations: ('doula' | 'breastfeeding' | 'psychologist' | 'nanny' | 'sleep' | 'massage')[];
+  phone?: string | null;
+  email?: string | null;
+  about?: string | null;
+  status: 'new' | 'in_review' | 'accepted' | 'rejected';
+  editorNote?: string | null;
+  /**
+   * Когда заявитель дал согласие (ставит сервер).
+   */
+  consentAt?: string | null;
+  ipHash?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -798,6 +980,14 @@ export interface PayloadLockedDocument {
         value: number | DiaryEntry;
       } | null)
     | ({
+        relationTo: 'lab-documents';
+        value: number | LabDocument;
+      } | null)
+    | ({
+        relationTo: 'lab-values';
+        value: number | LabValue;
+      } | null)
+    | ({
         relationTo: 'task-completions';
         value: number | TaskCompletion;
       } | null)
@@ -812,6 +1002,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'listing-reports';
         value: number | ListingReport;
+      } | null)
+    | ({
+        relationTo: 'specialists';
+        value: number | Specialist;
+      } | null)
+    | ({
+        relationTo: 'specialist-applications';
+        value: number | SpecialistApplication;
       } | null)
     | ({
         relationTo: 'payments';
@@ -934,10 +1132,12 @@ export interface ExcursionRequestsSelect<T extends boolean = true> {
   user?: T;
   excursion?: T;
   maternity?: T;
+  slotAt?: T;
   name?: T;
   phone?: T;
   status?: T;
   staffComment?: T;
+  sharingConsentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1185,6 +1385,46 @@ export interface DiaryEntriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-documents_select".
+ */
+export interface LabDocumentsSelect<T extends boolean = true> {
+  user?: T;
+  takenAt?: T;
+  phase?: T;
+  week?: T;
+  kind?: T;
+  lab?: T;
+  note?: T;
+  noteEncrypted?: T;
+  fileCipher?: T;
+  fileMime?: T;
+  fileSize?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-values_select".
+ */
+export interface LabValuesSelect<T extends boolean = true> {
+  user?: T;
+  document?: T;
+  takenAt?: T;
+  phase?: T;
+  week?: T;
+  indicator?: T;
+  value?: T;
+  valueText?: T;
+  unit?: T;
+  refLow?: T;
+  refHigh?: T;
+  refText?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "task-completions_select".
  */
 export interface TaskCompletionsSelect<T extends boolean = true> {
@@ -1239,6 +1479,56 @@ export interface ListingReportsSelect<T extends boolean = true> {
   reason?: T;
   comment?: T;
   resolved?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialists_select".
+ */
+export interface SpecialistsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  specializations?: T;
+  massageNonMedical?: T;
+  about?: T;
+  education?: T;
+  experienceYears?: T;
+  priceFrom?: T;
+  districts?: T;
+  formats?: T;
+  photo?: T;
+  contacts?:
+    | T
+    | {
+        phone?: T;
+        vk?: T;
+        website?: T;
+      };
+  status?: T;
+  verifiedAt?: T;
+  verifiedBy?: T;
+  verificationNote?: T;
+  isSponsored?: T;
+  adAdvertiser?: T;
+  adErid?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-applications_select".
+ */
+export interface SpecialistApplicationsSelect<T extends boolean = true> {
+  name?: T;
+  specializations?: T;
+  phone?: T;
+  email?: T;
+  about?: T;
+  status?: T;
+  editorNote?: T;
+  consentAt?: T;
+  ipHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

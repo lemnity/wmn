@@ -4,7 +4,10 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 
 import { cn } from './cn'
 
-/** inverse — белая pill с акцентным текстом для цветной шапки (HeroHeader). */
+/**
+ * inverse — главная кнопка на шапке-блоке (HeroHeader). v3: на бежевой шапке это фиолетовая pill
+ * с тенью (как primary). В тихом режиме и тёмной теме цвет берётся из токенов accent.
+ */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'inverse'
 /** md — 44px (минимальная тап-зона), lg — 56px (главное действие экрана). */
 export type ButtonSize = 'md' | 'lg'
@@ -22,7 +25,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary:
     'bg-surface text-accent border border-border hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-surface',
   ghost: 'bg-transparent text-accent hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-transparent',
-  inverse: 'bg-surface text-accent shadow-raised hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-surface',
+  inverse: 'bg-accent text-on-accent shadow-raised hover:bg-accent-strong active:bg-accent-strong disabled:hover:bg-accent',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

@@ -13,7 +13,7 @@ import { ProfileScreen } from '@/components/screens/ProfileScreen'
 import { TodayScreen } from '@/components/screens/TodayScreen'
 
 export const metadata: Metadata = {
-  title: 'UI-кит — Скоро встреча',
+  title: 'UI-кит — Мама рядом',
   robots: { index: false, follow: false },
 }
 

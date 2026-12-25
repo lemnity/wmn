@@ -18,7 +18,7 @@ import { plural } from '@/data/labels'
 import { getMaternitiesSummary, listMaternities } from '@/data/maternities'
 
 export const metadata: Metadata = {
-  title: 'Роддома Челябинска и области — Скоро встреча',
+  title: 'Роддома Челябинска и области — Мама рядом',
   description:
     'Адреса, телефоны, услуги, дни мойки и экскурсии роддомов. Данные присылают сами роддома.',
 }

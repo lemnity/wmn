@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const m = await getMaternityBySlug(slug)
-  if (!m) return { title: 'Роддом не найден — Скоро встреча' }
+  if (!m) return { title: 'Роддом не найден — Мама рядом' }
   const facts = [
     m.address,
     m.washingSoon ? 'дни мойки' : null,
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .filter(Boolean)
     .join(', ')
   return {
-    title: `${m.name} — Скоро встреча`,
+    title: `${m.name} — Мама рядом`,
     description: `${m.name}, ${m.district}: ${facts}. Телефоны и условия, данные присылает роддом.`,
   }
 }

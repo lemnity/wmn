@@ -32,8 +32,8 @@ export function ProgressWeek({
   const onHero = tone === 'onHero'
   const label = postpartum ? 'неделя после родов' : 'неделя'
   const valueText = postpartum ? `${week}-я неделя после родов из ${total}` : `Неделя ${week} из ${total}`
-  const fill = onHero ? 'bg-on-hero' : postpartum ? 'bg-secondary' : 'bg-accent'
-  const empty = onHero ? 'bg-on-hero/30' : 'bg-ink/15'
+  const fill = postpartum ? 'bg-secondary' : 'bg-accent'
+  const empty = onHero ? 'bg-on-hero/20' : 'bg-ink/15'
 
   return (
     <div className={cn('flex flex-col gap-3 in-[.quiet]:hidden', className)}>

@@ -1,4 +1,4 @@
-/* Service worker «Скоро встреча».
+/* Service worker «Мама рядом».
  *
  * Главная задача — чтобы «Срочно» (/srochno) и «Красные флаги» (/flagi) открывались без интернета
  * (docs/rules.md, раздел 1). Написан вручную без библиотек: см. docs/deploy.md, раздел «PWA».
@@ -14,7 +14,7 @@
  * визите онлайн, поэтому после деплоя офлайн-копия обновляется сама.
  */
 
-const VERSION = 'v2'
+const VERSION = 'v4'
 const PAGES = `wmn-pages-${VERSION}`
 const ASSETS = `wmn-assets-${VERSION}`
 const CORE_PAGES = ['/srochno', '/flagi']

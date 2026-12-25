@@ -5,14 +5,16 @@ import './styles.css'
 
 import { AppHeader } from '@/components/shell/AppHeader'
 import { BottomNav } from '@/components/shell/BottomNav'
-import { mockSession, shellVariant } from '@/components/mock'
+import { variantForSession } from '@/components/shell/variant'
+import { getSession, type SessionUser } from '@/data/session'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 
 const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-onest', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'Скоро встреча',
+  title: 'Мама рядом — Челябинск и область',
+  applicationName: 'Мама рядом',
   description: 'Роддома Челябинской области, экскурсии, мероприятия и ваша неделя беременности',
 }
 
@@ -21,15 +23,26 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#7D4DB5' },
-    { media: '(prefers-color-scheme: dark)', color: '#4A2B78' },
+    { media: '(prefers-color-scheme: light)', color: '#F3E2D3' },
+    { media: '(prefers-color-scheme: dark)', color: '#3A2A22' },
   ],
+}
+
+/**
+ * Сессия для шапки и навигации. Статические страницы (/srochno — офлайн) собираются без БД,
+ * поэтому любая ошибка здесь даёт гостевой вид, а не падение страницы «Срочно».
+ */
+async function getShellSession(): Promise<SessionUser | null> {
+  try {
+    return await getSession()
+  } catch {
+    return null
+  }
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
-  // TODO: заменить мок на сессию Payload (payload.auth): users.stage, users.quietMode.
-  const variant = shellVariant(mockSession)
+  const variant = variantForSession(await getShellSession())
   const htmlClass = [onest.variable, variant === 'quiet' ? 'quiet' : ''].filter(Boolean).join(' ')
 
   return (

@@ -12,7 +12,7 @@ import { isSupportTopic, SUPPORT_TOPICS } from '@/data/labels'
 import type { SupportContactView, SupportTopicValue } from '@/data/types'
 
 export const metadata: Metadata = {
-  title: 'Куда обратиться за поддержкой — Скоро встреча',
+  title: 'Куда обратиться за поддержкой — Мама рядом',
   description:
     'Бесплатные и проверенные контакты: телефоны доверия, психологи, грудное вскармливание, НКО, выплаты.',
 }

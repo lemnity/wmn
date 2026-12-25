@@ -39,6 +39,7 @@ export const Consents: CollectionConfig = {
       options: [
         { label: 'Обработка персональных данных', value: 'pd' },
         { label: 'Данные о здоровье (срок беременности)', value: 'health' },
+        { label: 'Распознавание бланка анализа в GigaChat', value: 'lab_ocr' },
       ],
     },
     { name: 'version', type: 'text', label: 'Версия документа', required: true },

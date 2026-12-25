@@ -9,7 +9,7 @@ const headerLink =
   'inline-flex min-h-tap items-center gap-1.5 rounded-pill px-3 text-body-sm font-semibold text-on-hero transition-colors duration-200 ease-calm hover:bg-on-hero/15'
 
 /**
- * Липкая цветная шапка (bg-hero, продолжается в HeroHeader экрана): логотип слева, справа — одно контекстное действие и всегда — «Срочно».
+ * Липкая бежевая шапка (bg-hero, продолжается в HeroHeader экрана): логотип слева, справа — одно контекстное действие и всегда — «Срочно».
  * Гость: «Войти» (иконка с подписью для диктора — иначе на 360–390px не помещается рядом с логотипом и «Срочно»). Вошедшая и тихий режим: ИИ-помощник (иконка с подписью для диктора).
  * Высота 64px + safe-area сверху; от неё отсчитывается верх обычного Sheet.
  */
@@ -29,8 +29,9 @@ export function AppHeader({ variant }: { variant: ShellVariant }) {
             <MessageCircle aria-hidden="true" className="size-6" strokeWidth={1.75} />
           </Link>
         )}
-        {/* Белая обводка отделяет красную пилюлю от цветной шапки (контраст границы ≥ 3:1). */}
-        <UrgentButton className="ring-2 ring-on-hero" />
+        {/* На бежевой шапке красная пилюля читается сама (5.18:1). На тёмной и графитовой шапке
+            контраст красного с фоном < 3:1 — там нужна светлая обводка. */}
+        <UrgentButton className="dark:ring-2 dark:ring-on-hero in-[.quiet]:ring-2 in-[.quiet]:ring-on-hero" />
       </div>
     </header>
   )

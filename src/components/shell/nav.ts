@@ -11,6 +11,7 @@ import {
   Sun,
   Ticket,
   TriangleAlert,
+  UsersRound,
   Wallet,
   LogIn,
   type LucideIcon,
@@ -74,6 +75,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
       items: [
         { href: '/podbor', label: 'Подбор роддома', icon: Building2 },
         { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
+        { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
         { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
       ],
     },
@@ -101,6 +103,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
       items: [
         { href: '/sobytiya', label: 'Афиша мероприятий', icon: CalendarDays },
         { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
+        { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
         { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
       ],
     },
@@ -124,6 +127,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
     {
       title: 'Ещё разделы',
       items: [
+        { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
         { href: '/sobytiya', label: 'Афиша мероприятий', icon: CalendarDays },
         { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
         { href: '/roddoma', label: 'Роддома', icon: Building2 },
@@ -134,6 +138,8 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
     {
       items: [
         { href: '/chat', label: 'Поговорить с ИИ-помощником', icon: MessageCircle },
+        // Тихий режим: из каталога только психологи (страница сама сужает список).
+        { href: '/specialisty?spec=psychologist', label: 'Психологи', icon: UsersRound },
         { href: '/roddoma', label: 'Роддома и контакты', icon: Building2 },
         { href: '/flagi', label: 'Красные флаги', icon: TriangleAlert },
         { href: '/kabinet', label: 'Профиль и тихий режим', icon: CircleUser },
@@ -148,8 +154,14 @@ export function isActive(pathname: string, href: string): boolean {
 }
 
 /** Пошаговые сценарии без нижней навигации (screens.md, 2.2): внизу у них липкая кнопка шага. */
-export const navHiddenOn = ['/podbor', '/vhod', '/obyavleniya/new', '/kabinet/dnevnik/new', '/chat']
+export const navHiddenOn = ['/podbor', '/vhod', '/soglasiya', '/obyavleniya/new', '/kabinet/dnevnik/novaya', '/chat', '/specialisty/zayavka']
+
+/** Пошаговые сценарии с динамическим сегментом: запись на экскурсию /roddoma/<slug>/ekskursiya. */
+const navHiddenPatterns = [/^\/roddoma\/[^/]+\/ekskursiya(\/|$)/]
 
 export function isNavHidden(pathname: string): boolean {
-  return navHiddenOn.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  return (
+    navHiddenOn.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
+    navHiddenPatterns.some((re) => re.test(pathname))
+  )
 }

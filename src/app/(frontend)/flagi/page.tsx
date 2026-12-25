@@ -10,7 +10,7 @@ import { listRedFlags } from '@/data/content'
 import type { Phase } from '@/data/types'
 
 export const metadata: Metadata = {
-  title: 'Красные флаги: когда не ждать приёма — Скоро встреча',
+  title: 'Красные флаги: когда не ждать приёма — Мама рядом',
   description: 'Признаки, при которых звонят 103 сразу: во время беременности и после родов.',
 }
 

@@ -6,7 +6,7 @@ import { formatMonth, todayLocalDay } from '@/data/dates'
 import { findMaternities } from './actions'
 
 export const metadata: Metadata = {
-  title: 'Подбор роддома за минуту — Скоро встреча',
+  title: 'Подбор роддома за минуту — Мама рядом',
   description:
     'Пять вопросов: район, партнёрские роды, совместное пребывание, направление и дата родов. Два-три роддома с причинами.',
 }

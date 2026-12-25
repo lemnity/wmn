@@ -1,12 +1,12 @@
 import type { MetadataRoute } from 'next'
 
-// Цвета — токены v2: --color-canvas (фон заставки) и --color-hero (как themeColor в layout).
+// Цвета — токены v3: --color-canvas (фон заставки) и --color-hero (бежевая шапка, как themeColor в layout).
 // Иконки генерирует scripts/icons.mjs.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Скоро встреча',
-    short_name: 'Скоро встреча',
+    name: 'Мама рядом — Челябинск и область',
+    short_name: 'Мама рядом',
     description: 'Роддома Челябинской области, экскурсии, мероприятия и ваша неделя беременности',
     lang: 'ru',
     dir: 'ltr',
@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#F0F0F2',
-    theme_color: '#7D4DB5',
+    background_color: '#FAF5EF',
+    theme_color: '#F3E2D3',
     categories: ['health', 'medical', 'lifestyle'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
