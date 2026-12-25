@@ -1,0 +1,102 @@
+'use client'
+
+import { ChevronRight, Menu } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
+
+import type { ShellVariant } from '../mock'
+import { cn } from '../ui/cn'
+import { Sheet } from '../ui/Sheet'
+import { bottomNav, isActive, moreNav } from './nav'
+
+const tabClasses =
+  'flex h-full min-h-tap w-full flex-col items-center justify-center gap-0.5 text-caption font-medium transition-colors duration-200 ease-calm'
+
+/** Нижняя навигация: 3 раздела + «Ещё» (лист). 64px + safe-area снизу, подписи обязательны. */
+export function BottomNav({ variant }: { variant: ShellVariant }) {
+  const pathname = usePathname() ?? '/'
+  const [moreOpen, setMoreOpen] = useState(false)
+  const items = bottomNav[variant]
+  const sections = moreNav[variant]
+  const moreActive = !items.some((item) => isActive(pathname, item.href)) && pathname !== '/kit'
+
+  return (
+    <>
+      <nav
+        aria-label="Основная навигация"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+      >
+        <ul className="mx-auto grid h-tabbar max-w-[480px] grid-cols-4">
+          {items.map((item) => {
+            const active = isActive(pathname, item.href)
+            const Icon = item.icon
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(tabClasses, active ? 'text-accent' : 'text-ink-muted hover:text-ink')}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn('inline-flex h-7 w-12 items-center justify-center rounded-pill', active && 'bg-accent-soft')}
+                  >
+                    <Icon className="size-6" strokeWidth={1.75} />
+                  </span>
+                  {item.label}
+                </Link>
+              </li>
+            )
+          })}
+          <li>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen(true)}
+              className={cn(tabClasses, moreActive || moreOpen ? 'text-accent' : 'text-ink-muted hover:text-ink')}
+            >
+              <span
+                aria-hidden="true"
+                className={cn('inline-flex h-7 w-12 items-center justify-center rounded-pill', (moreActive || moreOpen) && 'bg-accent-soft')}
+              >
+                <Menu className="size-6" strokeWidth={1.75} />
+              </span>
+              Ещё
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Ещё">
+        <div className="flex flex-col gap-6">
+          {sections.map((section, index) => (
+            <section key={section.title ?? index} aria-label={section.title}>
+              {section.title ? <h3 className="mb-2 text-caption font-medium text-ink-muted">{section.title}</h3> : null}
+              <ul className="divide-y divide-line overflow-hidden rounded-lg bg-canvas">
+                {section.items.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setMoreOpen(false)}
+                        aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+                        className="flex min-h-tap-lg items-center gap-3 px-4 text-body text-ink hover:bg-surface-sunken"
+                      >
+                        <Icon aria-hidden="true" className="size-6 shrink-0 text-accent" strokeWidth={1.75} />
+                        <span className="flex-1">{item.label}</span>
+                        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-ink-muted" />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Sheet>
+    </>
+  )
+}

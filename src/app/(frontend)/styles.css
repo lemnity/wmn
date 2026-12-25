@@ -1,164 +1,238 @@
-:root {
-  --font-mono: 'Roboto Mono', monospace;
+@import "tailwindcss";
+
+@theme {
+  /* ---------- Цвета: светлая тема (по умолчанию) ---------- */
+
+  /* Фоны и поверхности: «тёплый лён» */
+  --color-canvas: #F7F3EC;          /* фон страницы */
+  --color-surface: #FFFDF9;         /* карточки, листы, шапка */
+  --color-surface-sunken: #EFE8DC;  /* вложенные блоки, поле поиска, скелетоны */
+  --color-line: #E4DCCD;            /* декоративные разделители (не границы полей) */
+  --color-border: #7A8487;          /* границы полей ввода и контролов, >= 3:1 */
+
+  /* Текст */
+  --color-ink: #1F2A2E;             /* основной текст и заголовки */
+  --color-ink-muted: #4E5A5E;       /* вторичный текст, подписи, плейсхолдеры */
+  --color-ink-inverse: #FFFFFF;     /* текст на акцентных заливках */
+
+  /* Акцент: «уральская хвоя» — основные действия, активная вкладка, ссылки */
+  --color-accent: #2F6B62;
+  --color-accent-strong: #245650;   /* hover / pressed */
+  --color-accent-soft: #E3EFEB;     /* подложки чипов, выбранной карточки */
+  --color-on-accent: #FFFFFF;
+
+  /* Вторичный: «озёрная синь» — инфо, мероприятия, ИИ-чат, доска объявлений */
+  --color-secondary: #3F5F7F;
+  --color-secondary-soft: #E4EAF1;
+  --color-on-secondary: #FFFFFF;
+
+  /* Успех: выполненные задания дня, подтверждённая запись */
+  --color-success: #2E6B3A;
+  --color-success-soft: #E5F0E3;
+
+  /* Предупреждение «мойка»: санобработка роддома, закрытые даты */
+  --color-wash-warning: #8A6100;       /* текст/иконка на surface */
+  --color-wash-warning-ink: #6B4A00;   /* текст на мягкой подложке */
+  --color-wash-warning-soft: #FBEFCF;  /* подложка плашки */
+
+  /* СРОЧНО / Красные флаги — зарезервировано */
+  --color-urgent: #B3261E;
+  --color-urgent-strong: #A1302A;      /* pressed */
+  --color-urgent-soft: #FCE9E7;        /* фон карточки «Красный флаг» */
+  --color-urgent-ink: #8C1D17;         /* текст на urgent-soft */
+  --color-on-urgent: #FFFFFF;
+
+  /* Фокус-кольцо (всегда видимое, 2px + отступ 2px) */
+  --color-focus: #2F6B62;
+
+  /* ---------- Типографика ---------- */
+  --font-sans: var(--font-onest), "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-lora), "Lora", Georgia, "Times New Roman", serif;
+
+  /* Шкала (rem от 16px). Базовый текст — 17px, мельче 14px не опускаемся. */
+  --text-caption: 0.875rem;          /* 14px — только подписи, метки, таймстемпы */
+  --text-caption--line-height: 1.43; /* 20px */
+  --text-body-sm: 1rem;              /* 16px — плотные списки, объявления */
+  --text-body-sm--line-height: 1.5;  /* 24px */
+  --text-body: 1.0625rem;            /* 17px — основной текст */
+  --text-body--line-height: 1.53;    /* 26px */
+  --text-title-sm: 1.25rem;          /* 20px — заголовок карточки */
+  --text-title-sm--line-height: 1.4; /* 28px */
+  --text-title: 1.5rem;              /* 24px — заголовок экрана */
+  --text-title--line-height: 1.33;   /* 32px */
+  --text-display: 2rem;              /* 32px — «Неделя 24», приветствие «Сегодня» */
+  --text-display--line-height: 1.25; /* 40px */
+
+  /* ---------- Отступы и размеры ---------- */
+  /* База Tailwind --spacing: 0.25rem (4px) — сохраняем шаг 4px. */
+  --spacing-tap: 2.75rem;      /* 44px — минимальная тап-зона */
+  --spacing-tap-lg: 3.5rem;    /* 56px — основные кнопки, кнопка «Срочно» */
+  --spacing-gutter: 1rem;      /* 16px — поля экрана на 360–430px */
+  --spacing-tabbar: 4rem;      /* 64px — нижняя навигация (без safe-area) */
+
+  /* ---------- Радиусы ---------- */
+  --radius-xs: 0.375rem;   /* 6px — бейджи, теги */
+  --radius-sm: 0.625rem;   /* 10px — поля ввода, мелкие кнопки */
+  --radius-md: 0.875rem;   /* 14px — кнопки, чипы-карточки */
+  --radius-lg: 1.25rem;    /* 20px — карточки */
+  --radius-xl: 1.75rem;    /* 28px — нижние листы (bottom sheet), медиа */
+  --radius-pill: 999px;    /* чипы фильтров, кнопка «Срочно» */
+
+  /* ---------- Тени (тёплые, низкие, без свечения) ---------- */
+  --shadow-xs: 0 1px 2px rgb(31 42 46 / 0.06);
+  --shadow-card: 0 1px 2px rgb(31 42 46 / 0.05), 0 4px 12px rgb(31 42 46 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(31 42 46 / 0.06), 0 12px 28px rgb(31 42 46 / 0.10);
+  --shadow-sheet: 0 -4px 24px rgb(31 42 46 / 0.12);
+
+  /* ---------- Движение ---------- */
+  --ease-calm: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
 }
 
-* {
-  box-sizing: border-box;
+/* ---------- Тёмная тема (по системной настройке) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #151B1D;
+    --color-surface: #1E2629;
+    --color-surface-sunken: #263033;
+    --color-line: #2E383B;
+    --color-border: #6E797C;
+
+    --color-ink: #E8ECEA;
+    --color-ink-muted: #A9B4B6;
+    --color-ink-inverse: #0F1F1C;
+
+    --color-accent: #7CC2B4;
+    --color-accent-strong: #98D2C6;
+    --color-accent-soft: #1F3A36;
+    --color-on-accent: #0F1F1C;
+
+    --color-secondary: #9DB8D6;
+    --color-secondary-soft: #22303E;
+    --color-on-secondary: #111A24;
+
+    --color-success: #8CCB93;
+    --color-success-soft: #1E3322;
+
+    --color-wash-warning: #F2C76B;
+    --color-wash-warning-ink: #F2C76B;
+    --color-wash-warning-soft: #3A2F12;
+
+    --color-urgent: #C8322A;          /* заливка кнопки, белый текст 5.32:1 */
+    --color-urgent-strong: #B12A23;
+    --color-urgent-soft: #3A1B19;
+    --color-urgent-ink: #FF8A80;      /* текст «Красных флагов» на тёмном */
+    --color-on-urgent: #FFFFFF;
+
+    --color-focus: #7CC2B4;
+
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.25);
+    --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 28px rgb(0 0 0 / 0.35);
+    --shadow-sheet: 0 -4px 24px rgb(0 0 0 / 0.5);
+
+    color-scheme: dark;
+  }
 }
 
+/* ---------- Тихий режим ----------
+ * Включается классом .quiet на <html>, когда пользователь сообщил, что
+ * беременность прервалась. Палитра без тёплых и «детских» оттенков,
+ * акцент — графитово-синий. Красный «Срочно» НЕ приглушается: безопасность важнее.
+ */
+.quiet {
+  --color-canvas: #F1F0EE;
+  --color-surface: #FAFAF9;
+  --color-surface-sunken: #E9E8E5;
+  --color-line: #DEDCD8;
+  --color-border: #8A8F93;
+
+  --color-ink: #2D3134;
+  --color-ink-muted: #585E63;
+  --color-ink-inverse: #FFFFFF;
+
+  --color-accent: #4F5B66;
+  --color-accent-strong: #3F4952;
+  --color-accent-soft: #E6E8EA;
+  --color-on-accent: #FFFFFF;
+
+  --color-secondary: #4F5B66;
+  --color-secondary-soft: #E6E8EA;
+  --color-on-secondary: #FFFFFF;
+
+  --color-success: #4F5B66;          /* без «поздравительного» зелёного */
+  --color-success-soft: #E6E8EA;
+
+  --color-wash-warning: #6E5A2E;
+  --color-wash-warning-ink: #5A4A26;
+  --color-wash-warning-soft: #EFEBE2;
+
+  --color-focus: #4F5B66;
+
+  --font-display: var(--font-sans);  /* без декоративного серифа */
+}
+
+@media (prefers-color-scheme: dark) {
+  .quiet {
+    --color-canvas: #17191B;
+    --color-surface: #202326;
+    --color-surface-sunken: #282B2E;
+    --color-line: #303437;
+    --color-border: #757B80;
+
+    --color-ink: #DDE0E2;
+    --color-ink-muted: #A3A9AE;
+    --color-ink-inverse: #14171A;
+
+    --color-accent: #AAB4BE;
+    --color-accent-strong: #C0C8D0;
+    --color-accent-soft: #2B3035;
+    --color-on-accent: #14171A;
+
+    --color-secondary: #AAB4BE;
+    --color-secondary-soft: #2B3035;
+    --color-on-secondary: #14171A;
+
+    --color-success: #AAB4BE;
+    --color-success-soft: #2B3035;
+
+    --color-wash-warning: #CDBB92;
+    --color-wash-warning-ink: #CDBB92;
+    --color-wash-warning-soft: #2E2A22;
+
+    --color-focus: #AAB4BE;
+  }
+}
+
+/* ---------- Базовые правила доступности ---------- */
 html {
-  font-size: 18px;
-  line-height: 32px;
-
-  background: rgb(0, 0, 0);
-  -webkit-font-smoothing: antialiased;
-}
-
-html,
-body,
-#app {
-  height: 100%;
+  font-family: var(--font-sans);
+  font-size: 100%;            /* уважаем системный размер шрифта, не фиксируем px */
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  font-family: system-ui;
-  font-size: 18px;
-  line-height: 32px;
-
-  margin: 0;
-  color: rgb(1000, 1000, 1000);
-
-  @media (max-width: 1024px) {
-    font-size: 15px;
-    line-height: 24px;
-  }
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
 }
 
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
-h1 {
-  margin: 40px 0;
-  font-size: 64px;
-  line-height: 70px;
-  font-weight: bold;
-
-  @media (max-width: 1024px) {
-    margin: 24px 0;
-    font-size: 42px;
-    line-height: 42px;
-  }
-
-  @media (max-width: 768px) {
-    font-size: 38px;
-    line-height: 38px;
-  }
-
-  @media (max-width: 400px) {
-    font-size: 32px;
-    line-height: 32px;
-  }
-}
-
-p {
-  margin: 24px 0;
-
-  @media (max-width: 1024px) {
-    margin: calc(var(--base) * 0.75) 0;
-  }
-}
-
-a {
-  color: currentColor;
-
-  &:focus {
-    opacity: 0.8;
-    outline: none;
-  }
-
-  &:active {
-    opacity: 0.7;
-    outline: none;
-  }
-}
-
-svg {
-  vertical-align: middle;
-}
-
-.home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  height: 100vh;
-  padding: 45px;
-  max-width: 1024px;
-  margin: 0 auto;
-  overflow: hidden;
-
-  @media (max-width: 400px) {
-    padding: 24px;
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 1;
-
-    h1 {
-      text-align: center;
-    }
-  }
-
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    a {
-      text-decoration: none;
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    .admin {
-      color: rgb(0, 0, 0);
-      background: rgb(1000, 1000, 1000);
-      border: 1px solid rgb(0, 0, 0);
-    }
-
-    .docs {
-      color: rgb(1000, 1000, 1000);
-      background: rgb(0, 0, 0);
-      border: 1px solid rgb(1000, 1000, 1000);
-    }
-  }
-
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    @media (max-width: 1024px) {
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    .codeLink {
-      text-decoration: none;
-      padding: 0 0.5rem;
-      background: rgb(60, 60, 60);
-      border-radius: 4px;
-    }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
