@@ -1,20 +1,15 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
-import { Lora, Onest } from 'next/font/google'
+import { Onest } from 'next/font/google'
 import './styles.css'
 
 import { AppHeader } from '@/components/shell/AppHeader'
 import { BottomNav } from '@/components/shell/BottomNav'
-import { Grain } from '@/components/editorial/Grain'
 import { mockSession, shellVariant } from '@/components/mock'
+import { InstallPrompt } from '@/components/pwa/InstallPrompt'
+import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 
 const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-onest', display: 'swap' })
-const lora = Lora({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-lora',
-  style: ['normal', 'italic'],
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'Скоро встреча',
@@ -25,14 +20,17 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#F7F3EC',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#7D4DB5' },
+    { media: '(prefers-color-scheme: dark)', color: '#4A2B78' },
+  ],
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
   // TODO: заменить мок на сессию Payload (payload.auth): users.stage, users.quietMode.
   const variant = shellVariant(mockSession)
-  const htmlClass = [onest.variable, lora.variable, variant === 'quiet' ? 'quiet' : ''].filter(Boolean).join(' ')
+  const htmlClass = [onest.variable, variant === 'quiet' ? 'quiet' : ''].filter(Boolean).join(' ')
 
   return (
     <html lang="ru" className={htmlClass}>
@@ -43,7 +41,6 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         >
           Перейти к содержимому
         </a>
-        <Grain />
         <AppHeader variant={variant} />
         <main
           id="content"
@@ -52,7 +49,10 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         >
           {children}
         </main>
+        {/* BottomNav сам скрывается на пошаговых сценариях (/podbor и др., см. shell/nav.ts → navHiddenOn). */}
         <BottomNav variant={variant} />
+        <InstallPrompt />
+        <ServiceWorkerRegister />
       </body>
     </html>
   )

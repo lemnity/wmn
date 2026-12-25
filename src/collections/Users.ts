@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { localToday, utcDayNumber } from '@/lib/pregnancy'
+
 import { isAdmin, isAdminField } from '@/access/isAdmin'
 import { isSelfOrAdmin } from '@/access/isSelfOrAdmin'
 import { hasRole, isEditorOrAdminUser } from '@/access/roles'
@@ -66,7 +68,11 @@ export const Users: CollectionConfig = {
       validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) => {
         if (siblingData?.stage !== 'postpartum') return true
         if (!value) return 'Укажите дату родов — без неё не посчитать неделю после родов'
-        return new Date(String(value)).getTime() > Date.now() ? 'Дата родов не может быть в будущем' : true
+        // Сравниваем календарные дни по местному времени (rules.md 3.4): иначе с 00:00 до 05:00
+        // по Челябинску сегодняшняя дата родов считалась бы «будущей»
+        return utcDayNumber(new Date(String(value))) > utcDayNumber(localToday())
+          ? 'Дата родов не может быть в будущем'
+          : true
       },
       admin: {
         date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },

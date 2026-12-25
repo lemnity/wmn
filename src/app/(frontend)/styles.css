@@ -3,86 +3,90 @@
 @theme {
   /* ---------- Цвета: светлая тема (по умолчанию) ---------- */
 
-  /* Фоны и поверхности: «тёплый лён» */
-  --color-canvas: #F7F3EC;          /* фон страницы */
-  --color-surface: #FFFDF9;         /* карточки, листы, шапка */
-  --color-surface-sunken: #EFE8DC;  /* вложенные блоки, поле поиска, скелетоны */
-  --color-line: #E4DCCD;            /* декоративные разделители (не границы полей) */
-  --color-border: #7A8487;          /* границы полей ввода и контролов, >= 3:1 */
+  /* Фоны и поверхности: светло-серый фон, белые группы и «шторка» */
+  --color-canvas: #F0F0F2;          /* фон экрана под шторкой */
+  --color-surface: #FFFFFF;         /* группы списков, плитки, шторка, листы */
+  --color-surface-sunken: #E6E5EA;  /* поле поиска, скелетоны, нажатая строка */
+  --color-line: #E3E2E8;            /* разделители строк в группах (декоративные) */
+  --color-border: #8A8794;          /* границы полей и контролов: 3.52 на surface, 3.09 на canvas */
 
   /* Текст */
-  --color-ink: #1F2A2E;             /* основной текст и заголовки */
-  --color-ink-muted: #4E5A5E;       /* вторичный текст, подписи, плейсхолдеры */
-  --color-ink-inverse: #FFFFFF;     /* текст на акцентных заливках */
+  --color-ink: #1C1B22;             /* 17.08 на surface, 15.01 на canvas */
+  --color-ink-muted: #5E5B68;       /* 6.62 на surface, 5.82 на canvas, 5.28 на sunken */
+  --color-ink-inverse: #FFFFFF;
 
-  /* Акцент: «уральская хвоя» — основные действия, активная вкладка, ссылки */
-  --color-accent: #2F6B62;
-  --color-accent-strong: #245650;   /* hover / pressed */
-  --color-accent-soft: #E3EFEB;     /* подложки чипов, выбранной карточки */
+  /* Акцент: фиолетовый референса — кнопки, иконки строк, ссылки, активная вкладка */
+  --color-accent: #7D4DB5;          /* белый на нём 5.83; на surface 5.83, на canvas 5.12 */
+  --color-accent-strong: #6B3FA6;   /* pressed; белый 7.27 */
+  --color-accent-soft: #EFE7F8;     /* выбранный чип; accent на нём 4.85, ink 14.20 */
   --color-on-accent: #FFFFFF;
 
-  /* Вторичный: «озёрная синь» — инфо, мероприятия, ИИ-чат, доска объявлений */
-  --color-secondary: #3F5F7F;
-  --color-secondary-soft: #E4EAF1;
+  /* Шапка-блок (hero): цветная плашка во всю ширину с белым текстом */
+  --color-hero: #7D4DB5;            /* белый 5.83 */
+  --color-on-hero: #FFFFFF;
+  --color-on-hero-muted: #EDE4F8;   /* вторичный текст на шапке, 4.74 */
+
+  /* Вторичный: инфо, мероприятия, ИИ-чат, этап «после родов» */
+  --color-secondary: #2F5F8A;       /* 6.72 на surface; белый на нём 6.72 */
+  --color-secondary-soft: #E4ECF5;  /* secondary на нём 5.64 */
   --color-on-secondary: #FFFFFF;
 
-  /* Успех: выполненные задания дня, подтверждённая запись */
-  --color-success: #2E6B3A;
-  --color-success-soft: #E5F0E3;
+  /* Успех */
+  --color-success: #2E6B3A;         /* 6.40 на surface */
+  --color-success-soft: #E5F0E3;    /* success на нём 5.46 */
 
-  /* Предупреждение «мойка»: санобработка роддома, закрытые даты */
-  --color-wash-warning: #8A6100;       /* текст/иконка на surface */
-  --color-wash-warning-ink: #6B4A00;   /* текст на мягкой подложке */
-  --color-wash-warning-soft: #FBEFCF;  /* подложка плашки */
+  /* Предупреждение «мойка» */
+  --color-wash-warning: #8A6100;       /* 5.54 на surface */
+  --color-wash-warning-ink: #6B4A00;   /* 7.04 на soft */
+  --color-wash-warning-soft: #FBEFCF;
 
-  /* СРОЧНО / Красные флаги — зарезервировано */
-  --color-urgent: #B3261E;
-  --color-urgent-strong: #A1302A;      /* pressed */
-  --color-urgent-soft: #FCE9E7;        /* фон карточки «Красный флаг» */
-  --color-urgent-ink: #8C1D17;         /* текст на urgent-soft */
+  /* СРОЧНО / Красные флаги — зарезервировано, не меняется при смене стилистики */
+  --color-urgent: #B3261E;             /* белый 6.54; на surface 6.54, на canvas 5.74 */
+  --color-urgent-strong: #A1302A;
+  --color-urgent-soft: #FCE9E7;
+  --color-urgent-ink: #8C1D17;         /* 7.79 на urgent-soft */
   --color-on-urgent: #FFFFFF;
 
-  /* Фокус-кольцо (всегда видимое, 2px + отступ 2px) */
-  --color-focus: #2F6B62;
+  /* Фокус-кольцо (2px + отступ 2px) */
+  --color-focus: #7D4DB5;
 
-  /* ---------- Типографика ---------- */
+  /* ---------- Типографика: один гротеск Onest ---------- */
   --font-sans: var(--font-onest), "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-lora), "Lora", Georgia, "Times New Roman", serif;
+  /* Сериф убран из интерфейса; токен оставлен, чтобы font-display не ломал существующие экраны. */
+  --font-display: var(--font-sans);
 
-  /* Шкала (rem от 16px). Базовый текст — 17px, мельче 14px не опускаемся. */
-  --text-caption: 0.875rem;          /* 14px — только подписи, метки, таймстемпы */
-  --text-caption--line-height: 1.43; /* 20px */
-  --text-body-sm: 1rem;              /* 16px — плотные списки, объявления */
-  --text-body-sm--line-height: 1.5;  /* 24px */
+  --text-caption: 0.875rem;          /* 14px — подписи под плитками, таймстемпы */
+  --text-caption--line-height: 1.43;
+  --text-body-sm: 1rem;              /* 16px — строки групп, кнопки */
+  --text-body-sm--line-height: 1.5;
   --text-body: 1.0625rem;            /* 17px — основной текст */
-  --text-body--line-height: 1.53;    /* 26px */
-  --text-title-sm: 1.25rem;          /* 20px — заголовок карточки */
-  --text-title-sm--line-height: 1.4; /* 28px */
-  --text-title: 1.5rem;              /* 24px — заголовок экрана */
-  --text-title--line-height: 1.33;   /* 32px */
-  --text-display: 2rem;              /* 32px — «Неделя 24», приветствие «Сегодня» */
-  --text-display--line-height: 1.25; /* 40px */
+  --text-body--line-height: 1.53;
+  --text-title-sm: 1.25rem;          /* 20px — заголовок группы/карточки */
+  --text-title-sm--line-height: 1.4;
+  --text-title: 1.5rem;              /* 24px — имя в шапке, заголовок экрана */
+  --text-title--line-height: 1.33;
+  --text-display: 2rem;              /* 32px — неделя крупно */
+  --text-display--line-height: 1.25;
 
   /* ---------- Отступы и размеры ---------- */
-  /* База Tailwind --spacing: 0.25rem (4px) — сохраняем шаг 4px. */
-  --spacing-tap: 2.75rem;      /* 44px — минимальная тап-зона */
-  --spacing-tap-lg: 3.5rem;    /* 56px — основные кнопки, кнопка «Срочно» */
-  --spacing-gutter: 1rem;      /* 16px — поля экрана на 360–430px */
-  --spacing-tabbar: 4rem;      /* 64px — нижняя навигация (без safe-area) */
+  --spacing-tap: 2.75rem;      /* 44px */
+  --spacing-tap-lg: 3.5rem;    /* 56px */
+  --spacing-gutter: 1rem;      /* 16px */
+  --spacing-tabbar: 4rem;      /* 64px */
 
   /* ---------- Радиусы ---------- */
-  --radius-xs: 0.375rem;   /* 6px — бейджи, теги */
-  --radius-sm: 0.625rem;   /* 10px — поля ввода, мелкие кнопки */
-  --radius-md: 0.875rem;   /* 14px — кнопки, чипы-карточки */
-  --radius-lg: 1.25rem;    /* 20px — карточки */
-  --radius-xl: 1.75rem;    /* 28px — нижние листы (bottom sheet), медиа */
-  --radius-pill: 999px;    /* чипы фильтров, кнопка «Срочно» */
+  --radius-xs: 0.375rem;   /* 6px — бейджи */
+  --radius-sm: 0.625rem;   /* 10px — поля ввода */
+  --radius-md: 0.75rem;    /* 12px — группы списков, плитки (как на референсе) */
+  --radius-lg: 0.75rem;    /* 12px — карточки = группы */
+  --radius-xl: 1.5rem;     /* 24px — «шторка» и нижние листы */
+  --radius-pill: 999px;    /* кнопки, чипы, «Срочно» */
 
-  /* ---------- Тени (тёплые, низкие, без свечения) ---------- */
-  --shadow-xs: 0 1px 2px rgb(31 42 46 / 0.06);
-  --shadow-card: 0 1px 2px rgb(31 42 46 / 0.05), 0 4px 12px rgb(31 42 46 / 0.06);
-  --shadow-raised: 0 2px 4px rgb(31 42 46 / 0.06), 0 12px 28px rgb(31 42 46 / 0.10);
-  --shadow-sheet: 0 -4px 24px rgb(31 42 46 / 0.12);
+  /* ---------- Тени: нейтральные, мягкие ---------- */
+  --shadow-xs: 0 1px 2px rgb(28 27 34 / 0.06);
+  --shadow-card: 0 1px 2px rgb(28 27 34 / 0.04), 0 2px 8px rgb(28 27 34 / 0.05);
+  --shadow-raised: 0 2px 4px rgb(28 27 34 / 0.08), 0 8px 20px rgb(28 27 34 / 0.12);
+  --shadow-sheet: 0 -4px 24px rgb(28 27 34 / 0.14);
 
   /* ---------- Движение ---------- */
   --ease-calm: cubic-bezier(0.2, 0, 0, 1);
@@ -91,23 +95,27 @@
   --duration-slow: 320ms;
 }
 
-/* ---------- Тёмная тема (по системной настройке) ---------- */
+/* ---------- Тёмная тема ---------- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-canvas: #151B1D;
-    --color-surface: #1E2629;
-    --color-surface-sunken: #263033;
-    --color-line: #2E383B;
-    --color-border: #6E797C;
+    --color-canvas: #121116;
+    --color-surface: #1C1B22;
+    --color-surface-sunken: #26252D;
+    --color-line: #2E2D36;
+    --color-border: #7E7B88;          /* 4.13 на surface */
 
-    --color-ink: #E8ECEA;
-    --color-ink-muted: #A9B4B6;
-    --color-ink-inverse: #0F1F1C;
+    --color-ink: #E8E8EC;             /* 15.38 на canvas */
+    --color-ink-muted: #B6B3C0;       /* 8.30 на surface, 7.36 на sunken */
+    --color-ink-inverse: #1A1023;
 
-    --color-accent: #7CC2B4;
-    --color-accent-strong: #98D2C6;
-    --color-accent-soft: #1F3A36;
-    --color-on-accent: #0F1F1C;
+    --color-accent: #C4A8EC;          /* 8.26 на surface; текст на нём #1A1023 8.89 */
+    --color-accent-strong: #D5C0F2;
+    --color-accent-soft: #2D2440;     /* accent на нём 7.07 */
+    --color-on-accent: #1A1023;
+
+    --color-hero: #4A2B78;            /* белый 11.01 */
+    --color-on-hero: #FFFFFF;
+    --color-on-hero-muted: #E2D6F3;
 
     --color-secondary: #9DB8D6;
     --color-secondary-soft: #22303E;
@@ -120,17 +128,17 @@
     --color-wash-warning-ink: #F2C76B;
     --color-wash-warning-soft: #3A2F12;
 
-    --color-urgent: #C8322A;          /* заливка кнопки, белый текст 5.32:1 */
+    --color-urgent: #C8322A;          /* белый 5.32 */
     --color-urgent-strong: #B12A23;
     --color-urgent-soft: #3A1B19;
-    --color-urgent-ink: #FF8A80;      /* текст «Красных флагов» на тёмном */
+    --color-urgent-ink: #FF8A80;      /* 7.48 на surface */
     --color-on-urgent: #FFFFFF;
 
-    --color-focus: #7CC2B4;
+    --color-focus: #C4A8EC;
 
     --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.25);
-    --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 28px rgb(0 0 0 / 0.35);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 8px rgb(0 0 0 / 0.25);
+    --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.4), 0 8px 20px rgb(0 0 0 / 0.35);
     --shadow-sheet: 0 -4px 24px rgb(0 0 0 / 0.5);
 
     color-scheme: dark;
@@ -138,31 +146,34 @@
 }
 
 /* ---------- Тихий режим ----------
- * Включается классом .quiet на <html>, когда пользователь сообщил, что
- * беременность прервалась. Палитра без тёплых и «детских» оттенков,
- * акцент — графитово-синий. Красный «Срочно» НЕ приглушается: безопасность важнее.
+ * .quiet на <html>: графитовая палитра без фиолетового, эмодзи скрыты (.quiet .emoji / in-[.quiet]:hidden).
+ * Красный «Срочно» НЕ приглушается.
  */
 .quiet {
-  --color-canvas: #F1F0EE;
-  --color-surface: #FAFAF9;
-  --color-surface-sunken: #E9E8E5;
-  --color-line: #DEDCD8;
+  --color-canvas: #EEEEEF;
+  --color-surface: #FFFFFF;
+  --color-surface-sunken: #E4E5E7;
+  --color-line: #E0E1E3;
   --color-border: #8A8F93;
 
   --color-ink: #2D3134;
-  --color-ink-muted: #585E63;
+  --color-ink-muted: #5A5F66;       /* 6.43 на surface, 5.55 на canvas */
   --color-ink-inverse: #FFFFFF;
 
-  --color-accent: #4F5B66;
+  --color-accent: #4F5B66;          /* 6.95; белый на нём 6.95; на canvas 6.00 */
   --color-accent-strong: #3F4952;
   --color-accent-soft: #E6E8EA;
   --color-on-accent: #FFFFFF;
+
+  --color-hero: #4F5B66;            /* белый 6.95 */
+  --color-on-hero: #FFFFFF;
+  --color-on-hero-muted: #E2E4E7;   /* 5.46 */
 
   --color-secondary: #4F5B66;
   --color-secondary-soft: #E6E8EA;
   --color-on-secondary: #FFFFFF;
 
-  --color-success: #4F5B66;          /* без «поздравительного» зелёного */
+  --color-success: #4F5B66;
   --color-success-soft: #E6E8EA;
 
   --color-wash-warning: #6E5A2E;
@@ -170,14 +181,12 @@
   --color-wash-warning-soft: #EFEBE2;
 
   --color-focus: #4F5B66;
-
-  --font-display: var(--font-sans);  /* без декоративного серифа */
 }
 
 @media (prefers-color-scheme: dark) {
   .quiet {
     --color-canvas: #17191B;
-    --color-surface: #202326;
+    --color-surface: #1E2024;
     --color-surface-sunken: #282B2E;
     --color-line: #303437;
     --color-border: #757B80;
@@ -186,10 +195,14 @@
     --color-ink-muted: #A3A9AE;
     --color-ink-inverse: #14171A;
 
-    --color-accent: #AAB4BE;
+    --color-accent: #AAB4BE;          /* 7.75 на surface; текст #14171A на нём 8.55 */
     --color-accent-strong: #C0C8D0;
     --color-accent-soft: #2B3035;
     --color-on-accent: #14171A;
+
+    --color-hero: #353B42;            /* белый 11.32 */
+    --color-on-hero: #FFFFFF;
+    --color-on-hero-muted: #D5D9DD;
 
     --color-secondary: #AAB4BE;
     --color-secondary-soft: #2B3035;
@@ -206,10 +219,15 @@
   }
 }
 
+/* Эмодзи — только декоративные, в тихом режиме скрыты. */
+.quiet .emoji {
+  display: none !important;
+}
+
 /* ---------- Базовые правила доступности ---------- */
 html {
   font-family: var(--font-sans);
-  font-size: 100%;            /* уважаем системный размер шрифта, не фиксируем px */
+  font-size: 100%;
   background: var(--color-canvas);
   color: var(--color-ink);
   -webkit-text-size-adjust: 100%;
@@ -224,6 +242,11 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Заголовки, получающие фокус программно (смена шага, переход), рамку не показывают. */
+:is(h1, h2, h3, main)[tabindex="-1"]:focus {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

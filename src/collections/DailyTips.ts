@@ -16,6 +16,8 @@ export const DailyTips: CollectionConfig = {
     hidden: hiddenUnlessEditor,
   },
   defaultSort: 'week',
+  // Одна подсказка на день этапа — как у недель
+  indexes: [{ fields: ['phase', 'week', 'day'], unique: true }],
   access: {
     read: anyone,
     create: isEditorOrAdmin,

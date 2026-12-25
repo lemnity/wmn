@@ -3,52 +3,40 @@ import type { ReactNode } from 'react'
 import { cn } from '../ui/cn'
 
 /**
- * Подпись капителью с разрядкой: одно-два слова (art-direction 3 — капс только в коротких метках).
- * Не «бейдж над заголовком»: без подложки, это типографская метка.
+ * v2 (стилистика референса): короткая подпись над заголовком без капса и разрядки.
+ * Компонент оставлен ради совместимости с экранами других агентов.
  */
 export function Kicker({ children, className, as: Tag = 'p' }: { children: ReactNode; className?: string; as?: 'p' | 'span' }) {
-  return (
-    <Tag className={cn('text-caption font-medium uppercase tracking-[0.12em] text-ink-muted tabular-nums', className)}>
-      {children}
-    </Tag>
-  )
+  return <Tag className={cn('text-caption font-medium text-ink-muted tabular-nums', className)}>{children}</Tag>
 }
 
 /**
- * Шапка раздела журнального типа: номер, тонкая линейка на всю ширину, название.
- *   01 ───────────────
- *   Роддома               Все →
+ * v2: заголовок группы в духе iOS — жирный гротеск, без номера и линейки.
+ * Проп number сохранён в API для совместимости и не выводится.
  */
 export function SectionMark({
-  number,
   title,
   id,
   aside,
   className,
 }: {
-  number: string
+  number?: string
   title: string
   id?: string
   aside?: ReactNode
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-col gap-3', className)}>
-      <div className="flex items-center gap-3">
-        <span className="font-display text-body-sm text-ink-muted italic tabular-nums">{number}</span>
-        <span aria-hidden="true" className="h-px flex-1 bg-ink/25" />
-      </div>
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id={id} className="font-display text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.01em]">
-          {title}
-        </h2>
-        {aside}
-      </div>
+    <div className={cn('flex items-baseline justify-between gap-4 px-1', className)}>
+      <h2 id={id} className="text-title-sm font-bold text-ink">
+        {title}
+      </h2>
+      {aside}
     </div>
   )
 }
 
-/** Тонкая линейка-разделитель вместо рамок карточек. */
+/** v2: тонкий разделитель цвета line (проп strong делает его чуть заметнее). */
 export function Rule({ className, strong }: { className?: string; strong?: boolean }) {
-  return <hr className={cn('border-0 h-px', strong ? 'bg-ink/60' : 'bg-ink/15', className)} />
+  return <hr className={cn('h-px border-0', strong ? 'bg-border/40' : 'bg-line', className)} />
 }

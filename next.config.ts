@@ -7,6 +7,21 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Самодостаточная сборка для Docker (.next/standalone/server.js), см. Dockerfile и docs/deploy.md.
+  output: 'standalone',
+  async headers() {
+    return [
+      {
+        // Service worker всегда проверяется на обновление, иначе офлайн-копии «Срочно» устаревают.
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+    ]
+  },
   images: {
     localPatterns: [
       {

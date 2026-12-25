@@ -8,7 +8,7 @@ import { useState } from 'react'
 import type { ShellVariant } from '../mock'
 import { cn } from '../ui/cn'
 import { Sheet } from '../ui/Sheet'
-import { bottomNav, isActive, moreNav } from './nav'
+import { bottomNav, isActive, isNavHidden, moreNav } from './nav'
 
 const tabClasses =
   'flex h-full min-h-tap w-full flex-col items-center justify-center gap-0.5 text-caption font-medium transition-colors duration-200 ease-calm'
@@ -20,6 +20,8 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
   const items = bottomNav[variant]
   const sections = moreNav[variant]
   const moreActive = !items.some((item) => isActive(pathname, item.href)) && pathname !== '/kit'
+
+  if (isNavHidden(pathname)) return null
 
   return (
     <>

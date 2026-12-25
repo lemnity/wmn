@@ -146,3 +146,10 @@ export function isActive(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/'
   return pathname === href || pathname.startsWith(`${href}/`)
 }
+
+/** Пошаговые сценарии без нижней навигации (screens.md, 2.2): внизу у них липкая кнопка шага. */
+export const navHiddenOn = ['/podbor', '/vhod', '/obyavleniya/new', '/kabinet/dnevnik/new', '/chat']
+
+export function isNavHidden(pathname: string): boolean {
+  return navHiddenOn.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+}

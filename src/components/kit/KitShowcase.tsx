@@ -1,6 +1,6 @@
 'use client'
 
-import { Bookmark, CalendarDays, CircleAlert, Droplets, Gift, MapPin, Moon, Repeat2, Search, Share, SquarePlus, Ticket, WifiOff } from 'lucide-react'
+import { BellRing, Bookmark, Building2, CalendarDays, CircleAlert, Droplets, Gift, MapPin, Moon, Repeat2, Search, Share, SquarePlus, Ticket, WifiOff } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { mockPostpartumRedFlags, mockRedFlags } from '../mock'
@@ -31,6 +31,14 @@ import {
   Stepper,
   Tag,
   Textarea,
+  ListGroup,
+  ListRow,
+  Switch,
+  StatTile,
+  StatTiles,
+  HeroHeader,
+  Curtain,
+  Avatar,
 } from '../ui'
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -84,7 +92,7 @@ export function KitShowcase() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <h1 className="font-display text-display font-semibold">UI-кит</h1>
+        <h1 className="text-display font-bold">UI-кит</h1>
         <p className="text-body text-ink-muted">
           Все компоненты и состояния. Красный здесь встречается только в «Срочно» и «Красных флагах».
         </p>
@@ -135,6 +143,13 @@ export function KitShowcase() {
           </Button>
           <Button disabled>Недоступно</Button>
         </Row>
+        <Row label="inverse — белая pill на цветной шапке">
+          <div className="w-full rounded-md bg-hero p-4">
+            <Button variant="inverse" size="lg" fullWidth icon={<CalendarDays aria-hidden="true" className="size-5" />}>
+              Моя неделя
+            </Button>
+          </div>
+        </Row>
         <Row label="ссылка-кнопка, с иконкой">
           <ButtonLink href="/roddoma" variant="secondary" icon={<MapPin aria-hidden="true" className="size-5" />}>
             Маршрут
@@ -145,6 +160,40 @@ export function KitShowcase() {
           <IconButton label="В избранное" variant="secondary" icon={<Bookmark className="size-6 text-accent" strokeWidth={1.75} />} />
           <IconButton label="Поделиться" disabled icon={<Share className="size-6" strokeWidth={1.75} />} />
         </Row>
+      </Section>
+
+      <Section id="kit-hero" title="Шапка, плитки, шторка">
+        <div className="overflow-hidden rounded-md">
+          <HeroHeader className="mx-0 mt-0">
+            <div className="flex flex-col items-center gap-2 text-center">
+              <Avatar initial="А" size="md" />
+              <p className="text-title font-bold">Анна</p>
+              <p className="text-body-sm text-on-hero-muted">Ваша неделя: 25 из 40</p>
+            </div>
+            <StatTiles label="Пример плиток">
+              <StatTile emoji="📓" value={12} label="записей" />
+              <StatTile emoji="✅" value={18} label="заданий" />
+              <StatTile emoji="🎫" value={1} label="запись" />
+              <StatTile emoji="💜" value={3} label="вопроса" />
+            </StatTiles>
+          </HeroHeader>
+          <Curtain className="mx-0 pb-4">
+            <p className="px-4 text-caption text-ink-muted">Шторка заходит скруглённым верхом на шапку. В тихом режиме эмодзи скрыты.</p>
+          </Curtain>
+        </div>
+      </Section>
+
+      <Section id="kit-groups" title="Группы списков (iOS)">
+        <ListGroup title="Настройки" footer="Сноска под группой.">
+          <ListRow icon={<BellRing strokeWidth={1.75} />} label="Уведомления" trailing={<Switch label="Уведомления" defaultChecked />} />
+          <ListRow href="/kit" icon={<Moon strokeWidth={1.75} />} label="Тихий режим" value="Выкл" />
+          <ListRow href="/kit" icon={<Building2 strokeWidth={1.75} />} label="Выбранный роддом" value="Перинатальный центр" />
+          <ListRow icon={<Bookmark strokeWidth={1.75} />} label="Без действия" description="Строка с описанием" />
+        </ListGroup>
+        <ListGroup aria-label="Без иконок">
+          <ListRow href="/kit" label="Строка без иконки" />
+          <ListRow label="Отключённый переключатель" trailing={<Switch label="Недоступно" disabled />} />
+        </ListGroup>
       </Section>
 
       <Section id="kit-badges" title="Бейджи и теги">
@@ -261,7 +310,10 @@ export function KitShowcase() {
 
       <Section id="kit-progress" title="Прогресс недели">
         <ProgressWeek week={24} day={3} />
-        <ProgressWeek week={12} stage="postpartum" />
+        <ProgressWeek week={12} stage="postpartum" size="compact" />
+        <div className="rounded-md bg-hero p-4">
+          <ProgressWeek week={25} day={3} tone="onHero" />
+        </div>
         <p className="text-caption text-ink-muted">В тихом режиме оба блока скрыты.</p>
       </Section>
 

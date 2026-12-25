@@ -16,7 +16,7 @@ export type ListItemProps = {
   className?: string
 }
 
-/** Строка списка. Оборачивайте в <List> (ul). Вся строка — одна тап-зона. */
+/** Строка списка (двухстрочная, с мета). Оборачивайте в <List>. Для настроек — ListGroup/ListRow. */
 export function ListItem({ title, description, meta, leading, trailing, href, className }: ListItemProps) {
   const body = (
     <>
@@ -34,10 +34,16 @@ export function ListItem({ title, description, meta, leading, trailing, href, cl
     </>
   )
 
-  const rowClasses = 'flex min-h-tap-lg items-start gap-3 px-4 py-3'
+  const rowClasses = 'flex min-h-tap-lg items-start gap-4 px-4 py-3'
 
   return (
-    <li className={className}>
+    <li
+      className={cn(
+        'relative not-first:before:absolute not-first:before:top-0 not-first:before:right-0 not-first:before:h-px not-first:before:bg-line',
+        leading ? 'not-first:before:left-14' : 'not-first:before:left-4',
+        className,
+      )}
+    >
       {href ? (
         href.startsWith('/') ? (
           <Link href={href} className={cn(rowClasses, 'transition-colors duration-200 ease-calm hover:bg-surface-sunken')}>
@@ -59,7 +65,7 @@ export function List({ className, children, 'aria-label': ariaLabel }: { classNa
   return (
     <ul
       aria-label={ariaLabel}
-      className={cn('divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-card', className)}
+      className={cn('overflow-hidden rounded-md bg-surface', className)}
     >
       {children}
     </ul>

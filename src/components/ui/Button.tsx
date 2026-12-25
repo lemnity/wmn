@@ -4,7 +4,8 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 
 import { cn } from './cn'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+/** inverse — белая pill с акцентным текстом для цветной шапки (HeroHeader). */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'inverse'
 /** md — 44px (минимальная тап-зона), lg — 56px (главное действие экрана). */
 export type ButtonSize = 'md' | 'lg'
 
@@ -21,6 +22,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary:
     'bg-surface text-accent border border-border hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-surface',
   ghost: 'bg-transparent text-accent hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-transparent',
+  inverse: 'bg-surface text-accent shadow-raised hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-surface',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -30,7 +32,7 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 export function buttonClasses({ variant = 'primary', size = 'md', fullWidth }: StyleProps = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-md font-semibold select-none',
+    'inline-flex items-center justify-center gap-2 rounded-pill font-semibold select-none',
     'transition-colors duration-200 ease-calm',
     'disabled:cursor-not-allowed disabled:opacity-60',
     variantClasses[variant],

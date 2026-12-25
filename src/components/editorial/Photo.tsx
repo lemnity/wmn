@@ -37,7 +37,7 @@ export function Photo({
         className={cn(
           'relative overflow-hidden bg-surface-sunken',
           ratioClass[ratio],
-          bleed ? 'rounded-none' : 'rounded-xl',
+          bleed ? 'rounded-none' : 'rounded-md',
         )}
       >
         {/* тонкая штриховка вместо стоковой картинки */}
@@ -53,7 +53,7 @@ export function Photo({
           aria-hidden="true"
           className="absolute bottom-3 left-4 right-4 text-caption text-ink-muted"
         >
-          <span className="uppercase tracking-[0.12em]">Кадр</span> · {alt}
+          Фото · {alt}
         </p>
       </div>
       {caption ? (

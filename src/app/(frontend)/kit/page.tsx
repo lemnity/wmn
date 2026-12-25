@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
-import { Kicker } from '@/components/editorial/Kicker'
 import { KitShowcase } from '@/components/kit/KitShowcase'
 import {
   mockMaternities,
@@ -10,6 +9,7 @@ import {
   mockPostpartumSession,
 } from '@/components/mock'
 import { MaternityDetail } from '@/components/screens/MaternityDetail'
+import { ProfileScreen } from '@/components/screens/ProfileScreen'
 import { TodayScreen } from '@/components/screens/TodayScreen'
 
 export const metadata: Metadata = {
@@ -19,33 +19,36 @@ export const metadata: Metadata = {
 
 function ScreenPreview({ id, title, note, children }: { id: string; title: string; note: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 border-t-2 border-ink/60 pt-6">
-      <div>
-        <Kicker>Экран</Kicker>
-        <h2 id={id} className="font-display text-title font-semibold">
+    <section aria-labelledby={id} className="flex flex-col gap-4 pt-6">
+      <div className="px-1">
+        <p className="text-caption font-medium text-ink-muted">Экран · {note}</p>
+        <h2 id={id} className="text-title font-bold">
           {title}
         </h2>
-        <p className="text-caption text-ink-muted">{note}</p>
       </div>
-      <div className="-mx-gutter bg-canvas px-gutter pb-8">{children}</div>
+      {/* pt-4 компенсирует -mt-4 у HeroHeader внутри превью */}
+      <div className="-mx-gutter overflow-hidden border-y border-line bg-canvas px-gutter pt-4 pb-8">{children}</div>
     </section>
   )
 }
 
 export default function KitPage() {
   return (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-12">
       <KitShowcase />
-      <ScreenPreview id="scr-today" title="«Сегодня», жду малыша" note="mockMemberSession · неделя 25">
+      <ScreenPreview id="scr-profile" title="Профиль" note="по референсу заказчика">
+        <ProfileScreen session={mockMemberSession} />
+      </ScreenPreview>
+      <ScreenPreview id="scr-today" title="«Сегодня», жду малыша" note="mockMemberSession">
         <TodayScreen session={mockMemberSession} />
       </ScreenPreview>
-      <ScreenPreview id="scr-today-pp" title="«Сегодня», после родов" note="mockPostpartumSession · 12-я неделя">
+      <ScreenPreview id="scr-today-pp" title="«Сегодня», после родов" note="mockPostpartumSession">
         <TodayScreen session={mockPostpartumSession} />
       </ScreenPreview>
-      <ScreenPreview id="scr-today-due" title="«Сегодня», срок прошёл ПДР" note="mockPastDueSession · бережный вопрос">
+      <ScreenPreview id="scr-today-due" title="«Сегодня», срок прошёл ПДР" note="mockPastDueSession">
         <TodayScreen session={mockPastDueSession} />
       </ScreenPreview>
-      <ScreenPreview id="scr-maternity" title="Карточка роддома" note="mockMaternities[0]">
+      <ScreenPreview id="scr-maternity" title="Карточка роддома" note="мок, на ките">
         <MaternityDetail maternity={mockMaternities[0]} />
       </ScreenPreview>
     </div>

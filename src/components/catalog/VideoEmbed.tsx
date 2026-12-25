@@ -1,0 +1,80 @@
+'use client'
+
+import { ArrowUpRight, Play } from 'lucide-react'
+import { useState } from 'react'
+
+import type { VideoView } from '@/data/types'
+
+/**
+ * Видеоэкскурсия без автозапуска: сначала обложка с кнопкой Play, плеер грузится только по нажатию
+ * (не тянем сторонний iframe, пока его не просят, и не включаем звук сами — art-direction 4, 8).
+ */
+export function VideoEmbed({ video, title }: { video: VideoView; title: string }) {
+  const [playing, setPlaying] = useState(false)
+
+  if (!video.embedUrl) {
+    return (
+      <a
+        href={video.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group relative flex aspect-video items-end overflow-hidden rounded-xl bg-surface-sunken p-4"
+      >
+        <Hatch />
+        <span className="relative inline-flex min-h-tap items-center gap-2 rounded-pill bg-surface px-4 text-body-sm font-semibold text-accent shadow-raised">
+          Смотреть видео на сайте плеера
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </span>
+      </a>
+    )
+  }
+
+  if (playing) {
+    return (
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-ink">
+        <iframe
+          src={video.embedUrl}
+          title={`Видеоэкскурсия: ${title}`}
+          className="absolute inset-0 size-full"
+          allow="encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-surface-sunken text-left"
+    >
+      <Hatch />
+      <span className="absolute bottom-3 left-4 right-4 text-caption text-ink-muted">
+        Родзал, палата, душ — как всё
+        устроено внутри
+      </span>
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-pill bg-surface text-accent shadow-raised transition-transform duration-200 ease-calm group-hover:scale-105"
+      >
+        <Play className="ml-1 size-7" strokeWidth={1.75} />
+      </span>
+      <span className="sr-only">Включить видеоэкскурсию: {title}</span>
+    </button>
+  )
+}
+
+function Hatch() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-0 opacity-60"
+      style={{
+        backgroundImage:
+          'repeating-linear-gradient(135deg, transparent 0 11px, color-mix(in srgb, var(--color-ink) 7%, transparent) 11px 12px)',
+      }}
+    />
+  )
+}

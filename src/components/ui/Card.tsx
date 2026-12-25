@@ -7,7 +7,7 @@ export type CardTone = 'surface' | 'sunken' | 'accent' | 'secondary'
 type CardPadding = 'none' | 'md' | 'lg'
 
 const toneClasses: Record<CardTone, string> = {
-  surface: 'bg-surface shadow-card',
+  surface: 'bg-surface',
   sunken: 'bg-surface-sunken',
   accent: 'bg-accent-soft',
   secondary: 'bg-secondary-soft',

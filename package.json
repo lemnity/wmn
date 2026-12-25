@@ -17,7 +17,9 @@
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts --project int",
     "test:unit": "vitest run --config ./vitest.config.mts --project unit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "db:reset": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/reset.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",
