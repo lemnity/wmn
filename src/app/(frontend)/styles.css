@@ -83,6 +83,10 @@
   --color-wash-warning: #7F5A00;       /* 5.85 на surface, 4.98 на canvas */
   --color-wash-warning-ink: #6B4A00;   /* 6.77 на soft */
   --color-wash-warning-soft: #F5EAD6;  /* wash-warning на нём 5.24 */
+  /* Санитарные дни на таймлайне: штрихованный персиково-терракотовый отрезок (НЕ красный, не urgent) */
+  --color-closure: #D08A64;            /* штриховка отрезка (декоративная: смысл несёт подпись) */
+  --color-closure-soft: #F6E1D3;       /* чип «Санитарные дни до …», светлая полоса штриховки */
+  --color-closure-ink: #84502F;        /* 5.25 на soft, 6.21 на surface, 5.29 на canvas */
 
   /* Слива: тёмный акцентный блок (бенто, тропинка на «Сегодня») */
   --color-inverse: #3B2D4A;           /* = plum */
@@ -374,6 +378,9 @@
   --color-wash-warning: #E5BE6E;    /* 8.58 на surface */
   --color-wash-warning-ink: #E5BE6E; /* 7.44 на soft */
   --color-wash-warning-soft: #3A2F1A;
+  --color-closure: #F2C3A4;         /* = peach */
+  --color-closure-soft: #3B2E33;
+  --color-closure-ink: #F2C3A4;     /* 8.07 на soft, 9.44 на surface */
 
   --color-inverse: #443553;         /* слива светлее поверхности */
   --color-on-inverse: #F3E6DA;      /* 9.12 */
@@ -459,6 +466,9 @@
   --color-wash-warning: #6E5A2E;
   --color-wash-warning-ink: #5A4A26;
   --color-wash-warning-soft: #EFEBE2;
+  --color-closure: #8C9298;
+  --color-closure-soft: #ECEDEE;
+  --color-closure-ink: #4A5158;     /* 6.87 на soft */
   --color-inverse: #2D3134;
   --color-on-inverse: #FFFFFF;
   --color-on-inverse-muted: #D5D8DB;
@@ -515,6 +525,9 @@
   --color-wash-warning: #CDBB92;
   --color-wash-warning-ink: #CDBB92;
   --color-wash-warning-soft: #2E2A22;
+  --color-closure: #9AA1A8;
+  --color-closure-soft: #2E3236;
+  --color-closure-ink: #C9CED3;     /* 8.15 на soft */
   --color-inverse: #2D3134;
   --color-on-inverse: #FFFFFF;
   --color-on-inverse-muted: #D5D8DB;

@@ -144,7 +144,7 @@ export function HomeDirectory({
     <section
       aria-labelledby="home-directory-title"
       className={cn(
-        'col-span-full flex flex-col gap-3 rounded-lg bg-surface p-4 text-ink lg:p-5',
+        'col-span-full flex flex-col gap-3 rounded-lg bg-surface p-5 text-ink lg:p-6',
         className,
       )}
     >

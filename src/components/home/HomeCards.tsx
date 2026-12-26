@@ -1,4 +1,4 @@
-import { ChevronRight, Droplets } from 'lucide-react'
+import { ChevronRight, CircleCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useId, type ReactNode } from 'react'
 
@@ -69,7 +69,8 @@ const moreLink =
   'inline-flex min-h-tap shrink-0 items-center gap-0.5 text-body-sm font-medium text-accent underline-offset-4 hover:underline'
 
 /**
- * Таймлайн санитарных дней: крупно «принимают сегодня N из M», ниже — дорожки с подписями дат.
+ * Таймлайн санитарных дней: одна строка-итог («сегодня принимают все 3 роддома», когда ближайшие
+ * санитарные дни), ниже — строка на роддом с чипом «сегодня» и тонкой дорожкой.
  * Гостю — главное преимущество сервиса; вошедшей — ещё и метка её ПДР.
  */
 export function TimelinePanel({
@@ -86,41 +87,40 @@ export function TimelinePanel({
   const id = useId()
   const total = timeline.lanes.length
   if (!total) return null
-  const washing = timeline.lanes.filter((l) => l.washingToday)
-  const soon = timeline.lanes.filter((l) => l.nextWashing).length
+  const accepting = timeline.acceptingToday
+  const nextStart = timeline.lanes
+    .map((l) => l.nextWashing?.startsAt)
+    .filter((d): d is string => Boolean(d))
+    .sort()[0]
+  const headline =
+    accepting === total
+      ? total === 1
+        ? 'Сегодня роддом принимает'
+        : `Сегодня принимают все ${total} ${plural(total, ['роддом', 'роддома', 'роддомов'])}`
+      : accepting === 0
+        ? 'Сегодня у всех роддомов санитарные дни'
+        : `Сегодня ${plural(accepting, ['принимает', 'принимают', 'принимают'])} ${accepting} из ${total} ${total === 1 ? 'роддома' : 'роддомов'}`
   return (
     <Frame frame={frame} size="full" labelledBy={id} className="min-h-0">
       <SectionTitle
         id={id}
         action={{ href: '/roddoma', label: frame === 'bento' ? 'Все роддома' : 'Роддома' }}
-        description="В санитарные дни роддом закрыт на плановую санобработку и не принимает, вас направят в другой. Даты присылают сами роддома."
+        description="На санитарные дни роддом закрывают на 2–4 недели для плановой санобработки, роды в это время не принимают."
       >
         {title}
       </SectionTitle>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-        <p className="flex items-baseline gap-2">
-          <span className="font-display text-display-lg leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">
-            {timeline.acceptingToday}
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm">
+        <span className="inline-flex items-center gap-2 font-semibold text-ink">
+          <CircleCheck aria-hidden="true" className="size-5 text-done" strokeWidth={2} />
+          {headline}
+        </span>
+        {nextStart ? (
+          <span className="text-ink-muted">
+            Ближайшие санитарные дни начнутся {formatDayLong(nextStart, nextStart)}
           </span>
-          <span className="text-body text-ink-muted">
-            из {total} {plural(timeline.acceptingToday, ['принимает', 'принимают', 'принимают'])}{' '}
-            сегодня
-          </span>
-        </p>
-        {washing.length ? (
-          <p className="inline-flex items-center gap-1.5 rounded-sm bg-wash-warning-soft px-2.5 py-1 text-caption font-medium text-wash-warning-ink">
-            <Droplets aria-hidden="true" className="size-4" strokeWidth={2} />
-            Санитарные дни: {washing.map((l) => l.name).join(', ')}
-          </p>
         ) : null}
-        {soon ? (
-          <p className="text-caption text-ink-muted">
-            Ещё {soon} {plural(soon, ['роддом закроется', 'роддома закроются', 'роддомов закроются'])} на санитарные
-            дни в ближайшие недели
-          </p>
-        ) : null}
-      </div>
-      <WashTimelineChart timeline={timeline} ownId={ownId} />
+      </p>
+      <WashTimelineChart timeline={timeline} ownId={ownId} className="-mx-3" />
     </Frame>
   )
 }

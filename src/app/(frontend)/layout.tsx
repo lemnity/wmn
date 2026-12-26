@@ -93,7 +93,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           <main
             id="content"
             tabIndex={-1}
-            className="relative z-10 mx-auto w-full max-w-[480px] px-gutter pt-4 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+2rem)] focus:outline-none lg:mx-0 lg:max-w-[46rem] lg:px-12 lg:pt-10 lg:pb-16 xl:px-16 xl:pt-12 lg:has-[[data-wide]]:max-w-none"
+            className="relative z-10 mx-auto w-full max-w-[480px] px-gutter pt-4 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+2rem)] focus:outline-none lg:mx-0 lg:max-w-[46rem] lg:px-12 lg:pt-10 lg:pb-6 xl:px-16 xl:pt-12 lg:has-[[data-wide]]:max-w-none"
           >
             {children}
             <SiteFooter />
