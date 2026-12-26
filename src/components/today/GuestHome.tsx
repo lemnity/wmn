@@ -1,63 +1,101 @@
-import {
-  Building2,
-  CalendarDays,
-  Droplets,
-  HeartHandshake,
-  LogIn,
-  Luggage,
-  Newspaper,
-  Search,
-  Ticket,
-  TriangleAlert,
-} from 'lucide-react'
+import { CalendarDays, HeartHandshake, Luggage, Search, TriangleAlert } from 'lucide-react'
+import Link from 'next/link'
 
-import {
-  currentWashing,
-  formatDateTime,
-  formatDay,
-  formatRange,
-  isWashingNow,
-  mockEvents,
-  mockMaternities,
-} from '../mock'
+import type { EventView } from '@/data/events'
+import { plural } from '@/data/labels'
+import type { ListingListItem } from '@/data/listings'
+import type { SpecialistListItem } from '@/data/specialists'
+import type { MaternityView } from '@/data/types'
+import type { WashTimeline } from '@/lib/homeCharts'
+
+import { TimelinePanel } from '../home/HomeCards'
+import { HomeFacts, type HomeFact } from '../home/HomeFacts'
+import { BrandMark } from '../shell/Logo'
+import { ListingGallery } from '../listings/ListingCards'
+import { SpecialistGallery } from '../specialists/SpecialistGallery'
 import { ButtonLink } from '../ui/Button'
 import { Curtain, HeroHeader } from '../ui/HeroHeader'
+import { IconBadge } from '../ui/IconBadge'
 import { ListGroup, ListRow } from '../ui/ListGroup'
-import { Notice } from '../ui/Notice'
-import { StatTile, StatTiles } from '../ui/StatTile'
+import { EventsGroup } from './HomeEvents'
 
-/** Главная для гостя (обложка). Спецификация: docs/design/screens.md, 3.1; визуальный язык — раздел 1. */
-export function GuestHome() {
-  const washingNow = mockMaternities.find((m) => {
-    const w = currentWashing(m)
-    return w && isWashingNow(w)
-  })
-  const washingPeriod = washingNow ? currentWashing(washingNow) : undefined
-  const washingCount = mockMaternities.filter((m) => currentWashing(m)).length
+export type GuestHomeData = {
+  maternities: MaternityView[]
+  /** Ближайшие события (2–3 штуки) и их общее число. */
+  events: EventView[]
+  eventsCount: number
+  bagCount: number
+  /** Случайные специалисты для галереи — перемешаны на сервере. */
+  specialists: SpecialistListItem[]
+  /** Свежие опубликованные объявления для ленты; пусто — блока нет. */
+  listings: ListingListItem[]
+  /** Всего опубликованных объявлений и специалистов — для строки фактов. */
+  listingsCount: number
+  specialistsCount: number
+  /** Сколько дней назад роддома обновляли данные (самая свежая правка); null — нет данных. */
+  freshDays: number | null
+  /** Таймлайн моек на ближайшие 3 месяца (home.md 10.1). */
+  timeline: WashTimeline
+}
+
+/** Живые факты для строки под заголовком: только из БД, нулевые HomeFacts скрывает. */
+export function guestFacts(d: GuestHomeData): HomeFact[] {
+  return [
+    {
+      value: d.maternities.length,
+      label: plural(d.maternities.length, ['роддом', 'роддома', 'роддомов']),
+      href: '/roddoma',
+    },
+    {
+      value: d.eventsCount,
+      label: plural(d.eventsCount, ['событие', 'события', 'событий']),
+      href: '/sobytiya',
+    },
+    {
+      value: d.listingsCount,
+      label: plural(d.listingsCount, ['объявление', 'объявления', 'объявлений']),
+      href: '/obyavleniya',
+    },
+    {
+      value: d.specialistsCount,
+      label: plural(d.specialistsCount, ['специалист', 'специалиста', 'специалистов']),
+      href: '/specialisty',
+    },
+  ]
+}
+
+/** «Данные роддомов обновлены сегодня / вчера / 5 дней назад». */
+export function freshNote(days: number | null): string | undefined {
+  if (days === null) return undefined
+  const when =
+    days === 0
+      ? 'сегодня'
+      : days === 1
+        ? 'вчера'
+        : `${days} ${plural(days, ['день', 'дня', 'дней'])} назад`
+  return `Данные роддомов обновлены ${when} — их правят сотрудники роддомов`
+}
+
+/**
+ * Главная для гостя (home.md 4, 10): герой с живыми фактами, «Ваша неделя» первой в шторке,
+ * таймлайн моек (кто принимает), события с «листком» даты, ленты, безопасность, тихие ссылки.
+ * Данные — из БД (src/data/home.ts). ПК-версия — GuestBento.
+ */
+export function GuestHome(data: GuestHomeData) {
+  const { events, bagCount, specialists, listings, timeline } = data
 
   return (
     <div className="flex flex-col">
-      <HeroHeader>
-        <div className="flex flex-col items-center gap-3 pt-4 text-center">
-          <span
-            aria-hidden="true"
-            className="emoji inline-flex size-20 items-center justify-center rounded-pill border-4 border-surface bg-accent-soft text-[2.5rem] shadow-card"
-          >
-            🏢
-          </span>
-          <h1 className="text-title font-bold text-balance">Роддома Челябинска из первых рук</h1>
-          <p className="max-w-[30ch] text-body-sm text-on-hero-muted">
-            Дни мойки, экскурсии и видео изнутри присылают сами роддома
+      <HeroHeader className="pb-10">
+        <div className="flex flex-col items-start gap-3 pt-4">
+          <BrandMark className="size-14 text-brand-mark in-[.quiet]:hidden" strokeWidth={2.6} />
+          <h1 className="text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.01em] text-balance">
+            Всё важное — рядом
+          </h1>
+          <p className="max-w-[34ch] text-body text-on-hero-muted">
+            Роддома Челябинска и области из первых рук, ваша неделя и поддержка в одном месте
           </p>
         </div>
-
-        <StatTiles label="Коротко о данных">
-          <StatTile emoji="🏢" value={mockMaternities.length} label="роддома" href="/roddoma" />
-          <StatTile emoji="🫧" value={washingCount} label="на мойке" href="/roddoma" />
-          <StatTile emoji="🎫" value={mockEvents.length} label="события" href="/sobytiya" />
-          <StatTile emoji="🧳" value="30" label="вещей в сумку" href="/sumka" />
-        </StatTiles>
-
         <ButtonLink
           href="/podbor"
           variant="inverse"
@@ -68,56 +106,63 @@ export function GuestHome() {
         >
           Подобрать роддом за минуту
         </ButtonLink>
+        <p className="mt-2 text-center text-caption text-on-hero-muted">
+          Без регистрации · 5 вопросов
+        </p>
+        <HomeFacts
+          facts={guestFacts(data)}
+          note={freshNote(data.freshDays)}
+          tone="onHero"
+          className="mt-6"
+        />
       </HeroHeader>
 
       <Curtain>
-        {washingNow && washingPeriod ? (
-          <Notice tone="warning" title={`${washingNow.shortName}: мойка до ${formatDay(washingPeriod.endsAt)}`}>
-            В эти дни роддом не принимает, вас направят в другой — это нормально.
-          </Notice>
-        ) : null}
+        <section
+          aria-labelledby="week-title"
+          className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 shadow-xs"
+        >
+          <div className="flex items-center gap-3">
+            <IconBadge icon={CalendarDays} />
+            <h2 id="week-title" className="text-title-sm font-bold text-ink">
+              Ваша неделя
+            </h2>
+          </div>
+          <p className="text-body text-ink-muted">
+            Укажите дату — покажем путь до ПДР, дела на сегодня и предупредим, если ваш роддом
+            закроется на мойку. Дневник бесплатный.
+          </p>
+          <ButtonLink href="/vhod?next=/" variant="secondary" fullWidth>
+            Войти по email или VK ID
+          </ButtonLink>
+        </section>
 
-        <ListGroup title="Роддома" footer="Данные обновляют сотрудники роддомов, дата правки — в карточке.">
-          {mockMaternities.map((m) => {
-            const w = currentWashing(m)
-            return (
-              <ListRow
-                key={m.id}
-                href={`/roddoma/${m.slug}`}
-                icon={w ? <Droplets strokeWidth={1.75} /> : <Building2 strokeWidth={1.75} />}
-                label={m.name}
-                description={
-                  w
-                    ? isWashingNow(w)
-                      ? `Мойка до ${formatDay(w.endsAt)}`
-                      : `Мойка ${formatRange(w.startsAt, w.endsAt)}`
-                    : `Принимает · ${m.district}`
-                }
-              />
-            )
-          })}
-          <ListRow href="/roddoma" label="Все роддома" value={`${mockMaternities.length}`} />
-        </ListGroup>
+        {/* Таймлайн моек вместо списка роддомов: кто принимает сейчас и кто закроется (home.md 10.1) */}
+        <TimelinePanel timeline={timeline} frame="card" />
 
-        <ListGroup title="Ближайшие события">
-          {mockEvents.map((e) => (
-            <ListRow
-              key={e.id}
-              href={`/sobytiya/${e.id}`}
-              icon={e.kind === 'excursion' ? <Ticket strokeWidth={1.75} /> : <CalendarDays strokeWidth={1.75} />}
-              label={e.title}
-              description={`${formatDateTime(e.startsAt)} · ${e.price === 0 ? 'бесплатно' : `${e.price.toLocaleString('ru-RU')} ₽`}`}
-            />
-          ))}
-        </ListGroup>
+        <EventsGroup title="Ближайшие события" events={events} />
 
-        <ListGroup title="Безопасность">
+        <SpecialistGallery specialists={specialists} />
+
+        <ListingGallery listings={listings} />
+
+        <ListGroup aria-label="Безопасность и подготовка">
           <ListRow
             href="/flagi"
             icon={<TriangleAlert strokeWidth={1.75} />}
             iconTone="urgent"
             label="Красные флаги"
             description="Когда звонить 103, не дожидаясь приёма"
+          />
+          <ListRow
+            href="/sumka"
+            icon={<Luggage strokeWidth={1.75} />}
+            label="Сумка в роддом"
+            description={
+              bagCount
+                ? `Чек-лист: ${bagCount} ${plural(bagCount, ['вещь', 'вещи', 'вещей'])}`
+                : 'Чек-лист вещей'
+            }
           />
           <ListRow
             href="/podderzhka"
@@ -127,21 +172,19 @@ export function GuestHome() {
           />
         </ListGroup>
 
-        <ListGroup title="Подготовка">
-          <ListRow href="/sumka" icon={<Luggage strokeWidth={1.75} />} label="Сумка в роддом" />
-          <ListRow href="/obyavleniya" icon={<Newspaper strokeWidth={1.75} />} label="Доска объявлений" />
-        </ListGroup>
-
-        <ListGroup
-          title="Ваша неделя"
-          footer="Укажите дату родов или дату рождения ребёнка — покажем дела на сегодня и предупредим о мойке вашего роддома. Дневник бесплатный."
-        >
-          <ListRow href="/vhod" icon={<LogIn strokeWidth={1.75} />} label="Войти по email или VK ID" />
-        </ListGroup>
-
-        <p className="px-4 text-center text-caption text-ink-muted">
-          Информация справочная и не заменяет консультацию врача.
-        </p>
+        <div className="flex flex-col gap-1 px-4">
+          <nav aria-label="Ещё" className="flex flex-wrap gap-x-4">
+            <Link
+              href="/soglasiya"
+              className="inline-flex min-h-tap items-center text-body-sm font-medium text-accent hover:underline hover:underline-offset-4"
+            >
+              Политика конфиденциальности
+            </Link>
+          </nav>
+          <p className="text-caption text-ink-muted">
+            Информация справочная и не заменяет консультацию врача.
+          </p>
+        </div>
       </Curtain>
     </div>
   )

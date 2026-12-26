@@ -10,7 +10,9 @@ import {
 } from '@/components/mock'
 import { MaternityDetail } from '@/components/screens/MaternityDetail'
 import { ProfileScreen } from '@/components/screens/ProfileScreen'
-import { TodayScreen } from '@/components/screens/TodayScreen'
+import { mockTodayView, TodayScreen } from '@/components/screens/TodayScreen'
+import { QuietBento } from '@/components/today/QuietBento'
+import { TodayBento } from '@/components/today/TodayBento'
 
 export const metadata: Metadata = {
   title: 'UI-кит — Мама рядом',
@@ -47,6 +49,15 @@ export default function KitPage() {
       </ScreenPreview>
       <ScreenPreview id="scr-today-due" title="«Сегодня», срок прошёл ПДР" note="mockPastDueSession">
         <TodayScreen session={mockPastDueSession} />
+      </ScreenPreview>
+      <ScreenPreview id="scr-today-desk" title="ПК: главная, жду малыша" note="бенто, lg+ (home.md 9.2)">
+        <TodayBento view={mockTodayView(mockMemberSession)} events={[]} bagCount={30} />
+      </ScreenPreview>
+      <ScreenPreview id="scr-today-desk-pp" title="ПК: главная, после родов" note="бенто, lg+ (home.md 9.3)">
+        <TodayBento view={mockTodayView(mockPostpartumSession)} events={[]} bagCount={0} />
+      </ScreenPreview>
+      <ScreenPreview id="scr-quiet-desk" title="ПК: тихий режим" note="бенто, lg+ (home.md 9.4)">
+        <QuietBento />
       </ScreenPreview>
       <ScreenPreview id="scr-maternity" title="Карточка роддома" note="мок, на ките">
         <MaternityDetail maternity={mockMaternities[0]} />

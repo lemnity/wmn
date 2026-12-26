@@ -1,7 +1,7 @@
 import { Contact, Headphones, Ticket, Video } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/** Что входит в «Доступ до родов» (PRD 7). Один список для пейволла и /kabinet/dostup. */
+/** Что входит в «Доступ до родов» (PRD 7). Один список для пейволла и /kabinet/podpiska. */
 export const ACCESS_PRICE = '990 ₽'
 
 export const ACCESS_PERKS: { icon: ReactNode; label: string; description: string }[] = [

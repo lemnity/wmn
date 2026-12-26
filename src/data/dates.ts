@@ -88,6 +88,14 @@ export function formatDayLong(day: string, today: string = todayLocalDay()): str
   return String(y) === today.slice(0, 4) ? base : `${base} ${y}`
 }
 
+/** «3–17 марта» или «22 декабря – 5 января» для дней `YYYY-MM-DD`. */
+export function formatDayRange(start: string, end: string): string {
+  const [ay, am, ad] = start.slice(0, 10).split('-').map(Number)
+  const [by, bm, bd] = end.slice(0, 10).split('-').map(Number)
+  if (am === bm && ay === by) return `${ad}–${bd} ${MONTHS_GEN[bm - 1]}`
+  return `${ad} ${MONTHS_GEN[am - 1]} – ${bd} ${MONTHS_GEN[bm - 1]}`
+}
+
 /** «12.12.2026» — для подписей «Проверено врачом». */
 export function formatDayNumeric(day: string): string {
   const [y, m, d] = day.slice(0, 10).split('-')

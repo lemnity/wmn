@@ -3,6 +3,8 @@ import type { CollectionConfig } from 'payload'
 import { anyone } from '@/access/common'
 import { isEditorOrAdmin } from '@/access/isEditorOrAdmin'
 import { hiddenUnlessEditor } from '@/access/roles'
+import { fillEventSlug } from '@/hooks/events'
+import { SLUG_RE } from '@/lib/events'
 
 import { GROUPS, isValidUrl } from './shared/options'
 
@@ -16,6 +18,7 @@ export const Events: CollectionConfig = {
     hidden: hiddenUnlessEditor,
   },
   defaultSort: 'startsAt',
+  hooks: { beforeValidate: [fillEventSlug] },
   access: {
     read: anyone,
     create: isEditorOrAdmin,
@@ -24,6 +27,19 @@ export const Events: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', label: 'Название', required: true },
+    {
+      // В БД без NOT NULL: старые записи получают slug при первом сохранении, новые — всегда (хук).
+      name: 'slug',
+      type: 'text',
+      label: 'Адрес страницы (slug)',
+      unique: true,
+      index: true,
+      validate: (value: unknown) =>
+        value === null || value === undefined || value === '' || (typeof value === 'string' && SLUG_RE.test(value))
+          ? true
+          : 'Только латиница в нижнем регистре, цифры и дефисы, например lekciya-kak-vybrat-roddom',
+      admin: { position: 'sidebar', description: 'Пусто — соберём из названия.' },
+    },
     {
       name: 'type',
       type: 'select',
@@ -38,6 +54,22 @@ export const Events: CollectionConfig = {
         { label: 'Форум', value: 'forum' },
         { label: 'Беременный тур', value: 'tour' },
       ],
+    },
+    {
+      name: 'audience',
+      type: 'select',
+      label: 'Для кого',
+      required: true,
+      defaultValue: 'all',
+      options: [
+        { label: 'Для всех', value: 'all' },
+        { label: 'Подготовка к родам', value: 'pregnancy' },
+        { label: 'После родов', value: 'postpartum' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'На этапе «После родов» события «Подготовка к родам» не показываем. В тихом режиме афиши нет.',
+      },
     },
     { name: 'description', type: 'textarea', label: 'Описание' },
     {
@@ -54,6 +86,7 @@ export const Events: CollectionConfig = {
         { name: 'place', type: 'text', label: 'Место', required: true },
       ],
     },
+    { name: 'isOnline', type: 'checkbox', label: 'Онлайн', defaultValue: false },
     {
       type: 'row',
       fields: [

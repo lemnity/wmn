@@ -53,7 +53,7 @@ export function UrgentActions({
       <a
         href="tel:103"
         data-autofocus={autoFocus ? '' : undefined}
-        className={`${bigCall} bg-urgent text-on-urgent shadow-raised hover:bg-urgent-strong active:bg-urgent-strong`}
+        className={`${bigCall} bg-urgent text-on-urgent shadow-urgent hover:bg-urgent-strong active:bg-urgent-strong`}
       >
         <Phone aria-hidden="true" className="size-5" strokeWidth={2} />
         Скорая — 103

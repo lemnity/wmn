@@ -9,7 +9,20 @@ import type { VideoView } from '@/data/types'
  * Видеоэкскурсия без автозапуска: сначала обложка с кнопкой Play, плеер грузится только по нажатию
  * (не тянем сторонний iframe, пока его не просят, и не включаем звук сами — art-direction 4, 8).
  */
-export function VideoEmbed({ video, title }: { video: VideoView; title: string }) {
+export function VideoEmbed({
+  video,
+  title,
+  kindLabel = 'Видеоэкскурсия',
+  caption = 'Родзал, палата, душ — как всё устроено внутри',
+  playLabel = 'Включить видеоэкскурсию',
+}: {
+  video: VideoView
+  title: string
+  /** Что это за видео — для подписи iframe и кнопки (по умолчанию видеоэкскурсия роддома). */
+  kindLabel?: string
+  caption?: string
+  playLabel?: string
+}) {
   const [playing, setPlaying] = useState(false)
 
   if (!video.embedUrl) {
@@ -34,7 +47,7 @@ export function VideoEmbed({ video, title }: { video: VideoView; title: string }
       <div className="relative aspect-video overflow-hidden rounded-xl bg-ink">
         <iframe
           src={video.embedUrl}
-          title={`Видеоэкскурсия: ${title}`}
+          title={`${kindLabel}: ${title}`}
           className="absolute inset-0 size-full"
           allow="encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
           allowFullScreen
@@ -52,8 +65,7 @@ export function VideoEmbed({ video, title }: { video: VideoView; title: string }
     >
       <Hatch />
       <span className="absolute bottom-3 left-4 right-4 text-caption text-ink-muted">
-        Родзал, палата, душ — как всё
-        устроено внутри
+        {caption}
       </span>
       <span
         aria-hidden="true"
@@ -61,7 +73,9 @@ export function VideoEmbed({ video, title }: { video: VideoView; title: string }
       >
         <Play className="ml-1 size-7" strokeWidth={1.75} />
       </span>
-      <span className="sr-only">Включить видеоэкскурсию: {title}</span>
+      <span className="sr-only">
+        {playLabel}: {title}
+      </span>
     </button>
   )
 }

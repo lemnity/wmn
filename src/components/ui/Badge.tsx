@@ -7,7 +7,7 @@ export type BadgeTone = 'neutral' | 'accent' | 'secondary' | 'success' | 'wash'
 
 const toneClasses: Record<BadgeTone, string> = {
   neutral: 'bg-surface-sunken text-ink',
-  accent: 'bg-accent-soft text-accent',
+  accent: 'bg-accent-soft text-accent-ink',
   secondary: 'bg-secondary-soft text-secondary',
   success: 'bg-success-soft text-success',
   wash: 'bg-wash-warning-soft text-wash-warning-ink',
@@ -26,7 +26,7 @@ export function Badge({ tone = 'neutral', icon, className, children }: BadgeProp
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-xs px-2 py-0.5 text-caption font-medium whitespace-nowrap [&_svg]:size-4',
+        'inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-caption font-medium whitespace-nowrap [&_svg]:size-4',
         toneClasses[tone],
         className,
       )}
@@ -42,7 +42,7 @@ export function Tag({ className, children }: { className?: string; children: Rea
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-xs border border-line bg-surface px-2 py-0.5 text-caption font-medium text-ink-muted',
+        'inline-flex items-center rounded-pill border border-line bg-surface px-2.5 py-0.5 text-caption font-medium text-ink-muted',
         className,
       )}
     >

@@ -69,7 +69,7 @@ describe('contactsGate', () => {
 })
 
 describe('specializations', () => {
-  it('шесть направлений с эмодзи без красных', () => {
+  it('шесть направлений, без эмодзи (home.md 3)', () => {
     expect(SPECIALIZATIONS.map((s) => s.value)).toEqual([
       'doula',
       'breastfeeding',
@@ -78,7 +78,7 @@ describe('specializations', () => {
       'sleep',
       'massage',
     ])
-    for (const s of SPECIALIZATIONS) expect(['❤️', '♥️', '🔴']).not.toContain(s.emoji)
+    for (const s of SPECIALIZATIONS) expect(s).not.toHaveProperty('emoji')
   })
   it('подписи и проверка значения', () => {
     expect(specializationLabel('breastfeeding')).toBe('Консультант по грудному вскармливанию')

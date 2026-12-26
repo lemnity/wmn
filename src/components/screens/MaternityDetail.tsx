@@ -1,5 +1,6 @@
 import { CalendarDays, CircleCheck, Info, MapPin, Minus, Phone } from 'lucide-react'
 
+import type { WashingWarning } from '@/data/today'
 import type { MaternityDetailView, StaffView } from '@/data/types'
 
 import { MakeMineButton } from '../catalog/MakeMineButton'
@@ -9,6 +10,7 @@ import { VideoEmbed } from '../catalog/VideoEmbed'
 import { Photo } from '../editorial/Photo'
 import { formatDateTime, formatDay, formatRange, type Maternity } from '../mock'
 import { telHref } from '../shell/phone'
+import { WashingNotice } from '../today/WashingNotice'
 import { ButtonLink } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { List, ListItem } from '../ui/ListItem'
@@ -58,7 +60,14 @@ function seatsText(n: number | undefined, capacity?: number): string {
  * Принимает и моковый Maternity (превью в /kit), и MaternityDetailView из src/data —
  * тогда показывает реальные видео, экскурсии, сотрудников и свежесть данных.
  */
-export function MaternityDetail({ maternity }: { maternity: Maternity | MaternityDetailView }) {
+export function MaternityDetail({
+  maternity,
+  washingWarning,
+}: {
+  maternity: Maternity | MaternityDetailView
+  /** Это её роддом и мойка рядом с её ПДР — личное предупреждение с альтернативами. */
+  washingWarning?: WashingWarning | null
+}) {
   const detail = isDetail(maternity) ? maternity : null
   const washing = detail ? detail.upcomingWashing[0] : maternity.washingPeriods[0]
   const washingNow = detail?.washingNow
@@ -118,7 +127,9 @@ export function MaternityDetail({ maternity }: { maternity: Maternity | Maternit
         )}
       </header>
 
-      {washing ? (
+      {washingWarning ? (
+        <WashingNotice washing={washingWarning} />
+      ) : washing ? (
         <Notice
           tone="warning"
           title={

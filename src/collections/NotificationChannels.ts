@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isLoggedIn } from '@/access/common'
+import { isLoggedIn, nobodyField } from '@/access/common'
 import { isAdminField } from '@/access/isAdmin'
 import { isSelf, isSelfOrAdmin } from '@/access/isSelfOrAdmin'
 import { setOwner } from '@/hooks/setOwner'
@@ -12,7 +12,7 @@ export const NotificationChannels: CollectionConfig = {
   labels: { singular: 'Канал уведомлений', plural: 'Каналы уведомлений' },
   admin: {
     group: GROUPS.users,
-    defaultColumns: ['user', 'kind', 'enabled', 'dailyReminderAt'],
+    defaultColumns: ['user', 'kind', 'enabled', 'dailyReminderAt', 'lastReminderOn'],
     hidden: true,
   },
   access: {
@@ -51,6 +51,17 @@ export const NotificationChannels: CollectionConfig = {
       label: 'Данные канала',
       admin: { description: 'Push-подписка (endpoint, keys), VK peer_id или email.' },
     },
+    {
+      name: 'endpoint',
+      type: 'text',
+      label: 'Адрес push-подписки',
+      index: true,
+      admin: {
+        readOnly: true,
+        description: 'Копия endpoint из payload: по нему находим подписку устройства при отписке и чистке.',
+      },
+      access: { update: nobodyField },
+    },
     { name: 'enabled', type: 'checkbox', label: 'Включён', defaultValue: true },
     {
       name: 'dailyReminderAt',
@@ -60,6 +71,14 @@ export const NotificationChannels: CollectionConfig = {
         value === null || value === undefined || value === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value))
           ? true
           : 'Время в формате ЧЧ:ММ, например 09:30',
+    },
+    {
+      name: 'lastReminderOn',
+      type: 'text',
+      label: 'Последнее напоминание (день по Челябинску)',
+      admin: { readOnly: true, description: 'YYYY-MM-DD. Ставит рассыльщик, чтобы не отправить дважды за день.' },
+      // Пишет только сервер (overrideAccess): иначе можно было бы сбросить и получить второе письмо.
+      access: { create: nobodyField, update: nobodyField },
     },
   ],
 }

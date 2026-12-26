@@ -44,7 +44,7 @@ export function CardLink({ href, tone = 'surface', padding = 'md', className, ch
     <Link
       href={href}
       className={cn(
-        'block rounded-lg text-ink transition-shadow duration-200 ease-calm hover:shadow-raised',
+        'block rounded-lg text-ink shadow-xs transition-shadow duration-200 ease-calm hover:shadow-card',
         toneClasses[tone],
         paddingClasses[padding],
         className,

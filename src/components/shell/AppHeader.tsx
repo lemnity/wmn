@@ -15,7 +15,7 @@ const headerLink =
  */
 export function AppHeader({ variant }: { variant: ShellVariant }) {
   return (
-    <header className="sticky top-0 z-30 bg-hero pt-[env(safe-area-inset-top)] text-on-hero">
+    <header className="sticky top-0 z-30 bg-hero lg:hidden pt-[env(safe-area-inset-top)] text-on-hero">
       <div className="mx-auto flex h-16 max-w-[480px] items-center gap-2 px-gutter">
         <div className="min-w-0 flex-1">
           <Logo />
@@ -30,8 +30,8 @@ export function AppHeader({ variant }: { variant: ShellVariant }) {
           </Link>
         )}
         {/* На бежевой шапке красная пилюля читается сама (5.18:1). На тёмной и графитовой шапке
-            контраст красного с фоном < 3:1 — там нужна светлая обводка. */}
-        <UrgentButton className="dark:ring-2 dark:ring-on-hero in-[.quiet]:ring-2 in-[.quiet]:ring-on-hero" />
+            контраст красного с фоном < 3:1 — там нужна светлая обводка (on-hero/70: ≥5:1 к шапке). */}
+        <UrgentButton className="dark:ring-2 dark:ring-on-hero/70 in-[.quiet]:ring-2 in-[.quiet]:ring-on-hero/70" />
       </div>
     </header>
   )

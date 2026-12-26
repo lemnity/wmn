@@ -2,7 +2,8 @@ import type { Where } from 'payload'
 
 import { hasHealthConsent as hasHealthConsentById } from '@/lib/auth/consents'
 import { pickDaily, type DailyItem } from '@/lib/daily'
-import { findWashingConflicts, maternitiesFreeInWindow, type WashingPeriod } from '@/lib/washing'
+import { localToday } from '@/lib/pregnancy'
+import { washingWarning, type WashingPeriod } from '@/lib/washing'
 import type { DailyTask, User } from '@/payload-types'
 import type { SessionUser } from './session'
 
@@ -39,7 +40,7 @@ export type MaternityRef = { id: string; name: string; slug: string; phone?: str
 export type WashingWarning = {
   maternity: MaternityRef
   periods: WashingView[]
-  /** Роддома, у которых в окне ПДР ±14 дней мойки нет. */
+  /** 2–3 роддома, у которых в окне ПДР ±14 дней мойки нет. */
   alternatives: MaternityRef[]
 }
 
@@ -248,10 +249,15 @@ export async function getMaternityRef(id: number): Promise<MaternityRef | null> 
   }
 }
 
-/** Предупреждение о мойке своего роддома в окне ПДР ±14 дней и роддома без мойки в это окно. */
+/**
+ * «Мой роддом закроется на мойку» (PRD 5.1): мойка своего роддома в окне ПДР ±14 дней
+ * (ещё не закончившаяся) и 2–3 роддома без мойки в это окно. Логика — src/lib/washing.ts.
+ * Показываем только на этапе беременности и не в тихом режиме — это проверяет вызывающий.
+ */
 export async function getWashingWarning(
   dueDate: string,
   maternityId: number,
+  now: Date = new Date(),
 ): Promise<WashingWarning | null> {
   const payload = await getPayloadClient()
   const [maternity, periodsRes, allRes] = await Promise.all([
@@ -281,26 +287,37 @@ export async function getWashingWarning(
       ? []
       : [{ maternityId: String(id), startsAt: new Date(p.startsAt), endsAt: new Date(p.endsAt) }]
   })
-  const due = new Date(dueDate)
-  const conflicts = findWashingConflicts(due, periods, String(maternityId))
-  if (!conflicts.length) return null
+  const result = washingWarning({
+    dueDate: new Date(dueDate),
+    today: localToday(now),
+    maternityId: String(maternityId),
+    periods,
+    allMaternityIds: allRes.docs.map((m) => String(m.id)),
+  })
+  if (!result) return null
 
-  const freeIds = new Set(
-    maternitiesFreeInWindow(
-      due,
-      periods,
-      allRes.docs.map((m) => String(m.id)),
-    ),
-  )
+  const byId = new Map(allRes.docs.map((m) => [String(m.id), m]))
   return {
     maternity,
-    periods: conflicts
-      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
-      .map((p) => ({ startsAt: toLocalDay(p.startsAt), endsAt: toLocalDay(p.endsAt) })),
-    alternatives: allRes.docs
-      .filter((m) => freeIds.has(String(m.id)) && m.id !== maternityId)
-      .map((m) => ({ id: String(m.id), name: m.name, slug: m.slug })),
+    periods: result.conflicts.map((p) => ({
+      startsAt: toLocalDay(p.startsAt),
+      endsAt: toLocalDay(p.endsAt),
+    })),
+    alternatives: result.alternativeIds.flatMap((id) => {
+      const m = byId.get(id)
+      return m ? [{ id, name: m.name, slug: m.slug }] : []
+    }),
   }
+}
+
+/** Предупреждение о мойке для сессии: только беременность, ПДР и роддом указаны, не тихий режим. */
+export async function getWashingWarningFor(
+  session: Pick<SessionUser, 'stage' | 'quietMode' | 'dueDate' | 'preferredMaternityId'>,
+  now: Date = new Date(),
+): Promise<WashingWarning | null> {
+  if (session.stage !== 'pregnant' || session.quietMode) return null
+  if (!session.dueDate || !session.preferredMaternityId) return null
+  return getWashingWarning(session.dueDate, session.preferredMaternityId, now)
 }
 
 /** Счётчики для плиток: записи дневника, вопросы врачу, записи на экскурсии и мероприятия. */
@@ -358,9 +375,7 @@ export async function getTodayView(
       ? getMaternityRef(session.preferredMaternityId)
       : Promise.resolve(null),
     // После родов мойки и подбора на «Сегодня» нет (screens.md 4.2).
-    phase === 'pregnancy' && session.dueDate && session.preferredMaternityId
-      ? getWashingWarning(session.dueDate, session.preferredMaternityId)
-      : Promise.resolve(null),
+    phase === 'pregnancy' ? getWashingWarningFor(session, now) : Promise.resolve(null),
   ])
 
   return {

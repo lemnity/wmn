@@ -18,8 +18,8 @@ export function Chip({ selected = false, icon, className, children, type = 'butt
         'inline-flex min-h-tap shrink-0 items-center gap-1.5 rounded-pill border px-4 text-body-sm font-medium',
         'transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-60',
         selected
-          ? 'border-accent bg-accent-soft text-accent'
-          : 'border-border bg-surface text-ink hover:bg-surface-sunken',
+          ? 'border-accent/45 bg-accent-soft text-accent-ink'
+          : 'border-line-strong bg-surface text-ink hover:border-accent/30 hover:bg-accent-soft/60',
         className,
       )}
       {...rest}

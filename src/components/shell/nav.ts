@@ -2,12 +2,14 @@ import {
   Building2,
   CalendarDays,
   CircleUser,
+  Clapperboard,
   HeartHandshake,
   House,
   Luggage,
   MessageCircle,
   Newspaper,
   NotebookPen,
+  Search,
   Sun,
   Ticket,
   TriangleAlert,
@@ -33,7 +35,7 @@ export const bottomNav: Record<ShellVariant, NavItem[]> = {
   guest: [
     { href: '/', label: 'Главная', icon: House },
     { href: '/roddoma', label: 'Роддома', icon: Building2 },
-    { href: '/sobytiya', label: 'Афиша', icon: Ticket },
+    { href: '/sobytiya', label: 'События', icon: Ticket },
   ],
   pregnancy: [
     { href: '/', label: 'Сегодня', icon: Sun },
@@ -76,6 +78,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
         { href: '/podbor', label: 'Подбор роддома', icon: Building2 },
         { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
         { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
+        { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
         { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
       ],
     },
@@ -101,7 +104,8 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
     {
       title: 'Подготовка',
       items: [
-        { href: '/sobytiya', label: 'Афиша мероприятий', icon: CalendarDays },
+        { href: '/sobytiya', label: 'События', icon: CalendarDays },
+        { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
         { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
         { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
         { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
@@ -128,7 +132,8 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
       title: 'Ещё разделы',
       items: [
         { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
-        { href: '/sobytiya', label: 'Афиша мероприятий', icon: CalendarDays },
+        { href: '/sobytiya', label: 'События', icon: CalendarDays },
+        { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
         { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
         { href: '/roddoma', label: 'Роддома', icon: Building2 },
       ],
@@ -143,6 +148,116 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
         { href: '/roddoma', label: 'Роддома и контакты', icon: Building2 },
         { href: '/flagi', label: 'Красные флаги', icon: TriangleAlert },
         { href: '/kabinet', label: 'Профиль и тихий режим', icon: CircleUser },
+      ],
+    },
+  ],
+}
+
+/**
+ * Навигация левой колонки на ПК (docs/design/desktop.md, «Сайдбар»). Своя схема, не склейка
+ * bottomNav + moreNav: на ПК нет «Ещё», поэтому разделы сгруппированы по смыслу.
+ *  — первая группа без заголовка: то, чем пользуются каждый день;
+ *  — «Роддом»: выбор, запись, сборы — всё про роды в одном месте;
+ *  — «Подготовка» / «Полезное»: афиша и видеокурс;
+ *  — «Поддержка»: люди и помощь.
+ * «Красные флаги» и «Срочно» — в статичной шапке колонки, профиль и вход — в подвале,
+ * поэтому в списках их нет (без дублей).
+ */
+export const sidebarNav: Record<ShellVariant, MoreSection[]> = {
+  guest: [
+    {
+      items: [
+        { href: '/', label: 'Главная', icon: House },
+        { href: '/roddoma', label: 'Роддома', icon: Building2 },
+        { href: '/podbor', label: 'Подбор роддома', icon: Search },
+        { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
+      ],
+    },
+    {
+      title: 'Подготовка',
+      items: [
+        { href: '/sobytiya', label: 'События', icon: Ticket },
+        { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
+      ],
+    },
+    {
+      title: 'Поддержка',
+      items: [
+        { href: '/podderzhka', label: 'Куда обратиться', icon: HeartHandshake },
+        { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
+        { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
+      ],
+    },
+  ],
+  pregnancy: [
+    {
+      items: [
+        { href: '/', label: 'Сегодня', icon: Sun },
+        { href: '/kabinet/nedelya', label: 'Моя неделя', icon: CalendarDays },
+        { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
+        { href: '/chat', label: 'ИИ-помощник', icon: MessageCircle },
+      ],
+    },
+    {
+      title: 'Роддом',
+      items: [
+        { href: '/roddoma', label: 'Роддома', icon: Building2 },
+        { href: '/podbor', label: 'Подбор роддома', icon: Search },
+        { href: '/kabinet/zapisi', label: 'Мои записи', icon: Ticket },
+        { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
+      ],
+    },
+    {
+      title: 'Подготовка',
+      items: [
+        { href: '/sobytiya', label: 'События', icon: CalendarDays },
+        { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
+      ],
+    },
+    {
+      title: 'Поддержка',
+      items: [
+        { href: '/podderzhka', label: 'Куда обратиться', icon: HeartHandshake },
+        { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
+        { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
+      ],
+    },
+  ],
+  postpartum: [
+    {
+      items: [
+        { href: '/', label: 'Сегодня', icon: Sun },
+        { href: '/kabinet/nedelya', label: 'Моя неделя', icon: CalendarDays },
+        { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
+        { href: '/chat', label: 'ИИ-помощник', icon: MessageCircle },
+      ],
+    },
+    {
+      title: 'Поддержка',
+      items: [
+        { href: '/podderzhka', label: 'Куда обратиться', icon: HeartHandshake },
+        { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
+        { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
+      ],
+    },
+    {
+      title: 'Полезное',
+      items: [
+        { href: '/sobytiya', label: 'События', icon: CalendarDays },
+        { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
+        { href: '/roddoma', label: 'Роддома', icon: Building2 },
+      ],
+    },
+  ],
+  quiet: [
+    {
+      items: [
+        { href: '/', label: 'Главная', icon: House },
+        { href: '/podderzhka', label: 'Куда обратиться', icon: HeartHandshake },
+        { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
+        { href: '/chat', label: 'Поговорить с ИИ-помощником', icon: MessageCircle },
+        { href: '/specialisty?spec=psychologist', label: 'Психологи', icon: UsersRound },
+        { href: '/roddoma', label: 'Роддома и контакты', icon: Building2 },
       ],
     },
   ],

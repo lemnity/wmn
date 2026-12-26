@@ -34,7 +34,7 @@ export function SegmentedControl<V extends string = string>({
   return (
     <fieldset className={cn('min-w-0', className)}>
       <legend className="sr-only">{label}</legend>
-      <div className="flex gap-1 rounded-md bg-surface-sunken p-1">
+      <div className="flex gap-1 rounded-pill bg-surface-sunken p-1">
         {options.map((option) => {
           const id = `${name}-${option.value}`
           const checked = current === option.value
@@ -43,10 +43,10 @@ export function SegmentedControl<V extends string = string>({
               key={option.value}
               htmlFor={id}
               className={cn(
-                'flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-sm px-3 text-center text-body-sm font-medium',
+                'flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-pill px-3 text-center text-body-sm font-medium',
                 'transition-colors duration-200 ease-calm',
                 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
-                checked ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink',
+                checked ? 'bg-surface font-semibold text-ink shadow-card' : 'text-ink-muted hover:text-ink',
               )}
             >
               <input

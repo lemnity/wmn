@@ -10,11 +10,18 @@
  * - /_next/static/* — сначала кэш (имена файлов содержат хэш и не меняются);
  * - /admin, /api, RSC-запросы и всё чужое — не трогаем.
  *
+ * Push (Web Push, VAPID): показать уведомление и по нажатию открыть или сфокусировать нужную
+ * страницу. Тексты приходят с сервера и не содержат слов «беременность» и «роды» (rules.md 2.6).
+ *
+ * Режим разработки (`/sw.js?mode=push`): только push, без кэша и перехвата запросов — иначе
+ * мешал бы горячей перезагрузке (см. ServiceWorkerRegister).
+ *
  * Обновление: при изменении версии старые кэши удаляются; страницы перезапрашиваются при каждом
  * визите онлайн, поэтому после деплоя офлайн-копия обновляется сама.
  */
 
-const VERSION = 'v4'
+const VERSION = 'v6'
+const PUSH_ONLY = new URL(self.location.href).searchParams.get('mode') === 'push'
 const PAGES = `wmn-pages-${VERSION}`
 const ASSETS = `wmn-assets-${VERSION}`
 const CORE_PAGES = ['/srochno', '/flagi']
@@ -104,7 +111,7 @@ function emergencyResponse() {
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Срочно</title>
 <style>body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:24px 16px;background:#F0F0F2;color:#1C1B22}
 a{display:block;margin:12px 0;padding:16px;border-radius:999px;text-align:center;font-weight:600;text-decoration:none}
-.p{background:#B3261E;color:#fff}.s{border:2px solid #B3261E;color:#B3261E;background:#FFFFFF}</style></head>
+.p{background:#AE3F33;color:#fff}.s{border:2px solid #AE3F33;color:#AE3F33;background:#FFFFFF}</style></head>
 <body><h1>Срочно</h1><p>Нет интернета. Звонок работает и без него.</p>
 <a class="p" href="tel:103">Скорая — 103</a><a class="s" href="tel:112">Единый номер — 112</a></body></html>`
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
@@ -184,13 +191,14 @@ async function handleStaticFile(event) {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(warm().then(() => self.skipWaiting()))
+  event.waitUntil(PUSH_ONLY ? self.skipWaiting() : warm().then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([PAGES, ASSETS])
+      // В режиме push-only офлайн-кэш не нужен: удаляем все свои кэши, чтобы dev не отдавал старое.
+      const keep = PUSH_ONLY ? new Set() : new Set([PAGES, ASSETS])
       for (const key of await caches.keys()) {
         if (key.startsWith('wmn-') && !keep.has(key)) await caches.delete(key)
       }
@@ -201,12 +209,14 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   // Клиент сообщает о загрузке приложения: освежаем офлайн-копии, но не чаще раза в 30 минут.
+  if (PUSH_ONLY) return
   if (event.data && event.data.type === 'WARM' && Date.now() - lastWarm > WARM_INTERVAL_MS) {
     event.waitUntil(warm())
   }
 })
 
 self.addEventListener('fetch', (event) => {
+  if (PUSH_ONLY) return
   const { request } = event
   if (request.method !== 'GET') return
   const url = new URL(request.url)
@@ -230,4 +240,82 @@ self.addEventListener('fetch', (event) => {
   if (STATIC_FILES.includes(path)) {
     event.respondWith(handleStaticFile(event))
   }
+})
+
+// ——— Push ———
+
+const PUSH_DEFAULTS = { title: 'Мама рядом', body: 'Откройте приложение', url: '/' }
+
+/** Только свои адреса: из push нельзя увести на чужой сайт. */
+function safeUrl(url) {
+  try {
+    const target = new URL(url || '/', self.location.origin)
+    return target.origin === self.location.origin ? target.href : self.location.origin + '/'
+  } catch {
+    return self.location.origin + '/'
+  }
+}
+
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { body: event.data ? event.data.text() : '' }
+  }
+  const title = typeof data.title === 'string' && data.title ? data.title : PUSH_DEFAULTS.title
+  const options = {
+    body: typeof data.body === 'string' && data.body ? data.body : PUSH_DEFAULTS.body,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/maskable-192.png',
+    lang: 'ru',
+    data: { url: safeUrl(data.url || PUSH_DEFAULTS.url) },
+  }
+  if (typeof data.tag === 'string' && data.tag) {
+    options.tag = data.tag
+    options.renotify = false
+  }
+  event.waitUntil(self.registration.showNotification(title, options))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = safeUrl(event.notification.data && event.notification.data.url)
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const target = new URL(url)
+      // Уже открыта нужная страница — просто показываем её.
+      for (const client of windows) {
+        const u = new URL(client.url)
+        if (u.pathname === target.pathname && 'focus' in client) return client.focus()
+      }
+      // Открыто приложение на другой странице — переводим вкладку туда и фокусируем.
+      for (const client of windows) {
+        if (new URL(client.url).origin === target.origin && 'navigate' in client) {
+          try {
+            const moved = await client.navigate(url)
+            if (moved) return moved.focus()
+          } catch {
+            // Неуправляемая вкладка не даёт navigate — откроем новое окно ниже.
+          }
+        }
+      }
+      return self.clients.openWindow(url)
+    })(),
+  )
+})
+
+// Браузер сменил подписку (истёк ключ): сохраняем новую, если пользовательница вошла.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const next = event.newSubscription
+  if (!next) return
+  event.waitUntil(
+    fetch('/api/push/subscription', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription: next.toJSON() }),
+    }).catch(() => undefined),
+  )
 })

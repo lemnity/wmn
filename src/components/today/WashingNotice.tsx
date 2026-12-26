@@ -1,17 +1,19 @@
 import { Droplets } from 'lucide-react'
 import Link from 'next/link'
 
+import { formatDayRange } from '@/data/dates'
 import type { WashingWarning } from '@/data/today'
 
-import { formatRange } from '../mock'
 import { Notice } from '../ui/Notice'
 
 /**
- * Мойка своего роддома рядом с ПДР (окно ±14 дней) и роддома, которые в это время принимают.
- * Тон спокойный: «вас направят в другой — это нормально» (art-direction 6).
+ * «Мой роддом закроется на мойку»: мойка своего роддома рядом с ПДР (окно ±14 дней)
+ * и 2–3 роддома, которые в это время принимают. Тон спокойный, цвет мойки, не красный:
+ * «вас направят в другой — это нормально» (art-direction 6). Одна плашка на «Сегодня»,
+ * в профиле и в карточке своего роддома.
  */
 export function WashingNotice({ washing }: { washing: WashingWarning }) {
-  const ranges = washing.periods.map((p) => formatRange(p.startsAt, p.endsAt)).join(', ')
+  const ranges = washing.periods.map((p) => formatDayRange(p.startsAt, p.endsAt)).join(', ')
   return (
     <Notice
       tone="warning"
@@ -26,7 +28,7 @@ export function WashingNotice({ washing }: { washing: WashingWarning }) {
                 <li key={m.id}>
                   <Link
                     href={`/roddoma/${m.slug}`}
-                    className="inline-flex min-h-tap items-center font-semibold underline underline-offset-4"
+                    className="inline-flex min-h-tap items-center font-medium underline decoration-wash-warning-ink/40 underline-offset-4 transition-colors duration-200 ease-calm hover:decoration-wash-warning-ink"
                   >
                     {m.name}
                   </Link>
@@ -35,13 +37,17 @@ export function WashingNotice({ washing }: { washing: WashingWarning }) {
             </ul>
           </div>
         ) : (
-          <Link href="/roddoma?free=1" className="inline-flex min-h-tap items-center font-semibold underline underline-offset-4">
-            Какие роддома принимают
+          <Link
+            href="/roddoma"
+            className="inline-flex min-h-tap items-center font-medium underline decoration-wash-warning-ink/40 underline-offset-4 transition-colors duration-200 ease-calm hover:decoration-wash-warning-ink"
+          >
+            Все роддома
           </Link>
         )
       }
     >
-      Это близко к вашей дате. В дни мойки роддом не принимает, вас направят в другой — это нормально.
+      Это близко к вашей дате. В дни мойки роддом не принимает, вас направят в другой — это
+      нормально.
     </Notice>
   )
 }

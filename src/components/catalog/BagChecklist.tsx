@@ -3,7 +3,7 @@
 import { RotateCcw } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 
-import { BAG_CATEGORIES } from '@/data/labels'
+import { BAG_CATEGORIES, plural } from '@/data/labels'
 import type { BagItemView } from '@/data/types'
 
 import { Button } from '../ui/Button'
@@ -125,4 +125,15 @@ export function BagChecklist({ items }: { items: BagItemView[] }) {
       ) : null}
     </div>
   )
+}
+
+/**
+ * Подпись для карточки «Сумка в роддом» на главной: «Собрано 12 из 30» из отметок этого устройства,
+ * пока ничего не отмечено — «Список из 30 вещей». На сервере — второй вариант (отметки только в браузере).
+ */
+export function BagProgressText({ total }: { total: number }) {
+  const raw = useSyncExternalStore(subscribe, readRaw, () => '[]')
+  const done = Math.min(parse(raw).size, total)
+  if (!total) return <>Чек-лист вещей</>
+  return <>{done > 0 ? `Собрано ${done} из ${total}` : `Список из ${total} ${plural(total, ['вещи', 'вещей', 'вещей'])}`}</>
 }

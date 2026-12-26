@@ -4,12 +4,12 @@
  * (rules.md 1.5, memory.md 26.12.2026). Модуль без зависимостей — годится и для клиента.
  */
 export const SPECIALIZATIONS = [
-  { value: 'doula', label: 'Доула', plural: 'Доулы', emoji: '🤱' },
-  { value: 'breastfeeding', label: 'Консультант по грудному вскармливанию', plural: 'Консультанты по ГВ', emoji: '🍼' },
-  { value: 'psychologist', label: 'Психолог', plural: 'Психологи', emoji: '🌿' },
-  { value: 'nanny', label: 'Няня', plural: 'Няни', emoji: '🧸' },
-  { value: 'sleep', label: 'Консультант по детскому сну', plural: 'Сон', emoji: '🌙' },
-  { value: 'massage', label: 'Немедицинский массаж', plural: 'Массаж', emoji: '💆' },
+  { value: 'doula', label: 'Доула', plural: 'Доулы' },
+  { value: 'breastfeeding', label: 'Консультант по грудному вскармливанию', plural: 'Консультанты по ГВ' },
+  { value: 'psychologist', label: 'Психолог', plural: 'Психологи' },
+  { value: 'nanny', label: 'Няня', plural: 'Няни' },
+  { value: 'sleep', label: 'Консультант по детскому сну', plural: 'Сон' },
+  { value: 'massage', label: 'Немедицинский массаж', plural: 'Массаж' },
 ] as const
 
 export type SpecializationValue = (typeof SPECIALIZATIONS)[number]['value']
@@ -22,11 +22,7 @@ export function specializationLabel(value: string): string {
   return SPECIALIZATIONS.find((s) => s.value === value)?.label ?? value
 }
 
-export function specializationEmoji(value: string | null | undefined): string {
-  return SPECIALIZATIONS.find((s) => s.value === value)?.emoji ?? '🤍'
-}
-
-/** Направление для эмодзи строки: выбранное в фильтре (если оно у специалиста есть), иначе первое. */
+/** Направление для иконки строки: выбранное в фильтре (если оно у специалиста есть), иначе первое. */
 export function primarySpecialization(
   values: readonly string[],
   preferred?: string,

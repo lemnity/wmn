@@ -10,12 +10,15 @@ import { cn } from './cn'
  */
 export function ListGroup({
   title,
+  action,
   footer,
   children,
   className,
   'aria-label': ariaLabel,
 }: {
   title?: string
+  /** Ссылка справа от заголовка: «Все 3 ›», «События ›» (home.md 4.3). */
+  action?: { href: string; label: string }
   footer?: ReactNode
   children: ReactNode
   className?: string
@@ -23,8 +26,21 @@ export function ListGroup({
 }) {
   return (
     <section aria-label={title ? undefined : ariaLabel} className={cn('flex flex-col gap-2', className)}>
-      {title ? <h2 className="px-4 text-body-sm font-semibold text-ink">{title}</h2> : null}
-      <ul className="overflow-hidden rounded-md bg-surface">{children}</ul>
+      {title && action ? (
+        <div className="flex items-baseline justify-between gap-3 px-4">
+          <h2 className="text-body-sm font-semibold text-ink">{title}</h2>
+          <Link
+            href={action.href}
+            className="-my-3 inline-flex min-h-tap items-center gap-0.5 text-body-sm font-medium text-accent hover:underline hover:underline-offset-4"
+          >
+            {action.label}
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+      ) : title ? (
+        <h2 className="px-4 text-body-sm font-semibold text-ink">{title}</h2>
+      ) : null}
+      <ul className="overflow-hidden rounded-lg bg-surface shadow-xs">{children}</ul>
       {footer ? <div className="px-4 text-caption text-ink-muted">{footer}</div> : null}
     </section>
   )
@@ -45,6 +61,8 @@ export type ListRowProps = {
   onClick?: () => void
   /** Внешняя ссылка — откроется в новой вкладке. */
   external?: boolean
+  /** Слева «листок» даты (44px) вместо иконки 24px — разделитель сдвигается под текст. */
+  wideLeading?: boolean
   className?: string
 }
 
@@ -61,13 +79,14 @@ export function ListRow({
   href,
   onClick,
   external,
+  wideLeading,
   className,
 }: ListRowProps) {
   const interactive = Boolean(href || onClick)
   const body = (
     <>
       {icon ? (
-        <span aria-hidden="true" className={cn('inline-flex shrink-0 [&_svg]:size-6', iconTones[iconTone])}>
+        <span aria-hidden="true" className={cn('inline-flex shrink-0', !wideLeading && '[&_svg]:size-6', iconTones[iconTone])}>
           {icon}
         </span>
       ) : null}
@@ -83,9 +102,11 @@ export function ListRow({
     'flex min-h-tap-lg w-full items-center gap-4 px-4 text-left',
     interactive && 'transition-colors duration-200 ease-calm hover:bg-surface-sunken active:bg-surface-sunken',
   )
-  const divider = icon
-    ? 'not-first:before:left-14'
-    : 'not-first:before:left-4'
+  const divider = wideLeading
+    ? 'not-first:before:left-[4.75rem]'
+    : icon
+      ? 'not-first:before:left-14'
+      : 'not-first:before:left-4'
 
   return (
     <li

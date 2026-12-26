@@ -3,6 +3,7 @@ import { cache } from 'react'
 
 import { specialistsContactsPaid } from '@/hooks/specialists'
 import { specialistWhere, type SpecialistFilters } from '@/lib/specialists/filters'
+import { pickRandom } from '@/lib/specialists/gallery'
 import {
   SPECIALIZATIONS,
   isFormat,
@@ -47,6 +48,11 @@ export type SpecialistListItem = {
   photoUrl: string | null
 }
 
+/** Строка каталога: контакты есть, только если сервер их отдал (field access). */
+export type SpecialistCatalogItem = SpecialistListItem & {
+  contacts: SpecialistContactsView | null
+}
+
 export type SpecialistDetailView = SpecialistListItem & {
   about: string
   education: string | null
@@ -80,6 +86,17 @@ function toListItem(doc: Specialist): SpecialistListItem {
   }
 }
 
+/** Нет доступа — Payload убирает группу contacts из ответа целиком. */
+function contactsOf(doc: Specialist): SpecialistContactsView | null {
+  if (!('contacts' in doc) || !doc.contacts) return null
+  const c = {
+    phone: doc.contacts.phone?.trim() || null,
+    vk: doc.contacts.vk?.trim() || null,
+    website: doc.contacts.website?.trim() || null,
+  }
+  return c.phone || c.vk || c.website ? c : null
+}
+
 export const listSpecialists = cache(
   async (filters: SpecialistFilters = {}): Promise<SpecialistListItem[]> => {
     const payload = await getPayloadClient()
@@ -96,6 +113,41 @@ export const listSpecialists = cache(
     return docs.map(toListItem)
   },
 )
+
+/**
+ * Каталог с контактами: читаем от имени пользовательницы (`overrideAccess: false` + `user`) —
+ * field access сам решает, отдавать ли contacts. Гостю и без доступа contacts = null.
+ */
+export async function listSpecialistsForViewer(
+  filters: SpecialistFilters,
+  user: User | null,
+): Promise<SpecialistCatalogItem[]> {
+  if (!user) return (await listSpecialists(filters)).map((s) => ({ ...s, contacts: null }))
+  const payload = await getPayloadClient()
+  const where = specialistWhere(filters) as Where
+  const { docs } = await payload.find({
+    collection: 'specialists',
+    where: { and: [...PUBLISHED, ...(where.and ? (where.and as Where[]) : [])] },
+    sort: 'name',
+    depth: 1,
+    limit: 200,
+    pagination: false,
+    overrideAccess: false,
+    user,
+  })
+  return docs.map((doc) => ({ ...toListItem(doc), contacts: contactsOf(doc) }))
+}
+
+/**
+ * До `n` случайных опубликованных специалистов — галерея на главной. Перемешивает сервер на каждый
+ * запрос (Math.random, Фишер–Йетс); клиент получает готовый порядок, поэтому гидратация не расходится.
+ */
+export async function listRandomSpecialists(
+  n: number,
+  filters: SpecialistFilters = {},
+): Promise<SpecialistListItem[]> {
+  return pickRandom(await listSpecialists(filters), n)
+}
 
 /** Сколько опубликованных специалистов по каждому направлению — для плиток каталога. */
 export const countBySpecialization = cache(
@@ -136,7 +188,8 @@ export async function getSpecialistBySlug(
   })
   const doc = docs[0]
   if (!doc) return null
-  // Нет доступа — Payload убирает группу contacts из ответа целиком.
+  // Нет доступа — Payload убирает группу contacts из ответа целиком. Пустая группа при доступе —
+  // «Контакты уточняются», поэтому здесь не схлопываем её в null, как в каталоге.
   const contacts =
     'contacts' in doc && doc.contacts
       ? {

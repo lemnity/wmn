@@ -1,4 +1,4 @@
-import { Lock, MapPin, Trash2 } from 'lucide-react'
+import { Lock, MapPin, Trash2, LockKeyhole } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { ButtonLink, Card, Curtain, HeroHeader, ListGroup, ListRow } from '@/components/ui'
@@ -42,8 +42,11 @@ export default async function SoglasiyaPage({ searchParams }: Props) {
     <div className="flex flex-col">
       <HeroHeader>
         <div className="flex flex-col items-center gap-2 pt-4 pb-2 text-center">
-          <span aria-hidden="true" className="text-[3rem] leading-none in-[.quiet]:hidden">
-            🔐
+          <span
+            aria-hidden="true"
+            className="inline-flex size-16 items-center justify-center rounded-pill bg-surface text-accent shadow-card"
+          >
+            <LockKeyhole className="size-7" strokeWidth={1.75} />
           </span>
           <h1 className="text-title font-bold">Ваши данные</h1>
           <p className="text-body-sm text-on-hero-muted">Храним только нужное и бережно</p>

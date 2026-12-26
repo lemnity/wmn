@@ -160,16 +160,21 @@ export async function seed(payload: Payload): Promise<SeedStats> {
       { ...c, showInQuietMode: true, order },
     )
   }
+  const eventIds: Record<string, number> = {}
   for (const e of EVENTS) {
     const day = e.fixedDate
       ? new Date(`${e.fixedDate}T00:00:00.000Z`)
       : dayFromToday(e.dayOffset ?? 0, today)
-    await s.upsert(
+    // Ключ — название: у событий из ранних сидов slug ещё не было.
+    eventIds[e.slug] = (await s.upsert(
       'events',
       { title: { equals: e.title } },
       {
         title: e.title,
+        slug: e.slug,
         type: e.type,
+        audience: e.audience,
+        isOnline: e.isOnline ?? false,
         description: e.description,
         place: e.place,
         price: e.price,
@@ -179,7 +184,7 @@ export async function seed(payload: Payload): Promise<SeedStats> {
         externalUrl: e.externalUrl ?? null,
         startsAt: atLocalTime(day, e.hour),
       },
-    )
+    )) as number
   }
   for (const m of MEDIA_CONTENT) {
     await s.upsert('media-content', { title: { equals: m.title } }, m)
@@ -256,6 +261,19 @@ export async function seed(payload: Payload): Promise<SeedStats> {
     }
   }
 
+  // Записи на мероприятия: одно событие заполнено целиком, чтобы было видно «Мест нет».
+  const seedUsers = { anna: annaId as number, maria: mariaId as number }
+  for (const e of EVENTS) {
+    for (const who of e.registeredBy ?? []) {
+      const userId = seedUsers[who]
+      await s.upsert(
+        'event-registrations',
+        { and: [{ user: { equals: userId } }, { event: { equals: eventIds[e.slug] } }] },
+        { user: userId, event: eventIds[e.slug] },
+      )
+    }
+  }
+
   // --- Объявления ---
   const listings: Parameters<typeof s.upsert<'listings'>>[2][] = [
     {
@@ -291,6 +309,87 @@ export async function seed(payload: Payload): Promise<SeedStats> {
       district: 'kalininsky',
       contactKind: 'vk',
       contactValue: 'https://vk.com/example',
+    },
+    {
+      author: annaId as number,
+      type: 'give',
+      category: 'toys',
+      status: 'published',
+      title: 'Отдам развивающий коврик (пример)',
+      body: 'Коврик с дугами, всё целое, постирано. Забрать у остановки, время согласуем.',
+      district: 'leninsky',
+      contactKind: 'phone',
+      contactValue: '+7 351 000-00-09',
+    },
+    {
+      author: mariaId as number,
+      type: 'swap',
+      category: 'baby_clothes',
+      status: 'published',
+      title: 'Меняю зимний комбинезон 68 на 74 (пример)',
+      body: 'Комбинезон-трансформер, носили один сезон. Хочу такой же на размер больше.',
+      district: 'sovetsky',
+      contactKind: 'vk',
+      contactValue: 'https://vk.com/example',
+    },
+    {
+      author: mariaId as number,
+      type: 'sell',
+      price: 6000,
+      category: 'strollers',
+      status: 'published',
+      title: 'Продам коляску 2 в 1 (пример)',
+      body: 'Люлька и прогулочный блок, дождевик в комплекте. Колёса не скрипят.',
+      district: 'kurchatovsky',
+      contactKind: 'phone',
+      contactValue: '+7 351 000-00-10',
+    },
+    {
+      author: annaId as number,
+      type: 'need',
+      category: 'maternity_clothes',
+      status: 'published',
+      title: 'Ищу джинсы для беременных, размер 46 (пример)',
+      body: 'Можно б/у, главное — с мягким поясом. Заберу сама в пределах города.',
+      district: 'centralny',
+      contactKind: 'phone',
+      contactValue: '+7 351 000-00-11',
+    },
+    {
+      author: mariaId as number,
+      type: 'sell',
+      price: 300,
+      category: 'books',
+      status: 'published',
+      title: 'Продам книги про первый год (пример)',
+      body: 'Три книги про уход и развитие, без пометок. Цена за все.',
+      district: 'metallurgichesky',
+      contactKind: 'vk',
+      contactValue: 'https://vk.com/example',
+    },
+    {
+      author: mariaId as number,
+      type: 'give',
+      category: 'furniture',
+      status: 'published',
+      title: 'Отдам стульчик для кормления (пример)',
+      body: 'Складной, регулируется по высоте. Есть царапины на подносе.',
+      district: 'traktorozavodsky',
+      contactKind: 'phone',
+      contactValue: '+7 351 000-00-12',
+    },
+    {
+      author: annaId as number,
+      type: 'sell',
+      price: 1500,
+      category: 'other',
+      status: 'rejected',
+      rejectionReason: 'Медицинские изделия размещать нельзя (пример).',
+      title: 'Продам молокоотсос (пример)',
+      body: 'Пример отклонённого объявления: медизделия на доске запрещены.',
+      district: 'centralny',
+      contactKind: 'phone',
+      contactValue: '+7 351 000-00-13',
     },
   ]
   for (const l of listings) {

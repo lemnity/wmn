@@ -375,10 +375,19 @@ export interface ExcursionRequest {
 export interface Event {
   id: number;
   title: string;
+  /**
+   * Пусто — соберём из названия.
+   */
+  slug?: string | null;
   type: 'lecture' | 'course' | 'masterclass' | 'webinar' | 'forum' | 'tour';
+  /**
+   * На этапе «После родов» события «Подготовка к родам» не показываем. В тихом режиме афиши нет.
+   */
+  audience: 'all' | 'pregnancy' | 'postpartum';
   description?: string | null;
   startsAt: string;
   place: string;
+  isOnline?: boolean | null;
   /**
    * 0 — бесплатно
    */
@@ -672,8 +681,16 @@ export interface NotificationChannel {
     | number
     | boolean
     | null;
+  /**
+   * Копия endpoint из payload: по нему находим подписку устройства при отписке и чистке.
+   */
+  endpoint?: string | null;
   enabled?: boolean | null;
   dailyReminderAt?: string | null;
+  /**
+   * YYYY-MM-DD. Ставит рассыльщик, чтобы не отправить дважды за день.
+   */
+  lastReminderOn?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1147,10 +1164,13 @@ export interface ExcursionRequestsSelect<T extends boolean = true> {
  */
 export interface EventsSelect<T extends boolean = true> {
   title?: T;
+  slug?: T;
   type?: T;
+  audience?: T;
   description?: T;
   startsAt?: T;
   place?: T;
+  isOnline?: T;
   price?: T;
   capacity?: T;
   accessDiscountPercent?: T;
@@ -1442,8 +1462,10 @@ export interface NotificationChannelsSelect<T extends boolean = true> {
   user?: T;
   kind?: T;
   payload?: T;
+  endpoint?: T;
   enabled?: T;
   dailyReminderAt?: T;
+  lastReminderOn?: T;
   updatedAt?: T;
   createdAt?: T;
 }

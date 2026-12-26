@@ -112,7 +112,7 @@ export function ContactsSection({ gate, contacts, contactsPaid, slug }: Props) {
           </p>
         </div>
       ) : (
-        <ButtonLink href="/kabinet/dostup" size="lg" fullWidth>
+        <ButtonLink href="/kabinet/podpiska?from=specialisty" size="lg" fullWidth>
           Открыть доступ — {ACCESS_PRICE}
         </ButtonLink>
       )}

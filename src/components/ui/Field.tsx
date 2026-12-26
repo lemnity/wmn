@@ -53,5 +53,6 @@ export const controlClasses = (hasError: boolean) =>
   cn(
     'w-full rounded-sm bg-surface px-3 text-body text-ink placeholder:text-ink-muted',
     'transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-70',
-    hasError ? 'border-2 border-ink' : 'border border-border',
+    'focus-visible:border-accent',
+    hasError ? 'border-2 border-ink' : 'border border-border hover:border-ink-muted',
   )

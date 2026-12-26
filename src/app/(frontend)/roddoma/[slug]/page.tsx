@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation'
 import { ButtonLink } from '@/components/ui/Button'
 import { MaternityDetail } from '@/components/screens/MaternityDetail'
 import { getMaternityBySlug } from '@/data/maternities'
+import { getSession } from '@/data/session'
+import { getWashingWarningFor } from '@/data/today'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -34,6 +36,13 @@ export default async function MaternityPage({ params }: Props) {
   const maternity = await getMaternityBySlug(slug)
   if (!maternity) notFound()
 
+  // Своя карточка: предупреждение «Мой роддом закроется на мойку» (только беременность, не тихий режим).
+  const session = await getSession().catch(() => null)
+  const washingWarning =
+    session && String(session.preferredMaternityId) === String(maternity.id)
+      ? await getWashingWarningFor(session).catch(() => null)
+      : null
+
   return (
     <div className="flex flex-col">
       <nav aria-label="Назад" className="mb-2">
@@ -45,7 +54,7 @@ export default async function MaternityPage({ params }: Props) {
           Все роддома
         </ButtonLink>
       </nav>
-      <MaternityDetail maternity={maternity} />
+      <MaternityDetail maternity={maternity} washingWarning={washingWarning} />
     </div>
   )
 }

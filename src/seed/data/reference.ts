@@ -196,12 +196,18 @@ export const SUPPORT_CONTACTS: {
 
 type EventType = SeedData<'events'>['type']
 
-/** Мероприятия. `dayOffset` — от сегодня; `fixedDate` — точная дата (форум). */
+/**
+ * Мероприятия (вымышленные). `dayOffset` — от сегодня; `fixedDate` — точная дата (форум).
+ * `registeredBy` — кого из тестовых пользовательниц сид записывает (так одно событие заполнено целиком).
+ */
 export const EVENTS: {
   title: string
+  slug: string
   type: EventType
+  audience: SeedData<'events'>['audience']
   description: string
   place: string
+  isOnline?: boolean
   price: number
   capacity?: number
   accessDiscountPercent?: number
@@ -210,21 +216,26 @@ export const EVENTS: {
   fixedDate?: string
   hour: number
   externalUrl?: string
+  registeredBy?: ('anna' | 'maria')[]
 }[] = [
   {
     title: 'Лекция «Как выбрать роддом» (пример)',
+    slug: 'lekciya-kak-vybrat-roddom-primer',
     type: 'lecture',
+    audience: 'pregnancy',
     description: 'Бесплатная лекция в женской консультации: на что смотреть при выборе роддома.',
     place: 'Женская консультация (пример), ул. Примерная, 10',
     price: 0,
     capacity: 30,
-    dayOffset: 10,
+    dayOffset: 3,
     hour: 18,
   },
   {
     title: 'Курс для будущих родителей в перинатальном центре (пример)',
+    slug: 'kurs-dlya-budushchih-roditeley-primer',
     type: 'course',
-    description: 'Цикл из четырёх встреч в роддоме: подготовка к родам, первые дни с малышом.',
+    audience: 'pregnancy',
+    description: 'Цикл из четырёх встреч в роддоме: подготовка к родам, первые дни дома.',
     place: 'Областной перинатальный центр (пример), конференц-зал',
     price: 0,
     capacity: 20,
@@ -233,8 +244,48 @@ export const EVENTS: {
     hour: 17,
   },
   {
+    title: 'Встреча «Грудное вскармливание без тревоги» (пример)',
+    slug: 'vstrecha-gv-bez-trevogi-primer',
+    type: 'lecture',
+    audience: 'all',
+    description: 'Небольшая встреча с консультантом по ГВ: вопросы и ответы. Мест мало.',
+    place: 'Библиотека (пример), ул. Условная, 3',
+    price: 0,
+    capacity: 2,
+    dayOffset: 9,
+    hour: 11,
+    registeredBy: ['anna', 'maria'],
+  },
+  {
+    title: 'Вебинар «Сон в первые месяцы» (пример)',
+    slug: 'vebinar-son-v-pervye-mesyacy-primer',
+    type: 'webinar',
+    audience: 'postpartum',
+    description: 'Онлайн-встреча со специалистом по сну. Ссылку пришлём на email после записи.',
+    place: 'Онлайн',
+    isOnline: true,
+    price: 0,
+    dayOffset: 12,
+    hour: 20,
+  },
+  {
+    title: 'Мастер-класс по партнёрским родам (пример)',
+    slug: 'master-klass-partnerskie-rody-primer',
+    type: 'masterclass',
+    audience: 'pregnancy',
+    description: 'Практическое занятие для пар: как партнёр может поддержать в родах.',
+    place: 'Студия «Вместе» (пример), ул. Условная, 5',
+    price: 2000,
+    capacity: 12,
+    accessDiscountPercent: 10,
+    dayOffset: 24,
+    hour: 12,
+  },
+  {
     title: 'Уральский беременный форум (пример)',
+    slug: 'uralskiy-forum-primer',
     type: 'forum',
+    audience: 'all',
     description: 'Большой форум для будущих родителей: лекции, мастер-классы, выставка.',
     place: 'Конгресс-холл (пример), г. Челябинск',
     price: 1500,
@@ -243,17 +294,6 @@ export const EVENTS: {
     fixedDate: '2027-04-24',
     hour: 10,
     externalUrl: 'https://example.org/forum',
-  },
-  {
-    title: 'Мастер-класс по партнёрским родам (пример)',
-    type: 'masterclass',
-    description: 'Практическое занятие для пар: как партнёр может поддержать в родах.',
-    place: 'Студия «Вместе» (пример), ул. Условная, 5',
-    price: 2000,
-    capacity: 12,
-    accessDiscountPercent: 10,
-    dayOffset: 24,
-    hour: 12,
   },
 ]
 
@@ -280,6 +320,14 @@ export const MEDIA_CONTENT: SeedData<'media-content'>[] = [
     description: 'Видеокурс по «Доступу до родов»: уход, сон, кормление.',
     url: 'https://example.com/video/kurs-pervye-nedeli',
     durationMinutes: 90,
+    premium: true,
+  },
+  {
+    title: 'Подкаст «Разговор с заведующей» — выпуск 2 (пример)',
+    kind: 'podcast',
+    description: 'Что важно знать о первых сутках в палате.',
+    url: 'https://example.com/podcast/vypusk-2',
+    durationMinutes: 40,
     premium: true,
   },
 ]

@@ -53,7 +53,7 @@ export function RadioGroup<V extends string = string>({
               'flex min-h-tap-lg cursor-pointer items-start gap-3 rounded-md border bg-surface p-4',
               'transition-colors duration-200 ease-calm',
               'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
-              checked ? 'border-accent bg-accent-soft' : 'border-border hover:bg-surface-sunken',
+              checked ? 'border-accent/60 bg-accent-soft' : 'border-line-strong hover:bg-surface-sunken',
               option.disabled && 'cursor-not-allowed opacity-60',
             )}
           >

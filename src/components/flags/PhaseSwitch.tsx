@@ -5,12 +5,8 @@ import { useState, type ReactNode } from 'react'
 import type { Phase } from '@/data/types'
 
 import { SegmentedControl } from '../ui/SegmentedControl'
+import { PHASE_PARAM } from './phaseParam'
 
-/** Значение в URL транслитом, как и маршруты (rules.md 3.7). */
-export const PHASE_PARAM: Record<Phase, string> = {
-  pregnancy: 'beremennost',
-  postpartum: 'posle-rodov',
-}
 
 /**
  * Переключатель «Во время беременности / После родов». Оба списка уже отрисованы сервером,

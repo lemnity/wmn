@@ -4,8 +4,7 @@ import { isLoggedIn } from '@/access/common'
 import { isAdmin, isAdminField } from '@/access/isAdmin'
 import { isSelfOrAdmin, isSelfOrEditor } from '@/access/isSelfOrAdmin'
 import { hiddenUnlessEditor } from '@/access/roles'
-import { checkEventCapacity } from '@/hooks/eventRegistrations'
-import { preventDuplicate } from '@/hooks/preventDuplicate'
+import { checkEventRegistration, checkEventRegistrationDelete } from '@/hooks/eventRegistrations'
 import { setOwner } from '@/hooks/setOwner'
 
 import { GROUPS } from './shared/options'
@@ -25,12 +24,11 @@ export const EventRegistrations: CollectionConfig = {
     delete: isSelfOrAdmin(),
   },
   hooks: {
-    beforeChange: [
-      setOwner('user'),
-      preventDuplicate('event-registrations', ['user', 'event'], 'Вы уже записаны на это мероприятие.'),
-      checkEventCapacity,
-    ],
+    // Дубли и лимит мест проверяются под advisory-lock (см. хук); уникальный индекс — последняя страховка.
+    beforeChange: [setOwner('user'), checkEventRegistration],
+    beforeDelete: [checkEventRegistrationDelete],
   },
+  indexes: [{ fields: ['user', 'event'], unique: true }],
   fields: [
     {
       name: 'user',

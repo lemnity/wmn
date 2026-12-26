@@ -1,25 +1,32 @@
 'use client'
 
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, ListChecks } from 'lucide-react'
 import Link from 'next/link'
-import { useOptimistic, useState, useTransition } from 'react'
+import { useId, useOptimistic, useState, useTransition } from 'react'
 
+import { BentoIcon } from '../ui/Bento'
 import { Checkbox } from '../ui/Checkbox'
+import { cn } from '../ui/cn'
 
 export type TaskItem = { id: string; text: string; note?: string; link?: string; done: boolean }
 
 /**
- * «Задания на сегодня»: отметка сразу видна (optimistic), сохраняется server action.
+ * «Дела на сегодня»: отметка сразу видна (optimistic), сохраняется server action.
  * Без onToggle (превью в /kit) отметки живут только в состоянии страницы.
  * Всё отмечено — «Всё на сегодня. Отдыхайте.», без конфетти (art-direction 8).
+ * variant="card" — содержимое бенто-карточки на ПК (home.md 9.2): иконка, заголовок, список без подложки.
  */
 export function TaskList({
   tasks,
   onToggle,
+  variant = 'group',
 }: {
   tasks: TaskItem[]
   onToggle?: (taskId: number, done: boolean) => Promise<{ ok: boolean }>
+  variant?: 'group' | 'card'
 }) {
+  const titleId = useId()
+  const card = variant === 'card'
   const [local, setLocal] = useState(tasks)
   const [optimistic, setOptimistic] = useOptimistic(
     onToggle ? tasks : local,
@@ -43,21 +50,44 @@ export function TaskList({
     })
   }
 
+  const count = (
+    <span className="text-caption text-ink-muted tabular-nums" aria-live="polite">
+      {doneCount} из {optimistic.length}
+    </span>
+  )
+
   return (
-    <section id="tasks" aria-labelledby="tasks-title" className="flex scroll-mt-20 flex-col gap-2">
-      <div className="flex items-baseline justify-between px-4">
-        <h2 id="tasks-title" className="text-body-sm font-semibold">
-          Задания на сегодня
-        </h2>
-        <span className="text-caption text-ink-muted tabular-nums" aria-live="polite">
-          {doneCount} из {optimistic.length}
-        </span>
-      </div>
-      <ul className="overflow-hidden rounded-md bg-surface">
+    <section
+      id={card ? undefined : 'tasks'}
+      aria-labelledby={titleId}
+      className={cn('flex flex-col', card ? 'gap-4' : 'scroll-mt-20 gap-2')}
+    >
+      {card ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-3">
+            <BentoIcon icon={<ListChecks strokeWidth={1.75} />} />
+            {count}
+          </div>
+          <h2 id={titleId} className="text-title-sm font-bold text-ink">
+            Дела на сегодня
+          </h2>
+        </div>
+      ) : (
+        <div className="flex items-baseline justify-between px-4">
+          <h2 id={titleId} className="text-body-sm font-semibold">
+            Дела на сегодня
+          </h2>
+          {count}
+        </div>
+      )}
+      <ul className={card ? '-mx-2' : 'overflow-hidden rounded-md bg-surface'}>
         {optimistic.map((task) => (
           <li
             key={task.id}
-            className="relative flex items-start gap-2 pr-2 pl-4 not-first:before:absolute not-first:before:top-0 not-first:before:right-0 not-first:before:left-14 not-first:before:h-px not-first:before:bg-line"
+            className={cn(
+              'relative flex items-start gap-2 pr-2 not-first:before:absolute not-first:before:top-0 not-first:before:right-0 not-first:before:h-px not-first:before:bg-line',
+              card ? 'pl-2 not-first:before:left-12' : 'pl-4 not-first:before:left-14',
+            )}
           >
             <Checkbox
               label={task.text}
@@ -90,7 +120,7 @@ export function TaskList({
           </li>
         ))}
       </ul>
-      <div aria-live="polite" className="px-4 text-caption text-ink-muted empty:hidden">
+      <div aria-live="polite" className={cn('text-caption text-ink-muted empty:hidden', !card && 'px-4')}>
         {failed
           ? 'Не получилось сохранить отметку. Проверьте интернет и попробуйте ещё раз.'
           : optimistic.length > 0 && doneCount === optimistic.length

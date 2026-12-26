@@ -1,19 +1,24 @@
 import {
   BellRing,
   Building2,
+  CalendarCheck,
   CalendarDays,
   CalendarHeart,
   FlaskConical,
   HeartHandshake,
+  ListChecks,
   Luggage,
   Mail,
   MapPin,
+  MessageCircleQuestionMark,
   Moon,
+  NotebookPen,
   Pencil,
   Trash2,
   UserRound,
 } from 'lucide-react'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { formatDayLong } from '@/data/dates'
 import type { ProfileView } from '@/data/profile'
@@ -21,13 +26,17 @@ import type { ProfileView } from '@/data/profile'
 import { mockMaternities, type Session } from '../mock'
 import { EmailForm } from '../profile/EmailForm'
 import { LogoutButton } from '../profile/LogoutButton'
+import { EggProgress } from '../egg/EggProgress'
 import { MaternitySync } from '../profile/MaternitySync'
 import { ShareRow } from '../profile/ShareRow'
+import { ThemeSwitch } from '../profile/ThemeSwitch'
 import { Button, ButtonLink } from '../ui/Button'
 import { Avatar, Curtain, HeroHeader } from '../ui/HeroHeader'
 import { ListGroup, ListRow } from '../ui/ListGroup'
 import { Notice } from '../ui/Notice'
 import { StatTile, StatTiles } from '../ui/StatTile'
+import { plural } from '@/data/labels'
+import { WashingNotice } from '../today/WashingNotice'
 
 export type ProfileNotice = 'saved' | 'stage' | 'quiet-off' | null
 
@@ -52,10 +61,27 @@ function mockView(session: Session): ProfileView {
     dueDate: session.dueDate ?? null,
     birthDate: session.birthDate ?? null,
     week: session.week ?? null,
+    progress: session.week
+      ? {
+          phase: session.stage === 'postpartum' ? 'postpartum' : 'pregnancy',
+          week: session.week,
+          day: 3,
+          isPastDue: false,
+          isOver: false,
+        }
+      : null,
     quietMode: session.status === 'quiet',
     maternity: { id: m.id, name: m.shortName, slug: m.slug },
     counts: { diary: 12, tasksDone: 18, records: 1, doctorQuestions: 3 },
   }
+}
+
+/** Справа в строке «Уведомления»: «В 09:00», «Вкл», «Выкл». В тихом режиме — всегда «Выкл». */
+function notificationsValue(view: ProfileView): string {
+  const n = view.notifications
+  if (view.quietMode || !n) return 'Выкл'
+  if (n.reminderAt) return `В ${n.reminderAt}`
+  return n.push || n.email ? 'Вкл' : 'Выкл'
 }
 
 function stageLine(view: ProfileView, today?: string): string {
@@ -68,8 +94,8 @@ function stageLine(view: ProfileView, today?: string): string {
 }
 
 /**
- * Профиль по референсу заказчика: цветная шапка с аватаром, имя с карандашом, «Ваша неделя»,
- * 4 плитки с эмодзи, белая pill «Моя неделя», группы настроек, «Выйти», «Удалить аккаунт».
+ * Профиль: шапка с аватаром (на ПК — белая карточка с лавандовой «обложкой»), имя с карандашом,
+ * пометки «этап · город · роддом», «Яичко» срока, 4 плитки, белая pill «Моя неделя», группы настроек, «Выйти», «Удалить аккаунт».
  * Спецификация: docs/design/screens.md, 3.17. В тихом режиме — без недели, счётчиков и эмодзи.
  */
 export function ProfileScreen(props: Props) {
@@ -94,7 +120,17 @@ export function ProfileScreen(props: Props) {
   return (
     <div className="flex flex-col">
       <HeroHeader>
-        <div className="flex flex-col items-center gap-2 pt-2 text-center">
+        {/* ПК: мягкая лавандовая «обложка» с кругами, аватар заходит на неё. На мобиле — бежевая шапка. */}
+        <div
+          aria-hidden="true"
+          className="relative -mx-10 -mt-10 mb-[-3.25rem] hidden h-28 overflow-hidden rounded-t-xl bg-accent-soft lg:block"
+        >
+          <span className="absolute -top-10 -left-6 size-40 rounded-pill bg-accent-tint/70" />
+          <span className="absolute top-6 left-1/3 size-10 rounded-pill bg-surface/60" />
+          <span className="absolute -right-10 -bottom-16 size-48 rounded-pill bg-surface/55" />
+          <span className="absolute top-4 right-1/4 size-6 rounded-pill bg-accent-tint" />
+        </div>
+        <div className="relative flex flex-col items-center gap-2 pt-2 text-center lg:pt-0">
           <Avatar initial={name.slice(0, 1).toLocaleUpperCase('ru')} />
           <div className="flex items-center gap-1 pl-11">
             <h1 className="text-title font-bold">{name}</h1>
@@ -102,39 +138,85 @@ export function ProfileScreen(props: Props) {
               href="/kabinet/izmenit"
               aria-label="Изменить имя и этап"
               title="Изменить имя и этап"
-              className="inline-flex size-tap shrink-0 items-center justify-center rounded-pill text-on-hero transition-colors duration-200 ease-calm hover:bg-on-hero/15"
+              className="inline-flex size-tap shrink-0 items-center justify-center rounded-pill text-on-hero transition-colors duration-200 ease-calm hover:bg-on-hero/15 lg:text-ink-muted lg:hover:bg-accent-soft lg:hover:text-accent"
             >
               <Pencil aria-hidden="true" className="size-5" strokeWidth={1.75} />
             </Link>
           </div>
-          {!quiet && weekLine ? (
-            <p className="text-body-sm text-on-hero-muted in-[.quiet]:hidden">
-              Ваша неделя:{' '}
-              <span className="font-semibold text-on-hero tabular-nums">{weekLine}</span>
-            </p>
-          ) : null}
+          {/* Кто я: этап, город, роддом — мягкие пометки */}
+          <ul aria-label="Обо мне коротко" className="flex flex-wrap justify-center gap-1.5">
+            {!quiet ? (
+              <ProfileChip icon={<CalendarHeart strokeWidth={1.75} />}>
+                {stageLine(view, today)}
+              </ProfileChip>
+            ) : null}
+            {view.city ? (
+              <ProfileChip icon={<MapPin strokeWidth={1.75} />}>{view.city}</ProfileChip>
+            ) : null}
+            {view.maternity ? (
+              <ProfileChip icon={<Building2 strokeWidth={1.75} />} href={`/roddoma/${view.maternity.slug}`}>
+                {view.maternity.name}
+              </ProfileChip>
+            ) : null}
+          </ul>
         </div>
+
+        {!quiet && view.progress ? (
+          <Link
+            href="/kabinet/nedelya"
+            aria-label="Открыть мою неделю"
+            className="mt-5 block rounded-md in-[.quiet]:hidden lg:rounded-lg lg:bg-canvas lg:px-5 lg:pt-4 lg:pb-3 lg:transition-colors lg:duration-200 lg:hover:bg-accent-soft"
+          >
+            <EggProgress
+              size="compact"
+              phase={view.progress.phase}
+              week={view.progress.week}
+              day={view.progress.day}
+              isPastDue={view.progress.isPastDue}
+              isOver={view.progress.isOver}
+            />
+          </Link>
+        ) : !quiet && weekLine ? (
+          <p className="mt-2 text-center text-body-sm text-on-hero-muted in-[.quiet]:hidden">
+            Ваша неделя: <span className="font-semibold text-on-hero tabular-nums">{weekLine}</span>
+          </p>
+        ) : null}
 
         {!quiet ? (
           <>
             <StatTiles label="Моя активность">
               <StatTile
-                emoji="📓"
+                icon={NotebookPen}
                 value={view.counts.diary}
-                label="записей"
+                label="дневник"
+                title="Дневник"
+                unit={plural(view.counts.diary, ['запись', 'записи', 'записей'])}
                 href="/kabinet/dnevnik"
               />
-              <StatTile emoji="✅" value={view.counts.tasksDone} label="заданий" href="/" />
               <StatTile
-                emoji="🎫"
+                icon={ListChecks}
+                iconTone="secondary"
+                value={view.counts.tasksDone}
+                label="задания"
+                title="Задания"
+                unit="сделано"
+                href="/"
+              />
+              <StatTile
+                icon={CalendarCheck}
+                iconTone="secondary"
                 value={view.counts.records}
                 label="записи"
+                title="Мои записи"
+                unit={plural(view.counts.records, ['запись', 'записи', 'записей'])}
                 href="/kabinet/zapisi"
               />
               <StatTile
-                emoji="💜"
+                icon={MessageCircleQuestionMark}
                 value={view.counts.doctorQuestions}
-                label="вопросов"
+                label="врачу"
+                title="Вопросы врачу"
+                unit={plural(view.counts.doctorQuestions, ['вопрос', 'вопроса', 'вопросов'])}
                 href="/kabinet/dnevnik?tab=doctor"
               />
             </StatTiles>
@@ -170,6 +252,9 @@ export function ProfileScreen(props: Props) {
 
         {needsEmail && updateEmailAction ? <EmailForm action={updateEmailAction} /> : null}
 
+        {/* «Мой роддом закроется на мойку»: только беременность и не тихий режим (data/profile). */}
+        {!quiet && !postpartum && view.washing ? <WashingNotice washing={view.washing} /> : null}
+
         {quiet ? (
           <ListGroup
             title="Тихий режим"
@@ -186,7 +271,12 @@ export function ProfileScreen(props: Props) {
         ) : null}
 
         <ListGroup aria-label="Настройки">
-          <ListRow icon={<BellRing strokeWidth={1.75} />} label="Уведомления" value="Скоро" />
+          <ListRow
+            href="/kabinet/uvedomleniya"
+            icon={<BellRing strokeWidth={1.75} />}
+            label="Уведомления"
+            value={notificationsValue(view)}
+          />
           {!quiet ? (
             <ListRow
               href="/kabinet/tihiy-rezhim"
@@ -202,6 +292,19 @@ export function ProfileScreen(props: Props) {
             value={view.maternity?.name ?? 'Не выбран'}
           />
         </ListGroup>
+
+        {/* Оформление: по системе или вручную (cookie mr-theme, src/lib/theme.ts) */}
+        <section aria-labelledby="theme-title" className="flex flex-col gap-2">
+          <h2 id="theme-title" className="px-4 text-body-sm font-semibold text-ink">
+            Оформление
+          </h2>
+          <div className="flex flex-col gap-2 rounded-lg bg-surface p-3 shadow-card">
+            <ThemeSwitch />
+            <p className="px-1 text-caption text-ink-muted">
+              Тёмная тема бережёт глаза ночью. «Системная» — как настроено в телефоне.
+            </p>
+          </div>
+        </section>
 
         <ListGroup
           title="Обо мне"
@@ -269,5 +372,37 @@ export function ProfileScreen(props: Props) {
         ) : null}
       </Curtain>
     </div>
+  )
+}
+
+/** Мягкая пометка под именем: на бежевой шапке — полупрозрачная белая, на ПК — бежевая. */
+function ProfileChip({
+  icon,
+  href,
+  children,
+}: {
+  icon: ReactNode
+  href?: string
+  children: ReactNode
+}) {
+  const cls =
+    'inline-flex max-w-full items-center gap-1.5 rounded-pill bg-surface/70 px-3 py-1 text-caption font-medium text-ink lg:bg-canvas [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent'
+  return (
+    <li className="max-w-full">
+      {href ? (
+        <Link
+          href={href}
+          className={`${cls} transition-colors duration-200 ease-calm hover:bg-accent-soft hover:text-accent-ink`}
+        >
+          {icon}
+          <span className="truncate">{children}</span>
+        </Link>
+      ) : (
+        <span className={cls}>
+          {icon}
+          <span className="truncate">{children}</span>
+        </span>
+      )}
+    </li>
   )
 }

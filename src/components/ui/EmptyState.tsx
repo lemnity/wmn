@@ -31,7 +31,7 @@ export function EmptyState({ title, description, icon, action, className }: Empt
   return (
     <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center', className)}>
       {icon ? (
-        <span aria-hidden="true" className="inline-flex size-14 items-center justify-center rounded-pill bg-surface-sunken text-ink-muted [&_svg]:size-7">
+        <span aria-hidden="true" className="inline-flex size-14 items-center justify-center rounded-pill bg-accent-soft text-accent [&_svg]:size-7">
           {icon}
         </span>
       ) : (

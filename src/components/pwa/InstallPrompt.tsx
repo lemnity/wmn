@@ -4,14 +4,24 @@ import { Share, SquarePlus, X } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import { detectPlatform, shouldShowInstallPrompt } from '@/lib/pwa'
+
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 
 const DISMISSED_KEY = 'wmn:installPromptDismissed'
-/** Не показываем сразу: сначала человек знакомится с приложением. */
-const SHOW_DELAY_MS = 20_000
-/** На экстренных экранах ничего не отвлекает. */
-const HIDDEN_ON = ['/srochno', '/flagi']
+const NEVER_KEY = 'wmn:installPromptNever'
+const VIEWS_KEY = 'wmn:pageViews'
+/** Даже когда можно показать, ждём немного: человек успевает осмотреться на экране. */
+const SHOW_DELAY_MS = 8_000
+/** На экстренных экранах ничего не отвлекает; на «Уведомлениях» своя инструкция в тексте экрана. */
+const HIDDEN_ON = ['/srochno', '/flagi', '/kabinet/uvedomleniya', '/vhod']
+
+/**
+ * Событие «покажи подсказку сейчас»: экран уведомлений шлёт его, когда человек включает push
+ * на Android/Chrome — установленное приложение надёжнее получает уведомления.
+ */
+export const INSTALL_PROMPT_EVENT = 'wmn:install-prompt'
 
 /** Событие Chrome/Android, в стандартных типах DOM его нет. */
 type BeforeInstallPromptEvent = Event & {
@@ -21,86 +31,132 @@ type BeforeInstallPromptEvent = Event & {
 
 type Mode = { kind: 'ios' } | { kind: 'android'; event: BeforeInstallPromptEvent }
 
-function isStandalone() {
+export function isStandaloneDisplay(): boolean {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   )
 }
 
-function isIosSafari() {
-  const ua = navigator.userAgent
-  const ios =
-    /iPad|iPhone|iPod/.test(ua) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  // Chrome, Firefox, Edge и встроенные браузеры на iOS помечают себя в UA.
-  const otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|Instagram|FBAN|FBAV|VKClient/.test(ua)
-  return ios && !otherBrowser
+function read(key: string, storage: 'local' | 'session' = 'local'): string | null {
+  try {
+    return (storage === 'local' ? window.localStorage : window.sessionStorage).getItem(key)
+  } catch {
+    // Приватный режим без хранилища: считаем, что подсказку уже закрыли — не надоедаем.
+    return key === NEVER_KEY ? '1' : null
+  }
 }
 
-function wasDismissed() {
+function write(key: string, value: string, storage: 'local' | 'session' = 'local') {
   try {
-    return window.localStorage.getItem(DISMISSED_KEY) !== null
+    ;(storage === 'local' ? window.localStorage : window.sessionStorage).setItem(key, value)
   } catch {
-    return true
+    // Нет хранилища — просто скрываем до перезагрузки.
   }
 }
 
 /**
- * Ненавязчивая подсказка установить приложение.
- * iOS Safari: инструкция «Поделиться → На экран „Домой“». Android/Chrome: системный диалог
- * через beforeinstallprompt. Закрытие запоминается в localStorage.
+ * Ненавязчивая подсказка установить приложение (screens.md 3.21).
+ * iOS Safari вне standalone: инструкция «Поделиться → На экран „Домой“». Android/Chrome: системный
+ * диалог через beforeinstallprompt. Только после входа и не на первом экране сессии; крестик —
+ * пауза на 14 дней, «Не показывать» — навсегда. Логика решения — src/lib/pwa.ts.
  */
-export function InstallPrompt() {
+export function InstallPrompt({ loggedIn = false }: { loggedIn?: boolean }) {
   const pathname = usePathname()
   const [mode, setMode] = useState<Mode | null>(null)
+  /** Показ по просьбе экрана «Уведомления»: идёт мимо списка скрытых экранов. */
+  const [forced, setForced] = useState(false)
+
+  // Счётчик экранов за сессию: на первом экране подсказку не показываем.
+  useEffect(() => {
+    const views = Number(read(VIEWS_KEY, 'session') ?? '0') + 1
+    write(VIEWS_KEY, String(views), 'session')
+  }, [pathname])
 
   useEffect(() => {
-    if (isStandalone() || wasDismissed()) return
+    if (isStandaloneDisplay()) return
+    const platform = detectPlatform({
+      userAgent: navigator.userAgent,
+      platform: navigator.platform,
+      maxTouchPoints: navigator.maxTouchPoints,
+    })
+
+    const decide = (forced: boolean) =>
+      shouldShowInstallPrompt({
+        standalone: isStandaloneDisplay(),
+        loggedIn,
+        pageViews: Number(read(VIEWS_KEY, 'session') ?? '0'),
+        dismissedAt: read(DISMISSED_KEY),
+        neverAgain: read(NEVER_KEY) !== null,
+        now: new Date(),
+        forced,
+      })
 
     let timer: ReturnType<typeof setTimeout> | undefined
+    let deferred: BeforeInstallPromptEvent | null = null
     const showLater = (next: Mode) => {
       clearTimeout(timer)
-      timer = setTimeout(() => setMode(next), SHOW_DELAY_MS)
+      timer = setTimeout(() => {
+        if (decide(false)) setMode(next)
+      }, SHOW_DELAY_MS)
     }
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault()
-      showLater({ kind: 'android', event: e as BeforeInstallPromptEvent })
+      deferred = e as BeforeInstallPromptEvent
+      showLater({ kind: 'android', event: deferred })
     }
     const onInstalled = () => {
       clearTimeout(timer)
+      deferred = null
       setMode(null)
+    }
+    const onForced = () => {
+      if (!deferred || !decide(true)) return
+      clearTimeout(timer)
+      setForced(true)
+      setMode({ kind: 'android', event: deferred })
     }
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
-    if (isIosSafari()) showLater({ kind: 'ios' })
+    window.addEventListener(INSTALL_PROMPT_EVENT, onForced)
+    if (platform === 'ios-safari') showLater({ kind: 'ios' })
 
     return () => {
       clearTimeout(timer)
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
+      window.removeEventListener(INSTALL_PROMPT_EVENT, onForced)
     }
-  }, [])
+  }, [loggedIn])
 
-  if (!mode || HIDDEN_ON.some((p) => pathname?.startsWith(p))) return null
+  const hiddenHere = HIDDEN_ON.some((p) => pathname?.startsWith(p))
+  if (!mode || (hiddenHere && !forced)) return null
 
   const dismiss = () => {
-    try {
-      window.localStorage.setItem(DISMISSED_KEY, new Date().toISOString())
-    } catch {
-      // Приватный режим: просто скрываем до перезагрузки.
-    }
+    write(DISMISSED_KEY, new Date().toISOString())
     setMode(null)
+    setForced(false)
+  }
+  const never = () => {
+    write(NEVER_KEY, new Date().toISOString())
+    setMode(null)
+    setForced(false)
   }
 
   const install = async () => {
     if (mode.kind !== 'android') return
-    await mode.event.prompt()
-    await mode.event.userChoice
-    // Повторно этим событием воспользоваться нельзя, а отказ тоже запоминаем.
-    dismiss()
+    try {
+      await mode.event.prompt()
+      const { outcome } = await mode.event.userChoice
+      // Отказ — пауза, как у крестика; согласие — больше не показываем.
+      if (outcome === 'accepted') never()
+      else dismiss()
+    } catch {
+      // Событием уже воспользовались (оно одноразовое) — браузер покажет своё меню установки.
+      dismiss()
+    }
   }
 
   return (
@@ -111,7 +167,7 @@ export function InstallPrompt() {
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p id="install-prompt-title" className="text-body font-semibold">
-            Приложение на главном экране
+            {mode.kind === 'ios' ? 'Добавьте на экран «Домой»' : 'Приложение на главном экране'}
           </p>
           {mode.kind === 'ios' ? (
             <p className="text-body-sm text-ink-muted">
@@ -127,11 +183,13 @@ export function InstallPrompt() {
                 className="inline size-5 align-text-bottom text-accent"
                 strokeWidth={1.75}
               />{' '}
-              «На экран „Домой“». «Срочно» будет открываться и без интернета.
+              «На экран „Домой“». Приложение откроется в одно касание и сможет присылать
+              напоминания, «Срочно» будет работать без интернета.
             </p>
           ) : (
             <p className="text-body-sm text-ink-muted">
-              Откроется в одно касание, «Срочно» будет работать и без интернета.
+              Откроется в одно касание, напоминания будут приходить надёжнее, «Срочно» будет
+              работать без интернета.
             </p>
           )}
         </div>
@@ -142,11 +200,20 @@ export function InstallPrompt() {
           className="-mt-2 -mr-2"
         />
       </div>
-      {mode.kind === 'android' ? (
-        <Button variant="secondary" fullWidth className="mt-3" onClick={() => void install()}>
-          Установить
+      <div className="mt-3 flex flex-col gap-1">
+        {mode.kind === 'android' ? (
+          <Button variant="secondary" fullWidth onClick={() => void install()}>
+            Установить
+          </Button>
+        ) : (
+          <Button variant="secondary" fullWidth onClick={dismiss}>
+            Понятно
+          </Button>
+        )}
+        <Button variant="ghost" fullWidth onClick={never}>
+          Не показывать
         </Button>
-      ) : null}
+      </div>
     </aside>
   )
 }

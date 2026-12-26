@@ -1,14 +1,45 @@
 'use client'
 
-import { BellRing, Bookmark, Building2, CalendarDays, CircleAlert, Droplets, Gift, MapPin, Moon, Repeat2, Search, Share, SquarePlus, Ticket, WifiOff } from 'lucide-react'
+import {
+  BellRing,
+  Bookmark,
+  Building2,
+  CalendarCheck,
+  CalendarDays,
+  CalendarHeart,
+  CircleAlert,
+  Droplets,
+  Gift,
+  HeartHandshake,
+  ListChecks,
+  Luggage,
+  MapPin,
+  MessageCircleQuestionMark,
+  MessagesSquare,
+  Moon,
+  NotebookPen,
+  Repeat2,
+  Search,
+  Share,
+  SquarePlus,
+  Ticket,
+  TriangleAlert,
+  UsersRound,
+  WifiOff,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
+import { EggProgress } from '../egg/EggProgress'
 import { mockPostpartumRedFlags, mockRedFlags } from '../mock'
 import { RedFlagCard } from '../safety/RedFlagCard'
 import { bottomNav } from '../shell/nav'
 import { Logo } from '../shell/Logo'
 import { UrgentButton } from '../shell/UrgentButton'
 import { MATERNITY_PHONE_KEY } from '../shell/phone'
+import { SPEC_ICONS } from '../specialists/specIcons'
+import { DateLeaf } from '../ui/DateLeaf'
+import { IconBadge } from '../ui/IconBadge'
+import { ShortcutTile, ShortcutTiles } from '../ui/ShortcutTile'
 import {
   Badge,
   Button,
@@ -61,6 +92,17 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     </div>
   )
 }
+
+const eggCases = [
+  { key: 'p8', props: { week: 8, day: 2 } },
+  { key: 'p20', props: { week: 20, day: 4 } },
+  { key: 'p30', props: { week: 30, day: 1 } },
+  { key: 'p36', props: { week: 36, day: 2 } },
+  { key: 'p38', props: { week: 38, day: 5 } },
+  { key: 'p40', props: { week: 40, day: 3, isPastDue: true } },
+  { key: 'pp2', props: { phase: 'postpartum' as const, week: 2, day: 3 } },
+  { key: 'pp30', props: { phase: 'postpartum' as const, week: 30, day: 6 } },
+]
 
 const podborSteps = ['Район', 'Партнёрские роды', 'Совместное пребывание', 'Направление', 'Результат']
 const filters = ['Отдам', 'Нужно', 'Обмен', 'Продам', 'Рядом со мной']
@@ -136,9 +178,10 @@ export function KitShowcase() {
       </Section>
 
       <Section id="kit-buttons" title="Кнопки">
-        <Row label="primary / secondary / ghost, md 44px">
+        <Row label="primary (одна на экран) / tonal / secondary / ghost, md 44px">
           <Button>Записаться</Button>
-          <Button variant="secondary">Позже</Button>
+          <Button variant="tonal">Позже</Button>
+          <Button variant="secondary">Подробнее</Button>
           <Button variant="ghost">Отмена</Button>
         </Row>
         <Row label="lg 56px, на всю ширину">
@@ -184,22 +227,93 @@ export function KitShowcase() {
       <Section id="kit-hero" title="Шапка, плитки, шторка">
         <div className="overflow-hidden rounded-md">
           <HeroHeader className="mx-0 mt-0">
-            <div className="flex flex-col items-center gap-2 text-center">
-              <Avatar initial="А" size="md" />
-              <p className="text-title font-bold">Анна</p>
-              <p className="text-body-sm text-on-hero-muted">Ваша неделя: 25 из 40</p>
+            <div className="flex items-center gap-3">
+              <Avatar initial="А" size="sm" />
+              <p className="text-title-sm font-bold">Добрый день, Анна</p>
             </div>
             <StatTiles label="Пример плиток">
-              <StatTile emoji="📓" value={12} label="записей" />
-              <StatTile emoji="✅" value={18} label="заданий" />
-              <StatTile emoji="🎫" value={1} label="запись" />
-              <StatTile emoji="💜" value={3} label="вопроса" />
+              <StatTile icon={NotebookPen} value={12} label="дневник" title="Дневник" unit="записей" href="#kit-stat" />
+              <StatTile icon={ListChecks} value="0/3" label="дела" title="Дела на сегодня" unit="сделано" href="#kit-stat" />
+              <StatTile icon={CalendarCheck} value={1} label="записи" title="Мои записи" unit="запись" href="#kit-stat" />
+              <StatTile icon={MessageCircleQuestionMark} value={3} label="вопросы" title="Вопросы врачу" unit="вопроса" href="#kit-stat" />
             </StatTiles>
           </HeroHeader>
           <Curtain className="mx-0 pb-4">
-            <p className="px-4 text-caption text-ink-muted">Шторка заходит скруглённым верхом на шапку. В тихом режиме эмодзи скрыты.</p>
+            <p className="px-4 text-caption text-ink-muted">
+              Шторка заходит скруглённым верхом на шапку. Иконка внутри плитки, на экранах уже 375px — 2×2.
+            </p>
           </Curtain>
         </div>
+      </Section>
+
+      <Section id="kit-icons" title="Иконки вместо эмодзи (IconBadge)">
+        <Row label="md — 40px, иконка 20px; тоны accent · urgent (только «Красные флаги») · wash · secondary">
+          <IconBadge icon={Building2} />
+          <IconBadge icon={TriangleAlert} tone="urgent" />
+          <IconBadge icon={Droplets} tone="wash" />
+          <IconBadge icon={MessagesSquare} tone="secondary" />
+        </Row>
+        <Row label="sm — 32px (в StatTile)">
+          <IconBadge icon={NotebookPen} size="sm" />
+          <IconBadge icon={ListChecks} size="sm" />
+          <IconBadge icon={CalendarCheck} size="sm" />
+          <IconBadge icon={MapPin} size="sm" />
+        </Row>
+        <Row label="Направления специалистов">
+          {Object.entries(SPEC_ICONS).map(([key, Icon]) => (
+            <IconBadge key={key} icon={Icon} />
+          ))}
+        </Row>
+      </Section>
+
+      <Section id="kit-shortcuts" title="Плитки-разделы (ShortcutTile)">
+        <ShortcutTiles label="Пример разделов">
+          <ShortcutTile href="/kit" icon={Building2} title="Роддома" caption="3 в каталоге" />
+          <ShortcutTile href="/kit" icon={CalendarHeart} title="События" caption="ближайшее 14 января" />
+          <ShortcutTile href="/kit" icon={Luggage} title="Сумка в роддом" caption="список из 30 вещей" />
+          <ShortcutTile href="/kit" icon={UsersRound} title="Специалисты" caption="доулы, ГВ, психологи" />
+        </ShortcutTiles>
+      </Section>
+
+      <Section id="kit-group-action" title="Группа со ссылкой в заголовке, «листок» даты, метка мойки">
+        <ListGroup title="Роддома" action={{ href: '/kit', label: 'Все 3' }} footer="Данные обновляют сотрудники роддомов, дата — в карточке">
+          <ListRow href="/kit" icon={<Building2 strokeWidth={1.75} />} label="Перинатальный центр (пример)" description="Советский · Принимает" />
+          <ListRow
+            href="/kit"
+            icon={<Building2 strokeWidth={1.75} />}
+            label="Роддом № 1 (пример)"
+            description={
+              <Badge tone="wash" icon={<Droplets strokeWidth={2} />}>
+                Мойка до 5 января
+              </Badge>
+            }
+          />
+        </ListGroup>
+        <ListGroup title="Ближайшие события" action={{ href: '/kit', label: 'События' }}>
+          <ListRow href="/kit" icon={<DateLeaf day="2027-01-14" />} wideLeading label="Экскурсия по перинатальному центру" description="11:00 · бесплатно" />
+          <ListRow href="/kit" icon={<DateLeaf day="2027-01-20" />} wideLeading label="Лекция о сне" description="18:30 · 1 500 ₽" />
+        </ListGroup>
+        <Row label="Карточка-приглашение (вес «а»)">
+          <section className="flex w-full flex-col gap-3 rounded-xl border border-line bg-surface p-5 shadow-xs">
+            <div className="flex items-center gap-3">
+              <IconBadge icon={CalendarDays} />
+              <p className="text-title-sm font-bold text-ink">Ваша неделя</p>
+            </div>
+            <p className="text-body text-ink-muted">Укажите дату — покажем дела на сегодня.</p>
+            <Button variant="secondary" fullWidth>
+              Войти по email или VK ID
+            </Button>
+          </section>
+        </Row>
+        <Row label="Карточка-звонок (тихий режим)">
+          <a href="/kit" className="flex min-h-[4.5rem] w-full items-center gap-4 rounded-lg bg-surface px-4 py-3 shadow-card hover:bg-surface-sunken">
+            <IconBadge icon={HeartHandshake} />
+            <span className="flex flex-col">
+              <span className="text-body font-semibold text-ink">Телефон доверия</span>
+              <span className="text-caption text-ink-muted">Бесплатно, круглосуточно</span>
+            </span>
+          </a>
+        </Row>
       </Section>
 
       <Section id="kit-groups" title="Группы списков (iOS)">
@@ -334,6 +448,30 @@ export function KitShowcase() {
           <ProgressWeek week={25} day={3} tone="onHero" />
         </div>
         <p className="text-caption text-ink-muted">В тихом режиме оба блока скрыты.</p>
+      </Section>
+
+      <Section id="kit-egg" title="Яичко — индикатор срока">
+        <p className="text-body-sm text-ink-muted">
+          Бегунок сдвигается каждый день. 36 недель — трещинка, 38 — сетка трещин, 40 и позже — крышечка
+          приподнята, после родов — птенчик. В тихом режиме скрыт.
+        </p>
+        {(
+          [
+            ['default', 'На светлом', 'bg-surface shadow-card'],
+            ['onHero', 'На бежевой шапке', 'bg-hero'],
+            ['onInverse', 'На тёмной карточке (ПК)', 'bg-inverse'],
+          ] as const
+        ).map(([tone, label, bg]) => (
+          <Row key={tone} label={label}>
+            <div className="grid w-full gap-3 sm:grid-cols-2">
+              {eggCases.map((c) => (
+                <div key={c.key} className={`rounded-md p-4 ${bg}`}>
+                  <EggProgress tone={tone} size="compact" {...c.props} />
+                </div>
+              ))}
+            </div>
+          </Row>
+        ))}
       </Section>
 
       <Section id="kit-flags" title="Красные флаги">

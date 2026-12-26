@@ -9,8 +9,10 @@ export type ProgressWeekProps = {
   day?: number
   /** hero — крупная цифра (шапка «Сегодня»); compact — строка. */
   size?: 'hero' | 'compact'
-  /** onHero — белым по цветной шапке; default — на светлом фоне. */
-  tone?: 'default' | 'onHero'
+  /** onHero — по цветной шапке; onInverse — на тёмной бенто-карточке (ПК); default — на светлом фоне. */
+  tone?: 'default' | 'onHero' | 'onInverse'
+  /** По умолчанию на шапке цифра по центру; главная (home.md 5) ставит её по левому краю. */
+  align?: 'start' | 'center'
   className?: string
 }
 
@@ -25,15 +27,33 @@ export function ProgressWeek({
   day,
   size = 'hero',
   tone = 'default',
+  align,
   className,
 }: ProgressWeekProps) {
   const clamped = Math.min(Math.max(week, 1), total)
   const postpartum = stage === 'postpartum'
   const onHero = tone === 'onHero'
+  const onInverse = tone === 'onInverse'
+  const centered = (align ?? (onHero ? 'center' : 'start')) === 'center'
   const label = postpartum ? 'неделя после родов' : 'неделя'
   const valueText = postpartum ? `${week}-я неделя после родов из ${total}` : `Неделя ${week} из ${total}`
-  const fill = postpartum ? 'bg-secondary' : 'bg-accent'
-  const empty = onHero ? 'bg-on-hero/20' : 'bg-ink/15'
+  const fill = onInverse
+    ? postpartum
+      ? 'bg-on-inverse-secondary'
+      : 'bg-on-inverse-accent'
+    : postpartum
+      ? 'bg-secondary'
+      : 'bg-accent'
+  const empty = onHero ? 'bg-on-hero/20' : onInverse ? 'bg-on-inverse/20' : 'bg-ink/15'
+  const numberColor = onHero
+    ? 'text-on-hero'
+    : onInverse
+      ? postpartum
+        ? 'text-on-inverse-secondary'
+        : 'text-on-inverse'
+      : postpartum
+        ? 'text-secondary'
+        : 'text-accent'
 
   return (
     <div className={cn('flex flex-col gap-3 in-[.quiet]:hidden', className)}>
@@ -41,19 +61,26 @@ export function ProgressWeek({
         {valueText}
         {day ? `, день ${day}` : ''}
       </p>
-      <div aria-hidden="true" className={cn('flex items-end gap-3', onHero && 'justify-center')}>
+      <div aria-hidden="true" className={cn('flex items-end gap-3', centered && 'justify-center')}>
         <span
           className={cn(
             'font-bold leading-[0.85] tracking-[-0.03em] tabular-nums',
-            onHero ? 'text-on-hero' : postpartum ? 'text-secondary' : 'text-accent',
+            numberColor,
             size === 'hero' ? 'text-[5.5rem]' : 'text-[3rem]',
           )}
         >
           {week}
         </span>
         <span className="flex flex-col pb-1 text-left">
-          <span className={cn('text-body font-semibold', onHero ? 'text-on-hero' : 'text-ink')}>{label}</span>
-          <span className={cn('text-caption tabular-nums', onHero ? 'text-on-hero-muted' : 'text-ink-muted')}>
+          <span className={cn('text-body font-semibold', onHero ? 'text-on-hero' : onInverse ? 'text-on-inverse' : 'text-ink')}>
+            {label}
+          </span>
+          <span
+            className={cn(
+              'text-caption tabular-nums',
+              onHero ? 'text-on-hero-muted' : onInverse ? 'text-on-inverse-muted' : 'text-ink-muted',
+            )}
+          >
             из {total}
             {day ? ` · день ${day}` : ''}
           </span>

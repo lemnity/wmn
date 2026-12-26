@@ -20,7 +20,7 @@ export function IconButton({ label, icon, variant = 'ghost', className, type = '
         'inline-flex size-tap shrink-0 items-center justify-center rounded-pill',
         'transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-60',
         variant === 'ghost' && 'bg-transparent text-ink hover:bg-surface-sunken active:bg-surface-sunken',
-        variant === 'secondary' && 'border border-border bg-surface text-ink hover:bg-accent-soft',
+        variant === 'secondary' && 'border border-line-strong bg-surface text-ink hover:bg-accent-soft',
         variant === 'onHero' && 'bg-transparent text-on-hero hover:bg-on-hero/15 active:bg-on-hero/15',
         className,
       )}

@@ -65,7 +65,7 @@ export function List({ className, children, 'aria-label': ariaLabel }: { classNa
   return (
     <ul
       aria-label={ariaLabel}
-      className={cn('overflow-hidden rounded-md bg-surface', className)}
+      className={cn('overflow-hidden rounded-lg bg-surface shadow-xs', className)}
     >
       {children}
     </ul>

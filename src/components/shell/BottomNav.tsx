@@ -27,7 +27,7 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
     <>
       <nav
         aria-label="Основная навигация"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-30 border-t lg:hidden border-line bg-surface pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="mx-auto grid h-tabbar max-w-[480px] grid-cols-4">
           {items.map((item) => {

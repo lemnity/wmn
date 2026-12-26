@@ -2,13 +2,13 @@ import { ChevronLeft, ChevronRight, FlaskConical, NotebookPen } from 'lucide-rea
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { EggProgress } from '@/components/egg/EggProgress'
 import { WeekChecklist } from '@/components/today/WeekChecklist'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Curtain, HeroHeader } from '@/components/ui/HeroHeader'
 import { ListGroup, ListRow } from '@/components/ui/ListGroup'
-import { ProgressWeek } from '@/components/ui/ProgressWeek'
 import { formatDayNumeric } from '@/data/dates'
 import { getWeekContent, WEEK_LIMITS } from '@/data/today'
 
@@ -60,11 +60,12 @@ export default async function WeekPage(props: {
       <HeroHeader>
         <h1 className="sr-only">Моя неделя</h1>
         <div className="pt-4">
-          <ProgressWeek
+          <EggProgress
             tone="onHero"
+            phase={phase}
             week={week}
-            stage={phase}
             day={week === current ? progress.day : undefined}
+            isPastDue={week === current && progress.isPastDue}
           />
         </div>
         <nav aria-label="Соседние недели" className="mt-4 flex items-center justify-between">

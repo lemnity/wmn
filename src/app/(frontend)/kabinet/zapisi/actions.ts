@@ -35,3 +35,33 @@ export async function cancelExcursionRequest(_prev: CancelState, formData: FormD
   revalidatePath('/kabinet/zapisi')
   return { status: 'ok' }
 }
+
+/**
+ * Отмена своей записи на мероприятие. Чужую запись не даст удалить access коллекции,
+ * запись на прошедшее мероприятие — хук beforeDelete.
+ */
+export async function cancelEventRegistration(_prev: CancelState, formData: FormData): Promise<CancelState> {
+  const user = await getSessionDoc()
+  if (!user) redirect(`/vhod?next=${encodeURIComponent('/kabinet/zapisi')}`)
+
+  const id = formData.get('id')
+  if (typeof id !== 'string' || !/^\d+$/.test(id)) return { status: 'error', message: 'Запись не найдена.' }
+
+  const payload = await getPayloadClient()
+  const result = await payload.delete({
+    collection: 'event-registrations',
+    where: { and: [{ id: { equals: Number(id) } }, { payment: { exists: false } }] },
+    overrideAccess: false,
+    user,
+  })
+  if (result.docs.length === 0) {
+    // Текст ошибки bulk-delete у Payload общий («поле недействительно») — показываем свой.
+    return {
+      status: 'error',
+      message: 'Эту запись уже нельзя отменить: мероприятие прошло или запись отменена раньше.',
+    }
+  }
+  revalidatePath('/kabinet/zapisi')
+  revalidatePath('/sobytiya', 'layout')
+  return { status: 'ok' }
+}

@@ -3,8 +3,9 @@ import type { User } from '@/payload-types'
 import type { SessionUser } from './session'
 
 import { todayLocalDay } from './dates'
+import { disableReminders, getNotificationSettings } from './notifications'
 import { getPayloadClient, publicRead } from './payload'
-import { getCounts, getMaternityRef, type MaternityRef } from './today'
+import { getCounts, getMaternityRef, getWashingWarningFor, type MaternityRef, type WashingWarning } from './today'
 
 /**
  * Профиль (screens.md 3.17) и всё, что в нём меняется: имя, город, этап и даты, роддом,
@@ -22,8 +23,14 @@ export type ProfileView = {
   /** `YYYY-MM-DD` */
   birthDate: string | null
   week: number | null
+  /** Неделя и день этапа для «Яичка»; null — дата не указана. */
+  progress?: SessionUser['progress']
   quietMode: boolean
   maternity: MaternityRef | null
+  /** «Мой роддом закроется на мойку»: только беременность и не тихий режим. */
+  washing?: WashingWarning | null
+  /** Уведомления: push на каком-нибудь устройстве или ежедневное напоминание включены. */
+  notifications?: { push: boolean; reminderAt: string | null; email: boolean }
   counts: {
     diary: number
     tasksDone: number
@@ -34,7 +41,7 @@ export type ProfileView = {
 
 export async function getProfileView(session: SessionUser, user: User): Promise<ProfileView> {
   const payload = await getPayloadClient()
-  const [counts, tasksDone, maternity] = await Promise.all([
+  const [counts, tasksDone, maternity, washing, notifications] = await Promise.all([
     getCounts(user),
     payload.count({
       collection: 'task-completions',
@@ -45,6 +52,8 @@ export async function getProfileView(session: SessionUser, user: User): Promise<
     session.preferredMaternityId
       ? getMaternityRef(session.preferredMaternityId)
       : Promise.resolve(null),
+    getWashingWarningFor(session),
+    getNotificationSettings(user),
   ])
   return {
     name: session.name ?? '',
@@ -54,8 +63,15 @@ export async function getProfileView(session: SessionUser, user: User): Promise<
     dueDate: session.dueDate ? toLocalDayUtc(session.dueDate) : null,
     birthDate: session.birthDate ? toLocalDayUtc(session.birthDate) : null,
     week: session.progress?.week ?? null,
+    progress: session.progress,
     quietMode: session.quietMode,
     maternity,
+    washing,
+    notifications: {
+      push: notifications.pushDevices > 0,
+      reminderAt: notifications.reminderAt,
+      email: notifications.emailFallback,
+    },
     counts: {
       diary: counts.diary,
       tasksDone: tasksDone.totalDocs,
@@ -163,9 +179,14 @@ export async function setPreferredMaternity(
   return ref
 }
 
-/** Тихий режим: одно действие, без вопросов (rules.md 1.6). */
+/**
+ * Тихий режим: одно действие, без вопросов (rules.md 1.6). Включение сразу выключает ежедневные
+ * напоминания: после выхода из тихого режима они не вернутся сами — только если она включит их снова.
+ * Рассыльщик дополнительно пропускает всех в тихом режиме (src/lib/notifications.ts).
+ */
 export async function setQuietMode(user: User, quietMode: boolean): Promise<void> {
   await updateProfile(user, { quietMode })
+  if (quietMode) await disableReminders(user)
 }
 
 /** «Ваша неделя: 25 из 40» / «2-я неделя после родов». */

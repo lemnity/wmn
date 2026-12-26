@@ -2,9 +2,9 @@ import { APIError, ValidationError } from 'payload'
 import type { CollectionBeforeChangeHook } from 'payload'
 
 import { isEditorOrAdminUser, relId } from '@/access/roles'
+import { LISTING_TTL_DAYS, MAX_ACTIVE_SELL_LISTINGS } from '@/lib/listings/options'
 
-export const LISTING_TTL_DAYS = 30
-export const MAX_ACTIVE_SELL_LISTINGS = 10
+export { LISTING_TTL_DAYS, MAX_ACTIVE_SELL_LISTINGS }
 
 /** Статусы, которые автор может выставить сам. */
 const AUTHOR_STATUSES = new Set(['pending', 'closed'])

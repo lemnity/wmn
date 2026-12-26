@@ -31,7 +31,7 @@ export function buildLoginCodeEmail(code: string): { subject: string; text: stri
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:12px;">
         <tr><td style="padding:28px 24px 8px;font-size:16px;line-height:24px;">Ваш код для входа:</td></tr>
-        <tr><td style="padding:8px 24px 16px;font-size:36px;line-height:44px;font-weight:700;letter-spacing:8px;color:#7d4db5;">${code}</td></tr>
+        <tr><td style="padding:8px 24px 16px;font-size:36px;line-height:44px;font-weight:700;letter-spacing:8px;color:#745a98;">${code}</td></tr>
         <tr><td style="padding:0 24px 8px;font-size:15px;line-height:22px;">Код действует ${minutes}&nbsp;минут. Никому его не сообщайте.</td></tr>
         <tr><td style="padding:0 24px 28px;font-size:14px;line-height:20px;color:#5f5b66;">Если вы не запрашивали код, просто удалите это письмо.</td></tr>
       </table>
