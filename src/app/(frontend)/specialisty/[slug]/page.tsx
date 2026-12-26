@@ -60,6 +60,10 @@ export default async function SpecialistPage({ params }: Props) {
 
   const gate: ContactsGate = s.contacts ? 'open' : session ? 'paywall' : 'login'
   const formats = FORMATS.filter((f) => s.formats.includes(f.value)).map((f) => f.label)
+  // «Онлайн, приём в кабинете»: в перечислении со строчной, кроме первого.
+  const formatsLine = formats
+    .map((f, i) => (i === 0 ? f : f.charAt(0).toLowerCase() + f.slice(1)))
+    .join(', ')
 
   const experience = s.experienceYears
     ? `${s.experienceYears} ${plural(s.experienceYears, ['год', 'года', 'лет'])}`
@@ -89,10 +93,10 @@ export default async function SpecialistPage({ params }: Props) {
       <header className="flex items-start gap-4 sm:gap-6">
         <SpecialistPhoto
           specialist={s}
-          sizes="(min-width: 1024px) 208px, 128px"
+          sizes="(min-width: 1024px) 208px, (min-width: 640px) 128px, 112px"
           size="portrait"
           priority
-          className="aspect-[4/5] w-32 shrink-0 rounded-xl lg:w-52"
+          className="aspect-[4/5] w-24 shrink-0 rounded-xl min-[390px]:w-28 sm:w-32 lg:w-52"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h1 className="font-display text-title font-semibold tracking-[-0.02em] text-balance text-ink lg:text-display-lg">
@@ -102,8 +106,8 @@ export default async function SpecialistPage({ params }: Props) {
             {s.specializations.map(specializationLabel).join(', ')}
           </p>
           {s.verifiedAt ? (
-            <p className="inline-flex w-fit items-center gap-1.5 rounded-pill bg-accent-soft px-3 py-1 text-caption font-medium text-accent-ink">
-              <BadgeCheck aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            <p className="inline-flex w-fit items-start gap-1.5 rounded-md bg-accent-soft px-2.5 py-1.5 text-caption leading-snug font-medium text-accent-ink">
+              <BadgeCheck aria-hidden="true" className="mt-px size-4 shrink-0" strokeWidth={1.75} />
               Документы проверены {formatDayLong(s.verifiedAt)}
             </p>
           ) : null}
@@ -130,7 +134,7 @@ export default async function SpecialistPage({ params }: Props) {
               <Fact
                 icon={<MapPin strokeWidth={1.75} />}
                 label="Формат"
-                value={formats.length ? formats.join(', ') : 'Не указан'}
+                value={formatsLine || 'Не указан'}
               />
               <Fact
                 icon={<Wallet strokeWidth={1.75} />}

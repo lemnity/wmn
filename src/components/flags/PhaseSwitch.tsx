@@ -7,9 +7,8 @@ import type { Phase } from '@/data/types'
 import { SegmentedControl } from '../ui/SegmentedControl'
 import { PHASE_PARAM } from './phaseParam'
 
-
 /**
- * Переключатель «Во время беременности / После родов». Оба списка уже отрисованы сервером,
+ * Переключатель «Беременность / После родов» (коротко: на 360px длинная подпись ломалась в две строки). Оба списка уже отрисованы сервером,
  * переключение мгновенное и работает без сети; адрес обновляется, чтобы ссылкой можно было поделиться.
  */
 export function PhaseSwitch({
@@ -29,7 +28,7 @@ export function PhaseSwitch({
         label="Период"
         value={phase}
         options={[
-          { value: 'pregnancy', label: 'Во время беременности' },
+          { value: 'pregnancy', label: 'Беременность' },
           { value: 'postpartum', label: 'После родов' },
         ]}
         onChange={(v) => {

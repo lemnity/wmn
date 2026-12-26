@@ -38,7 +38,7 @@ export function Checkbox({
 
   return (
     <div
-      className={cn('flex min-h-tap items-start gap-3 py-2', disabled && 'opacity-60', className)}
+      className={cn('relative flex min-h-tap items-start gap-3 py-2', disabled && 'opacity-60', className)}
     >
       <span className="relative isolate mt-0.5 inline-flex size-6 shrink-0">
         <input
@@ -83,7 +83,12 @@ export function Checkbox({
       <span className="flex flex-col">
         <label
           htmlFor={inputId}
-          className={cn('text-body text-ink', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}
+          className={cn(
+            // Тап-зона — вся строка: подпись растянута псевдоэлементом на контейнер (≥44px).
+            // Ссылки внутри подписи поднимаем над ним, чтобы они оставались кликабельными.
+            "text-body text-ink after:absolute after:inset-0 after:content-[''] [&_a]:relative [&_a]:z-10",
+            disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+          )}
         >
           {label}
         </label>

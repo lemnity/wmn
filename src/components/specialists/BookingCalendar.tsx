@@ -332,7 +332,7 @@ export function BookingCalendar({
             <div
               role="radiogroup"
               aria-label={`Время, ${formatDayLong(selectedDay.day, today)}`}
-              className="flex flex-wrap gap-2"
+              className="grid grid-cols-3 gap-2 min-[400px]:grid-cols-4"
             >
               {selectedDay.slots.map((s) => (
                 <TimeChip
@@ -451,7 +451,7 @@ function TimeChip({
       onClick={onSelect}
       aria-label={[slot.time, format, note].filter(Boolean).join(', ')}
       className={cn(
-        'inline-flex min-h-tap min-w-20 flex-col items-center justify-center rounded-md border px-4 py-1.5 leading-tight',
+        'inline-flex min-h-tap min-w-0 flex-col items-center justify-center rounded-md border px-2 py-1.5 leading-tight',
         'transition-colors duration-200 ease-calm disabled:cursor-not-allowed',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         selected

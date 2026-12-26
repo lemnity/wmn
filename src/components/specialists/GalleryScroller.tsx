@@ -62,7 +62,7 @@ export function GalleryScroller({
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <div className="flex items-center justify-between gap-3 px-4 lg:px-0">
+      <div className="flex items-center justify-between gap-3">
         {header}
         <div className="flex items-center gap-3">
           {action}

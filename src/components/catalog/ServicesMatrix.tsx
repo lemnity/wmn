@@ -15,7 +15,7 @@ export function ServicesMatrix({ list }: { list: MaternityView[] }) {
   if (!rows.length || list.length < 2) return null
 
   return (
-    <div className="-mx-gutter overflow-x-auto px-gutter lg:mx-0 lg:px-0">
+    <div className="relative -mx-gutter overflow-x-auto px-gutter lg:mx-0 lg:px-0">
       <table className="w-full min-w-[22rem] border-separate border-spacing-0 overflow-hidden rounded-lg bg-surface text-left">
         <caption className="sr-only">
           Условия роддомов: отмечено, если роддом указал условие

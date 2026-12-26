@@ -49,6 +49,7 @@ export default async function MaternityPage({ params }: Props) {
         <ButtonLink
           href="/roddoma"
           variant="ghost"
+          className="-ml-4"
           icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
         >
           Все роддома

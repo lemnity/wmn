@@ -1,6 +1,6 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { refresh, revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { ValidationError } from 'payload'
@@ -192,12 +192,16 @@ export async function setMaternityAction(
 export async function enableQuietModeAction(): Promise<void> {
   const user = await currentUser()
   await setQuietMode(user, true)
+  // Палитра и нижняя навигация тихого режима — в корневом layout (класс .quiet на <html>):
+  // без инвалидации layout после мягкого перехода оставался старый вариант до перезагрузки.
+  revalidatePath('/', 'layout')
   redirect('/kabinet/tihiy-rezhim?vklyuchen=1')
 }
 
 export async function disableQuietModeAction(): Promise<void> {
   const user = await currentUser()
   await setQuietMode(user, false)
+  revalidatePath('/', 'layout')
   redirect('/kabinet?tihiy=vykl')
 }
 

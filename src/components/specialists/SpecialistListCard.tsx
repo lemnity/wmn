@@ -36,7 +36,7 @@ function ActionButton({
 }
 
 /**
- * Горизонтальная карточка каталога (референс медприложения): слева фото/заглушка 112×128, справа имя,
+ * Горизонтальная карточка каталога (референс медприложения): слева фото/заглушка 96×112 (от 390px — 112×128), справа имя,
  * направление с иконкой, где работает, цена. Внизу — круглые кнопки «Позвонить»/«Написать»/«Сайт»,
  * только если сервер отдал контакты; иначе тихая пилюля «Контакты» с замком (клик уходит в карточку,
  * где пейволл). Вся карточка — растянутая ссылка с имени; кнопки лежат поверх, вложенных ссылок нет.
@@ -66,14 +66,14 @@ export function SpecialistListCard({
   const hasActions = Boolean(tel || vk || site)
 
   return (
-    <article className="relative flex w-full gap-4 rounded-lg bg-surface p-4 ring-1 ring-transparent transition-shadow duration-200 ease-calm hover:ring-line-strong has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-focus">
+    <article className="relative flex w-full gap-3 rounded-lg bg-surface p-4 ring-1 ring-transparent transition-shadow duration-200 ease-calm hover:ring-line-strong has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-focus">
       <div className="relative shrink-0">
         <SpecialistPhoto
           specialist={specialist}
           preferredSpec={preferredSpec}
           sizes="128px"
           size="hero"
-          className="h-32 w-28 rounded-[1rem]"
+          className="h-28 w-24 rounded-md min-[390px]:h-32 min-[390px]:w-28"
         />
         {specialist.isSponsored ? (
           <span className="absolute top-1.5 left-1.5 inline-flex items-center rounded-xs bg-surface px-1.5 py-px text-caption font-semibold text-ink">

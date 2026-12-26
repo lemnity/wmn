@@ -174,7 +174,7 @@ function ContactBlock({
           Контакт автора виден после входа
         </p>
         <ButtonLink href={`/vhod?next=${encodeURIComponent(next)}`} size="lg" fullWidth>
-          Войдите, чтобы увидеть контакт
+          Войти
         </ButtonLink>
       </div>
     )

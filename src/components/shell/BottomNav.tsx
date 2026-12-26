@@ -86,11 +86,15 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
           {sections.map((section, index) => (
             <section key={section.title ?? index} aria-label={section.title}>
               {section.title ? <h3 className="mb-2 text-caption font-medium text-ink-muted">{section.title}</h3> : null}
-              <ul className="divide-y divide-line overflow-hidden rounded-lg bg-canvas">
+              {/* Разделители с отступом под иконку — как в ListGroup */}
+              <ul className="overflow-hidden rounded-lg bg-canvas">
                 {section.items.map((item) => {
                   const Icon = item.icon
                   return (
-                    <li key={item.href}>
+                    <li
+                      key={item.href}
+                      className="relative not-first:before:absolute not-first:before:top-0 not-first:before:right-0 not-first:before:left-[3.125rem] not-first:before:h-px not-first:before:bg-line"
+                    >
                       <Link
                         href={item.href}
                         onClick={() => setMoreOpen(false)}

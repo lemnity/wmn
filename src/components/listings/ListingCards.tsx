@@ -28,8 +28,8 @@ export function ListingRow({ listing, now }: { listing: ListingListItem; now?: D
     >
       <ListingPhoto
         listing={listing}
-        sizes="(min-width: 640px) 160px, 128px"
-        className="aspect-[4/3] w-32 shrink-0 self-start rounded-md sm:w-40"
+        sizes="(min-width: 640px) 160px, (min-width: 390px) 128px, 104px"
+        className="aspect-[4/3] w-26 shrink-0 self-start rounded-md min-[390px]:w-32 sm:w-40"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <ListingTypeTag type={listing.type} className="self-start" />

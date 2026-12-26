@@ -57,7 +57,7 @@ export function SegmentedControl<V extends string = string>({
               key={option.value}
               htmlFor={id}
               className={cn(
-                'flex min-h-tap flex-1 basis-0 cursor-pointer items-center justify-center rounded-pill px-3 text-center text-body-sm',
+                'flex min-h-tap min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-pill px-2 text-center text-body-sm',
                 'transition-colors duration-200 ease-calm',
                 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
                 checked ? 'font-semibold text-ink' : 'font-medium text-ink-muted hover:text-ink',

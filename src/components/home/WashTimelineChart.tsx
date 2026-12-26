@@ -156,6 +156,14 @@ export function WashTimelineChart({
                   >
                     {laneCaption(lane)}
                   </span>
+                  {/* Узкий экран: подпись на дорожке не помещается (вылезала за край и наезжала на «сегодня»),
+                      поэтому даты санитарных дней — строкой под названием. С @xl — снова прямо на дорожке. */}
+                  {lane.segments.length ? (
+                    <span className="text-caption leading-snug font-medium text-wash-warning-ink tabular-nums @xl:hidden">
+                      санитарные дни{' '}
+                      {lane.segments.map((s) => rangeShort(s.startsAt, s.endsAt)).join(', ')}
+                    </span>
+                  ) : null}
                 </div>
                 <div aria-hidden="true" className="relative h-8">
                   {overlays}
@@ -177,7 +185,7 @@ export function WashTimelineChart({
                         />
                         <span
                           className={cn(
-                            'absolute top-1/2 z-[6] -translate-y-1/2 rounded-xs bg-surface px-1 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap text-wash-warning-ink tabular-nums',
+                            'absolute top-1/2 z-[6] hidden -translate-y-1/2 rounded-xs @xl:block bg-surface px-1 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap text-wash-warning-ink tabular-nums',
                             labelLeft ? '-translate-x-full -ml-1' : 'ml-1',
                           )}
                           style={{ left: pct(labelLeft ? s.offset : s.offset + s.width) }}

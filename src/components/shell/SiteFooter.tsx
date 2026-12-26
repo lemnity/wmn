@@ -17,14 +17,14 @@ export function SiteFooter() {
   return (
     <footer className="mt-10 flex flex-col gap-3 border-t border-line pt-3 text-caption text-ink-muted lg:mt-16 lg:pt-6">
       <nav aria-label="Документы">
-        {/* Мобила: политика во всю строку, остальные три — в ряд, строки вплотную (зона нажатия 36px ≥ 24px WCAG 2.2).
-            ПК: всё в одну строку. */}
+        {/* Мобила: политика во всю строку, остальные три — в ряд. Зона нажатия 44px, но строки
+            стоят с шагом 36px (-my-1): подвал не «разъезжается». ПК: всё в одну строку. */}
         <ul className="flex flex-wrap gap-x-5">
           {LINKS.map((l, i) => (
             <li key={l.href} className={i === 0 ? 'basis-full sm:basis-auto' : undefined}>
               <Link
                 href={l.href}
-                className="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-ink hover:underline"
+                className="-my-1 inline-flex min-h-tap items-center underline-offset-4 transition-colors hover:text-ink hover:underline"
               >
                 {l.label}
               </Link>
@@ -38,7 +38,7 @@ export function SiteFooter() {
           href="https://lemmus.studio"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline-offset-4 transition-colors hover:text-ink hover:underline"
+          className="-my-3 inline-flex min-h-tap items-center underline-offset-4 transition-colors hover:text-ink hover:underline"
         >
           Разработка Леммус.
         </a>

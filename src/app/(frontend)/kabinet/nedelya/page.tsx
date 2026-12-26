@@ -94,10 +94,9 @@ export default async function WeekPage(props: {
       ? 1
       : elapsedFromWeekDay(week, day, limits.max) / 280
   const { milestones, spoken } = postpartum
-    ? postpartumMilestones()
-    : pregnancyMilestones(dueDay, events)
-  const ahead = milestones
-    .map((m, i) => ({ at: m.at, text: spoken[i] }))
+    ? postpartumMilestones(share)
+    : pregnancyMilestones(dueDay, events, share)
+  const ahead = spoken
     .filter((m) => m.at > share + 1e-6)
     .map((m) => m.text)
   const pathLabel = `${postpartum ? 'После родов' : 'Путь до ПДР'}: ${week} неделя из 40.${

@@ -24,7 +24,12 @@ export function MaternityStatus({ maternity }: { maternity: MaternityView }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       {wash ? (
-        <Badge tone="wash" icon={<Droplets strokeWidth={1.75} />}>
+        // На 360px «Санитарные дни 19 февраля – 4 марта» не влезает в карточку — разрешаем перенос
+        <Badge
+          tone="wash"
+          icon={<Droplets strokeWidth={1.75} />}
+          className="max-w-full whitespace-normal [&_svg]:shrink-0"
+        >
           {wash}
         </Badge>
       ) : (

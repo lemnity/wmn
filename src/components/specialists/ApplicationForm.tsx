@@ -85,7 +85,7 @@ export function ApplicationForm({
         />
       </Card>
 
-      <fieldset className="flex flex-col gap-2" aria-describedby={errors.specializations ? 'spec-error' : undefined}>
+      <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={errors.specializations ? 'spec-error' : undefined}>
         <legend className="mb-2 px-4 text-body-sm font-semibold text-ink">Направления</legend>
         <Card className="flex flex-col py-2">
           {SPECIALIZATIONS.map((s) => (

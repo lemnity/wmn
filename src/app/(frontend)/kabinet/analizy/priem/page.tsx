@@ -32,9 +32,9 @@ export default async function LabAppointmentPage() {
             <caption className="sr-only">Последние значения анализов</caption>
             <thead>
               <tr className="text-body-sm text-ink-muted">
-                <th scope="col" className="px-4 py-3 font-medium">Показатель</th>
+                <th scope="col" className="px-3 py-3 font-medium sm:px-4">Показатель</th>
                 <th scope="col" className="px-2 py-3 text-right font-medium">Значение</th>
-                <th scope="col" className="px-4 py-3 font-medium">На бланке</th>
+                <th scope="col" className="px-3 py-3 font-medium sm:px-4">На бланке</th>
               </tr>
             </thead>
             <tbody>
@@ -43,7 +43,7 @@ export default async function LabAppointmentPage() {
                 const week = session.quietMode ? null : weekLabel(p)
                 return (
                   <tr key={s.id} className="border-t border-line align-top">
-                    <th scope="row" className="px-4 py-3 font-normal">
+                    <th scope="row" className="px-3 py-3 font-normal sm:px-4">
                       <span className="block text-title-sm font-semibold text-ink">{s.label}</span>
                       <span className="block text-body-sm text-ink-muted tabular-nums">
                         {[dayShort(p.takenAt), week].filter(Boolean).join(', ')}
@@ -53,7 +53,7 @@ export default async function LabAppointmentPage() {
                       {formatValue(p)}
                       {s.unit ? <span className="block text-body-sm font-normal text-ink-muted">{s.unit}</span> : null}
                     </td>
-                    <td className="px-4 py-3 text-body whitespace-nowrap text-ink-muted tabular-nums">{formatRange(p.refLow, p.refHigh, p.refText) ?? '—'}</td>
+                    <td className="px-3 py-3 text-body whitespace-nowrap sm:px-4 text-ink-muted tabular-nums">{formatRange(p.refLow, p.refHigh, p.refText) ?? '—'}</td>
                   </tr>
                 )
               })}

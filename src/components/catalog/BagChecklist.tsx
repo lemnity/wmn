@@ -106,7 +106,7 @@ export function BagChecklist({ items }: { items: BagItemView[] }) {
               <li key={g.value} className="flex flex-col gap-1.5">
                 <a
                   href={`#bag-${g.value}`}
-                  className="flex items-baseline justify-between gap-3 text-body-sm text-ink hover:text-accent"
+                  className="relative flex items-baseline justify-between gap-3 text-body-sm text-ink before:absolute before:inset-x-0 before:-inset-y-2.5 hover:text-accent"
                 >
                   <span>{g.label}</span>
                   <span className="text-caption text-ink-muted tabular-nums">
@@ -129,7 +129,7 @@ export function BagChecklist({ items }: { items: BagItemView[] }) {
         {done > 0 ? (
           <Button
             variant="ghost"
-            className="self-start"
+            className="-ml-5 self-start"
             onClick={() => write(new Set())}
             icon={<RotateCcw aria-hidden="true" className="size-5" strokeWidth={1.75} />}
           >

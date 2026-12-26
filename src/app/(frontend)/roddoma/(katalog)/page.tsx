@@ -70,8 +70,8 @@ export default async function CatalogPage(props: {
             className="grid gap-3 motion-safe:animate-fade-in xl:grid-cols-2 xl:gap-4 xl:[&>li:last-child:nth-child(odd)]:col-span-2"
           >
             {list.map((m) => (
-              <li key={m.id} className="flex">
-                <MaternityCard maternity={m} today={today} className="flex-1" />
+              <li key={m.id} className="flex min-w-0">
+                <MaternityCard maternity={m} today={today} className="min-w-0 flex-1" />
               </li>
             ))}
           </ul>

@@ -132,31 +132,40 @@ export function GuestHome(data: GuestHomeData) {
 
         <ListingGallery listings={listings} />
 
-        <ListGroup title="Безопасность и подготовка">
-          <ListRow
-            href="/flagi"
-            icon={<TriangleAlert strokeWidth={1.75} />}
-            iconTone="urgent"
-            label="Красные флаги"
-            description="Когда звонить 103, не дожидаясь приёма"
-          />
-          <ListRow
-            href="/sumka"
-            icon={<Luggage strokeWidth={1.75} />}
-            label="Сумка в роддом"
-            description={
-              bagCount
-                ? `Чек-лист на ${bagCount} ${plural(bagCount, ['вещь', 'вещи', 'вещей'])}`
-                : 'Чек-лист вещей'
-            }
-          />
-          <ListRow
-            href="/podderzhka"
-            icon={<HeartHandshake strokeWidth={1.75} />}
-            label="Куда обратиться"
-            description="Психологи, НКО, телефоны доверия"
-          />
-        </ListGroup>
+        {/* Заголовок — как у соседних блоков (Gilroy, без отступа), а не мелкая подпись группы настроек */}
+        <section aria-labelledby="guest-safety" className="flex flex-col gap-2">
+          <h2
+            id="guest-safety"
+            className="font-display text-title-sm font-semibold tracking-[-0.01em] text-ink"
+          >
+            Безопасность и подготовка
+          </h2>
+          <ListGroup>
+            <ListRow
+              href="/flagi"
+              icon={<TriangleAlert strokeWidth={1.75} />}
+              iconTone="urgent"
+              label="Красные флаги"
+              description="Когда звонить 103, не дожидаясь приёма"
+            />
+            <ListRow
+              href="/sumka"
+              icon={<Luggage strokeWidth={1.75} />}
+              label="Сумка в роддом"
+              description={
+                bagCount
+                  ? `Чек-лист на ${bagCount} ${plural(bagCount, ['вещь', 'вещи', 'вещей'])}`
+                  : 'Чек-лист вещей'
+              }
+            />
+            <ListRow
+              href="/podderzhka"
+              icon={<HeartHandshake strokeWidth={1.75} />}
+              label="Куда обратиться"
+              description="Психологи, НКО, телефоны доверия"
+            />
+          </ListGroup>
+        </section>
       </Curtain>
     </div>
   )

@@ -287,8 +287,8 @@ export function PodborWizard({
 
                   {item.washing ? (
                     <Notice tone="warning">
-                      Санитарные дни {formatRange(item.washing.startsAt, item.washing.endsAt)}, это близко к
-                      вашей дате. Держите в запасе второй роддом.
+                      Санитарные дни {formatRange(item.washing.startsAt, item.washing.endsAt)}, это
+                      близко к вашей дате. Держите в запасе второй роддом.
                     </Notice>
                   ) : null}
                   <MakeMineButton
@@ -309,7 +309,7 @@ export function PodborWizard({
 
         <Button
           variant="ghost"
-          className="self-start"
+          className="-ml-4 self-start"
           onClick={restart}
           icon={<RotateCcw aria-hidden="true" className="size-5" strokeWidth={1.75} />}
         >
@@ -329,6 +329,7 @@ export function PodborWizard({
         {index > 0 ? (
           <Button
             variant="ghost"
+            className="-ml-4"
             onClick={() => setIndex(index - 1)}
             icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
           >
@@ -388,6 +389,7 @@ export function PodborWizard({
             loading={pending}
             loadingLabel="Подбираем…"
             icon={last ? undefined : <ArrowRight aria-hidden="true" className="size-5" />}
+            iconPosition="end"
           >
             {last ? 'Показать роддома' : 'Дальше'}
           </Button>

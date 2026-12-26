@@ -10,6 +10,7 @@ import {
   MapPin,
   Moon,
   Pencil,
+  SunMoon,
   Trash2,
   UserRound,
 } from 'lucide-react'
@@ -274,24 +275,29 @@ export function ProfileScreen(props: Props) {
             label="Мой роддом"
             value={view.maternity?.name ?? 'Не выбран'}
           />
-        </ListGroup>
-
-        {/* Оформление: по системе или вручную (cookie mr-theme, src/lib/theme.ts) */}
-        <section aria-labelledby="theme-title" className="flex flex-col gap-2">
-          <h2 id="theme-title" className="px-4 text-body-sm font-semibold text-ink">
-            Оформление
-          </h2>
-          <div className="flex flex-col gap-2 rounded-lg bg-surface p-3">
+          {/* Тема: по системе или вручную (cookie mr-theme, src/lib/theme.ts), применяется сразу */}
+          <li className="relative flex flex-col gap-3 px-4 py-3 before:absolute before:top-0 before:right-0 before:left-14 before:h-px before:bg-line">
+            <div className="flex items-center gap-4">
+              <SunMoon aria-hidden="true" className="size-[22px] shrink-0 text-accent" strokeWidth={1.75} />
+              <span className="flex flex-col">
+                <span className="text-body-sm font-medium text-ink">
+                  Тема
+                </span>
+                <span className="text-caption text-ink-muted">
+                  «Системная» — как в телефоне. Тёмная бережёт глаза ночью
+                </span>
+              </span>
+            </div>
             <ThemeSwitch />
-            <p className="px-1 text-caption text-ink-muted">
-              «Системная» — как настроено в телефоне. Тёмная бережёт глаза ночью.
-            </p>
-          </div>
-        </section>
+          </li>
+        </ListGroup>
 
         <ListGroup
           title="Обо мне"
-          footer="Этап и даты нужны, чтобы считать вашу неделю. Их видите только вы."
+          footer={
+            // В тихом режиме строки «Этап» нет — и про недели не пишем
+            quiet ? 'Эти данные видите только вы.' : 'Этап и даты нужны, чтобы считать вашу неделю. Их видите только вы.'
+          }
         >
           <ListRow
             href="/kabinet/izmenit"

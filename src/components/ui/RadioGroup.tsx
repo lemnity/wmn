@@ -40,7 +40,7 @@ export function RadioGroup<V extends string = string>({
   const current = value ?? inner
 
   return (
-    <fieldset className={cn('flex flex-col gap-2', className)}>
+    <fieldset className={cn('flex min-w-0 flex-col gap-2', className)}>
       <legend className={cn('mb-2 text-title-sm font-semibold text-ink', hideLegend && 'sr-only')}>{legend}</legend>
       {options.map((option) => {
         const id = `${groupName}-${option.value}`

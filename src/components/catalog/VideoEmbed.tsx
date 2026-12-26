@@ -34,8 +34,10 @@ export function VideoEmbed({
         className="group relative flex aspect-video items-end overflow-hidden rounded-xl bg-surface-sunken p-4"
       >
         <Hatch />
-        <span className="relative inline-flex min-h-tap items-center gap-2 rounded-pill bg-surface px-4 text-body-sm font-semibold text-accent shadow-raised">
-          Смотреть видео на сайте плеера
+        {/* Коротко и в одну строку: на 360px длинная подпись ломала пилюлю на две строки */}
+        <span className="relative inline-flex min-h-tap items-center gap-2 rounded-pill bg-surface px-4 text-body-sm font-semibold whitespace-nowrap text-accent shadow-raised">
+          Смотреть видео
+          <span className="sr-only"> на сайте плеера, откроется в новой вкладке</span>
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </span>
       </a>

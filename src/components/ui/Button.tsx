@@ -39,7 +39,7 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 export function buttonClasses({ variant = 'primary', size = 'md', fullWidth }: StyleProps = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-pill font-semibold select-none',
+    'inline-flex items-center justify-center gap-2 rounded-pill text-center font-semibold select-none',
     'transition-[background-color,border-color,color,scale] duration-200 ease-calm',
     'motion-safe:active:scale-[0.97] disabled:active:scale-100 [&_svg]:size-5 [&_svg]:shrink-0',
     'disabled:cursor-not-allowed disabled:opacity-60',
@@ -56,6 +56,8 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
     /** Текст на время загрузки, например «Отправляем…». По умолчанию остаётся основной. */
     loadingLabel?: string
     icon?: ReactNode
+    /** Где стоит иконка: перед текстом (по умолчанию) или после — для «Дальше →». Спиннер всегда в начале. */
+    iconPosition?: 'start' | 'end'
   }
 
 export function Button({
@@ -65,6 +67,7 @@ export function Button({
   loading = false,
   loadingLabel,
   icon,
+  iconPosition = 'start',
   className,
   children,
   disabled,
@@ -85,10 +88,11 @@ export function Button({
           className="size-5 animate-spin motion-reduce:animate-none"
           strokeWidth={1.75}
         />
-      ) : (
+      ) : iconPosition === 'start' ? (
         icon
-      )}
+      ) : null}
       <span>{loading && loadingLabel ? loadingLabel : children}</span>
+      {!loading && iconPosition === 'end' ? icon : null}
     </button>
   )
 }
@@ -97,15 +101,27 @@ export type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> &
   StyleProps & {
     href: string
     icon?: ReactNode
+    iconPosition?: 'start' | 'end'
   }
 
 /** Ссылка, которая выглядит как кнопка. Внутренние адреса идут через next/link, tel:/внешние — через <a>. */
-export function ButtonLink({ variant, size, fullWidth, icon, className, children, href, ...rest }: ButtonLinkProps) {
+export function ButtonLink({
+  variant,
+  size,
+  fullWidth,
+  icon,
+  iconPosition = 'start',
+  className,
+  children,
+  href,
+  ...rest
+}: ButtonLinkProps) {
   const classes = cn(buttonClasses({ variant, size, fullWidth }), className)
   const content = (
     <>
-      {icon}
+      {iconPosition === 'start' ? icon : null}
       <span>{children}</span>
+      {iconPosition === 'end' ? icon : null}
     </>
   )
   if (href.startsWith('/')) {

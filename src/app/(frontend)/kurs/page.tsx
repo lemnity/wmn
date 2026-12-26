@@ -24,6 +24,13 @@ function duration(m?: number): string | undefined {
   return m ? `${m} ${plural(m, ['минута', 'минуты', 'минут'])}` : undefined
 }
 
+/** Описание и длительность одной строкой: без «… с собой., 35 минут» — точку в конце описания убираем. */
+function metaLine(description: string | null | undefined, minutes?: number): string {
+  return [description?.trim().replace(/[.\s]+$/, ''), duration(minutes)]
+    .filter(Boolean)
+    .join(', ')
+}
+
 /**
  * Видеокурс и подкасты — PRD 5.4. Часть открыта всем, премиум — с замком: ссылку сервер не отдаёт
  * без доступа. Покупки пока нет (оплата — в конце проекта), поэтому замок без ссылки на оплату.
@@ -87,9 +94,7 @@ export default async function CoursePage() {
                   key={p.id}
                   icon={<Headphones strokeWidth={1.75} />}
                   label={p.title}
-                  description={[p.description, duration(p.durationMinutes)]
-                    .filter(Boolean)
-                    .join(', ')}
+                  description={metaLine(p.description, p.durationMinutes)}
                   href={p.url}
                   external
                 />
@@ -137,9 +142,7 @@ function LockedOrLinkRow({ item }: { item: MediaItemView }) {
         <ListRow
           icon={<Video strokeWidth={1.75} />}
           label={item.title}
-          description={[item.description, duration(item.durationMinutes)]
-            .filter(Boolean)
-            .join(', ')}
+          description={metaLine(item.description, item.durationMinutes)}
           href={item.url}
           external
         />

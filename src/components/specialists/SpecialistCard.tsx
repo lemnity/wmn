@@ -68,7 +68,7 @@ export function SpecialistPhoto({
             className={cn(
               'relative font-display font-semibold tracking-[-0.02em] select-none',
               size === 'portrait'
-                ? 'text-[4.5rem] leading-none'
+                ? 'text-[3rem] leading-none min-[390px]:text-[3.5rem] sm:text-[4.5rem]'
                 : size === 'hero'
                   ? 'text-[2.75rem] leading-none'
                   : 'text-[2.5rem] leading-none',

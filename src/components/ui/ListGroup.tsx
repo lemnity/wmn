@@ -84,6 +84,7 @@ export function ListRow({
   className,
 }: ListRowProps) {
   const interactive = Boolean(href || onClick)
+  const pairRow = Boolean(value) && !description
   const body = (
     <>
       {icon ? (
@@ -91,11 +92,15 @@ export function ListRow({
           {icon}
         </span>
       ) : null}
-      <span className="flex min-w-0 flex-1 flex-col py-3">
-        <span className="text-body-sm font-medium text-ink">{label}</span>
+      {/* Строка «подпись — значение» без описания: подпись не переносим («Мой / роддом»),
+          сжимается значение (truncate). С описанием — как раньше: значению своя ширина, подпись переносится. */}
+      <span className={cn('flex flex-1 flex-col py-3', pairRow ? 'min-w-min' : 'min-w-0')}>
+        <span className={cn('text-body-sm font-medium text-ink', pairRow && 'whitespace-nowrap')}>
+          {label}
+        </span>
         {description ? <span className="text-caption text-ink-muted">{description}</span> : null}
       </span>
-      {value ? <span className="max-w-[45%] truncate text-body-sm text-ink-muted">{value}</span> : null}
+      {value ? <span className="min-w-0 max-w-[45%] truncate text-body-sm text-ink-muted">{value}</span> : null}
       {trailing ?? (interactive ? <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-ink-muted" /> : null)}
     </>
   )

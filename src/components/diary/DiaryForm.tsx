@@ -47,7 +47,7 @@ export function DiaryForm({
 
         <Input label="Дата" name="date" type="date" required max={today} defaultValue={values.date} />
 
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="mb-2 text-body-sm font-medium text-ink">
             Настроение<span className="font-normal text-ink-muted"> — необязательно</span>
           </legend>

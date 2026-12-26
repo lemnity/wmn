@@ -40,7 +40,7 @@ export function ThemeSwitch() {
 
   return (
     <SegmentedControl<ThemePref>
-      label="Оформление"
+      label="Тема"
       options={OPTIONS}
       value={pref}
       onChange={(next) => {
