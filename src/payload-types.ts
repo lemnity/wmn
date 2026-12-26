@@ -67,8 +67,37 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    maternities: Maternity;
+    'washing-periods': WashingPeriod;
+    excursions: Excursion;
+    'excursion-requests': ExcursionRequest;
+    events: Event;
+    'event-registrations': EventRegistration;
+    'pregnancy-weeks': PregnancyWeek;
+    'daily-tasks': DailyTask;
+    'daily-tips': DailyTip;
+    'red-flags': RedFlag;
+    'bag-items': BagItem;
+    'support-contacts': SupportContact;
+    'media-content': MediaContent;
     media: Media;
+    users: User;
+    consents: Consent;
+    'diary-entries': DiaryEntry;
+    'lab-documents': LabDocument;
+    'lab-values': LabValue;
+    'task-completions': TaskCompletion;
+    'notification-channels': NotificationChannel;
+    listings: Listing;
+    'listing-reports': ListingReport;
+    specialists: Specialist;
+    'specialist-slots': SpecialistSlot;
+    'specialist-bookings': SpecialistBooking;
+    'specialist-applications': SpecialistApplication;
+    payments: Payment;
+    accesses: Access;
+    'login-codes': LoginCode;
+    'ai-quotas': AiQuota;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,15 +105,44 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    maternities: MaternitiesSelect<false> | MaternitiesSelect<true>;
+    'washing-periods': WashingPeriodsSelect<false> | WashingPeriodsSelect<true>;
+    excursions: ExcursionsSelect<false> | ExcursionsSelect<true>;
+    'excursion-requests': ExcursionRequestsSelect<false> | ExcursionRequestsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    'event-registrations': EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
+    'pregnancy-weeks': PregnancyWeeksSelect<false> | PregnancyWeeksSelect<true>;
+    'daily-tasks': DailyTasksSelect<false> | DailyTasksSelect<true>;
+    'daily-tips': DailyTipsSelect<false> | DailyTipsSelect<true>;
+    'red-flags': RedFlagsSelect<false> | RedFlagsSelect<true>;
+    'bag-items': BagItemsSelect<false> | BagItemsSelect<true>;
+    'support-contacts': SupportContactsSelect<false> | SupportContactsSelect<true>;
+    'media-content': MediaContentSelect<false> | MediaContentSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    consents: ConsentsSelect<false> | ConsentsSelect<true>;
+    'diary-entries': DiaryEntriesSelect<false> | DiaryEntriesSelect<true>;
+    'lab-documents': LabDocumentsSelect<false> | LabDocumentsSelect<true>;
+    'lab-values': LabValuesSelect<false> | LabValuesSelect<true>;
+    'task-completions': TaskCompletionsSelect<false> | TaskCompletionsSelect<true>;
+    'notification-channels': NotificationChannelsSelect<false> | NotificationChannelsSelect<true>;
+    listings: ListingsSelect<false> | ListingsSelect<true>;
+    'listing-reports': ListingReportsSelect<false> | ListingReportsSelect<true>;
+    specialists: SpecialistsSelect<false> | SpecialistsSelect<true>;
+    'specialist-slots': SpecialistSlotsSelect<false> | SpecialistSlotsSelect<true>;
+    'specialist-bookings': SpecialistBookingsSelect<false> | SpecialistBookingsSelect<true>;
+    'specialist-applications': SpecialistApplicationsSelect<false> | SpecialistApplicationsSelect<true>;
+    payments: PaymentsSelect<false> | PaymentsSelect<true>;
+    accesses: AccessesSelect<false> | AccessesSelect<true>;
+    'login-codes': LoginCodesSelect<false> | LoginCodesSelect<true>;
+    'ai-quotas': AiQuotasSelect<false> | AiQuotasSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
   globals: {};
@@ -119,10 +177,117 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maternities".
+ */
+export interface Maternity {
+  id: number;
+  name: string;
+  slug: string;
+  address: string;
+  district:
+    | 'kalininsky'
+    | 'kurchatovsky'
+    | 'leninsky'
+    | 'metallurgichesky'
+    | 'sovetsky'
+    | 'traktorozavodsky'
+    | 'centralny'
+    | 'region';
+  phones?:
+    | {
+        label?: string | null;
+        number: string;
+        isEmergency?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  services?:
+    | (
+        | 'partner_birth'
+        | 'joint_stay'
+        | 'family_room'
+        | 'paid_contract'
+        | 'oms_no_referral'
+        | 'epidural'
+        | 'vertical_birth'
+        | 'nicu'
+        | 'perinatal_center'
+      )[]
+    | null;
+  staffGallery?:
+    | {
+        photo?: (number | null) | Media;
+        name: string;
+        position?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  videoUrl?: string | null;
+  contentUpdatedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt?: string | null;
+  uploadedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  name?: string | null;
+  city?: string | null;
+  stage: 'pregnant' | 'postpartum';
+  dueDate?: string | null;
+  birthDate?: string | null;
+  phone?: string | null;
+  vkId?: string | null;
+  /**
+   * Роддом, который выбрала пользовательница: «Срочно», предупреждение о санитарных днях.
+   */
+  preferredMaternity?: (number | null) | Maternity;
+  /**
+   * Скрывает «Сегодня», неделю и доску, останавливает уведомления и автопродление.
+   */
+  quietMode?: boolean | null;
+  role: 'user' | 'maternity_staff' | 'editor' | 'admin';
+  maternity?: (number | null) | Maternity;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,29 +310,662 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "washing-periods".
  */
-export interface Media {
-  id: string;
-  alt: string;
+export interface WashingPeriod {
+  id: number;
+  maternity: number | Maternity;
+  startsAt: string;
+  endsAt: string;
+  note?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "excursions".
+ */
+export interface Excursion {
+  id: number;
+  maternity: number | Maternity;
+  startsAt: string;
+  capacity: number;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Заявки на экскурсии в ваш роддом. Позвоните по телефону, договоритесь и смените статус: пользовательница получит письмо. Новые заявки — со статусом «Новая».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "excursion-requests".
+ */
+export interface ExcursionRequest {
+  id: number;
+  user?: (number | null) | User;
+  excursion: number | Excursion;
+  /**
+   * Подставляется из экскурсии автоматически.
+   */
+  maternity?: (number | null) | Maternity;
+  /**
+   * Подставляется из экскурсии автоматически.
+   */
+  slotAt?: string | null;
+  name: string;
+  /**
+   * Позвоните, чтобы подтвердить запись.
+   */
+  phone: string;
+  /**
+   * При смене на «Подтверждена» или «Отклонена» пользовательнице уходит письмо.
+   */
+  status: 'new' | 'confirmed' | 'rejected';
+  /**
+   * Видит пользовательница: что взять с собой или почему отклонили. Без медицинских подробностей.
+   */
+  staffComment?: string | null;
+  /**
+   * Когда пользовательница дала согласие (ставит сервер).
+   */
+  sharingConsentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  /**
+   * Пусто — соберём из названия.
+   */
+  slug?: string | null;
+  type: 'lecture' | 'course' | 'masterclass' | 'webinar' | 'forum' | 'tour';
+  /**
+   * На этапе «После родов» события «Подготовка к родам» не показываем. В тихом режиме афиши нет.
+   */
+  audience: 'all' | 'pregnancy' | 'postpartum';
+  description?: string | null;
+  startsAt: string;
+  place: string;
+  isOnline?: boolean | null;
+  /**
+   * 0 — бесплатно
+   */
+  price?: number | null;
+  /**
+   * Пусто — без ограничений
+   */
+  capacity?: number | null;
+  accessDiscountPercent?: number | null;
+  maternity?: (number | null) | Maternity;
+  externalUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations".
+ */
+export interface EventRegistration {
+  id: number;
+  user?: (number | null) | User;
+  event: number | Event;
+  /**
+   * Проставляет сервер после оплаты платного мероприятия.
+   */
+  payment?: (number | null) | Payment;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments".
+ */
+export interface Payment {
+  id: number;
+  user: number | User;
+  amount: number;
+  kind: 'pregnancy_once' | 'monthly' | 'event';
+  event?: (number | null) | Event;
+  yookassaId: string;
+  status: 'pending' | 'waiting_for_capture' | 'succeeded' | 'canceled' | 'refunded';
+  paidAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pregnancy-weeks".
+ */
+export interface PregnancyWeek {
+  id: number;
+  phase: 'pregnancy' | 'postpartum';
+  week: number;
+  title: string;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  checklist?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-tasks".
+ */
+export interface DailyTask {
+  id: number;
+  phase: 'pregnancy' | 'postpartum';
+  week: number;
+  day: number;
+  text: string;
+  kind: 'action' | 'read' | 'diary' | 'prepare' | 'selfcare';
+  /**
+   * Например, /sumka или https://…
+   */
+  link?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-tips".
+ */
+export interface DailyTip {
+  id: number;
+  phase: 'pregnancy' | 'postpartum';
+  week: number;
+  day: number;
+  text: string;
+  source: string;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "red-flags".
+ */
+export interface RedFlag {
+  id: number;
+  phase: 'pregnancy' | 'postpartum';
+  title: string;
+  description: string;
+  urgency: 'call_emergency' | 'go_maternity' | 'doctor_soon';
+  order?: number | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bag-items".
+ */
+export interface BagItem {
+  id: number;
+  title: string;
+  category: 'documents' | 'mom_delivery' | 'mom_ward' | 'baby' | 'discharge';
+  note?: string | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "support-contacts".
+ */
+export interface SupportContact {
+  id: number;
+  name: string;
+  kind: 'nko' | 'psychological' | 'hotline' | 'state' | 'legal' | 'community';
+  topics?: ('crisis' | 'breastfeeding' | 'psychology' | 'sleep' | 'legal' | 'other')[] | null;
+  description?: string | null;
+  phone?: string | null;
   url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+  hours?: string | null;
+  showInQuietMode?: boolean | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-content".
+ */
+export interface MediaContent {
+  id: number;
+  title: string;
+  kind: 'video' | 'podcast';
+  description?: string | null;
+  url: string;
+  cover?: (number | null) | Media;
+  durationMinutes?: number | null;
+  premium?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consents".
+ */
+export interface Consent {
+  id: number;
+  user: number | User;
+  type: 'pd' | 'health' | 'lab_ocr';
+  version: string;
+  acceptedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "diary-entries".
+ */
+export interface DiaryEntry {
+  id: number;
+  user: number | User;
+  date: string;
+  /**
+   * Проставляется автоматически по профилю.
+   */
+  phase: 'pregnancy' | 'postpartum';
+  /**
+   * Считается автоматически по ПДР или дате родов.
+   */
+  week?: number | null;
+  /**
+   * Не хранится в открытом виде: шифруется перед сохранением.
+   */
+  body?: string | null;
+  bodyEncrypted?: string | null;
+  mood?: ('great' | 'good' | 'ok' | 'anxious' | 'bad') | null;
+  askDoctor?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-documents".
+ */
+export interface LabDocument {
+  id: number;
+  user: number | User;
+  takenAt: string;
+  phase: 'pregnancy' | 'postpartum';
+  week?: number | null;
+  kind: 'cbc' | 'biochem' | 'coag' | 'thyroid' | 'glucose' | 'urine' | 'other';
+  lab?: string | null;
+  note?: string | null;
+  noteEncrypted?: string | null;
+  fileCipher?: string | null;
+  fileMime?: ('image/jpeg' | 'application/pdf') | null;
+  fileSize?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-values".
+ */
+export interface LabValue {
+  id: number;
+  user: number | User;
+  document?: (number | null) | LabDocument;
+  takenAt: string;
+  phase: 'pregnancy' | 'postpartum';
+  week?: number | null;
+  /**
+   * Ключ справочника (src/lib/lab/indicators.ts) или название как на бланке.
+   */
+  indicator: string;
+  value?: number | null;
+  valueText?: string | null;
+  unit?: string | null;
+  refLow?: number | null;
+  refHigh?: number | null;
+  refText?: string | null;
+  source: 'manual' | 'ocr_confirmed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "task-completions".
+ */
+export interface TaskCompletion {
+  id: number;
+  user?: (number | null) | User;
+  task: number | DailyTask;
+  date: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-channels".
+ */
+export interface NotificationChannel {
+  id: number;
+  user: number | User;
+  kind: 'push' | 'vk' | 'email';
+  /**
+   * Push-подписка (endpoint, keys), VK peer_id или email.
+   */
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Копия endpoint из payload: по нему находим подписку устройства при отписке и чистке.
+   */
+  endpoint?: string | null;
+  enabled?: boolean | null;
+  dailyReminderAt?: string | null;
+  /**
+   * YYYY-MM-DD. Ставит рассыльщик, чтобы не отправить дважды за день.
+   */
+  lastReminderOn?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Запрещено: лекарства, грудное молоко, вскрытые смеси, медицинские изделия, тесты. Такие объявления отклоняйте.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "listings".
+ */
+export interface Listing {
+  id: number;
+  author?: (number | null) | User;
+  type: 'give' | 'need' | 'swap' | 'sell';
+  price?: number | null;
+  category:
+    | 'baby_clothes'
+    | 'maternity_clothes'
+    | 'strollers'
+    | 'furniture'
+    | 'toys'
+    | 'feeding'
+    | 'hygiene'
+    | 'books'
+    | 'other';
+  title: string;
+  body: string;
+  photos?: (number | Media)[] | null;
+  district:
+    | 'kalininsky'
+    | 'kurchatovsky'
+    | 'leninsky'
+    | 'metallurgichesky'
+    | 'sovetsky'
+    | 'traktorozavodsky'
+    | 'centralny'
+    | 'region';
+  contactKind: 'phone' | 'vk';
+  contactValue: string;
+  status: 'pending' | 'published' | 'rejected' | 'expired' | 'closed';
+  rejectionReason?: string | null;
+  /**
+   * Проставляется при публикации: +30 дней.
+   */
+  expiresAt?: string | null;
+  expiryReminderSentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "listing-reports".
+ */
+export interface ListingReport {
+  id: number;
+  listing: number | Listing;
+  reporter?: (number | null) | User;
+  reason: 'forbidden_item' | 'fraud' | 'spam' | 'offensive' | 'other';
+  comment?: string | null;
+  resolved?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Специалисты каталога не оказывают медицинскую помощь. Не размещаем: медицинский массаж, психотерапевтов, врачей и акушерок с медицинскими услугами (нужна лицензия). Отзывы и рейтинги в MVP не публикуем. Публикация — только после проверки документов (дата проверки обязательна).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialists".
+ */
+export interface Specialist {
+  id: number;
+  /**
+   * Как хочет представляться специалист: «Ирина Соколова» или «Ирина».
+   */
+  name: string;
+  slug: string;
+  /**
+   * Психолог — не психотерапевт: психотерапию и диагнозы в каталоге не размещаем. Массаж — только немедицинский (общий, расслабляющий, для беременных без медицинских показаний).
+   */
+  specializations: ('doula' | 'breastfeeding' | 'psychologist' | 'nanny' | 'sleep' | 'massage')[];
+  /**
+   * Обязательно для публикации с направлением «Массаж»: специалист не делает лечебный массаж, редакция видела документ об обучении.
+   */
+  massageNonMedical?: boolean | null;
+  /**
+   * Чем помогает, с какими запросами работает. Без обещаний вылечить и без медицинских терминов.
+   */
+  about: string;
+  /**
+   * Что подтверждено документами: учебное заведение, курс, год.
+   */
+  education?: string | null;
+  experienceYears?: number | null;
+  priceFrom?: string | null;
+  /**
+   * Где принимает или куда выезжает. Для «только онлайн» можно не заполнять.
+   */
+  districts?:
+    | (
+        | 'kalininsky'
+        | 'kurchatovsky'
+        | 'leninsky'
+        | 'metallurgichesky'
+        | 'sovetsky'
+        | 'traktorozavodsky'
+        | 'centralny'
+        | 'region'
+      )[]
+    | null;
+  formats?: ('visit' | 'online' | 'office')[] | null;
+  /**
+   * Только с письменного согласия специалиста.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Видят только пользовательницы с «Доступом до родов» (или все вошедшие при SPECIALISTS_CONTACTS_PAID=false).
+   */
+  contacts?: {
+    phone?: string | null;
+    vk?: string | null;
+    website?: string | null;
+  };
+  status: 'draft' | 'published' | 'hidden';
+  /**
+   * Дата, когда редакция проверила документы. Без неё карточка не публикуется.
+   */
+  verifiedAt?: string | null;
+  /**
+   * Подставляется автоматически — тот, кто поставил дату проверки.
+   */
+  verifiedBy?: (number | null) | User;
+  /**
+   * Только для редакции. Сами документы не загружаем — смотрим лично или по видеосвязи.
+   */
+  verificationNote?: string | null;
+  /**
+   * Карточка получит пометку «Реклама» (rules.md 7.2).
+   */
+  isSponsored?: boolean | null;
+  /**
+   * Для маркировки рекламы (38-ФЗ). Показывается под пометкой «Реклама».
+   */
+  adAdvertiser?: string | null;
+  /**
+   * Заглушка: заполнится, когда подключим оператора рекламных данных.
+   */
+  adErid?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Время, на которое пользовательница может записаться к специалисту. Одно окно — одна запись. «Закрыто» — окно видно как занятое (например, специалист заболел).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-slots".
+ */
+export interface SpecialistSlot {
+  id: number;
+  specialist: number | Specialist;
+  startsAt: string;
+  durationMinutes: number;
+  /**
+   * Из форматов, указанных в карточке специалиста.
+   */
+  format: 'visit' | 'online' | 'office';
+  blocked?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Заявки на приём к специалистам. Передайте специалисту имя, телефон, время и комментарий; после его ответа смените статус. Отменённые и отклонённые освобождают окно.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-bookings".
+ */
+export interface SpecialistBooking {
+  id: number;
+  user?: (number | null) | User;
+  slot: number | SpecialistSlot;
+  /**
+   * Подставляется из окна автоматически.
+   */
+  specialist?: (number | null) | Specialist;
+  /**
+   * Подставляется из окна автоматически.
+   */
+  slotAt?: string | null;
+  format?: ('visit' | 'online' | 'office') | null;
+  name: string;
+  /**
+   * Для связи специалиста с пользовательницей.
+   */
+  phone: string;
+  comment?: string | null;
+  status: 'new' | 'confirmed' | 'declined' | 'cancelled';
+  /**
+   * Когда пользовательница дала согласие (ставит сервер).
+   */
+  sharingConsentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Свяжитесь со специалистом, попросите показать документы об образовании (лично или по видеосвязи) и только потом создайте карточку в «Специалистах» с датой проверки. Документы в приложение не загружаем.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-applications".
+ */
+export interface SpecialistApplication {
+  id: number;
+  name: string;
+  specializations: ('doula' | 'breastfeeding' | 'psychologist' | 'nanny' | 'sleep' | 'massage')[];
+  phone?: string | null;
+  email?: string | null;
+  about?: string | null;
+  status: 'new' | 'in_review' | 'accepted' | 'rejected';
+  editorNote?: string | null;
+  /**
+   * Когда заявитель дал согласие (ставит сервер).
+   */
+  consentAt?: string | null;
+  ipHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accesses".
+ */
+export interface Access {
+  id: number;
+  user: number | User;
+  kind: 'pregnancy_once' | 'monthly';
+  validUntil: string;
+  payment?: (number | null) | Payment;
+  autoRenew?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "login-codes".
+ */
+export interface LoginCode {
+  id: number;
+  email: string;
+  codeHash: string;
+  expiresAt: string;
+  attempts: number;
+  ipHash?: string | null;
+  usedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-quotas".
+ */
+export interface AiQuota {
+  id: number;
+  user: number | User;
+  date: string;
+  used: number;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -184,20 +982,136 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'maternities';
+        value: number | Maternity;
+      } | null)
+    | ({
+        relationTo: 'washing-periods';
+        value: number | WashingPeriod;
+      } | null)
+    | ({
+        relationTo: 'excursions';
+        value: number | Excursion;
+      } | null)
+    | ({
+        relationTo: 'excursion-requests';
+        value: number | ExcursionRequest;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'event-registrations';
+        value: number | EventRegistration;
+      } | null)
+    | ({
+        relationTo: 'pregnancy-weeks';
+        value: number | PregnancyWeek;
+      } | null)
+    | ({
+        relationTo: 'daily-tasks';
+        value: number | DailyTask;
+      } | null)
+    | ({
+        relationTo: 'daily-tips';
+        value: number | DailyTip;
+      } | null)
+    | ({
+        relationTo: 'red-flags';
+        value: number | RedFlag;
+      } | null)
+    | ({
+        relationTo: 'bag-items';
+        value: number | BagItem;
+      } | null)
+    | ({
+        relationTo: 'support-contacts';
+        value: number | SupportContact;
+      } | null)
+    | ({
+        relationTo: 'media-content';
+        value: number | MediaContent;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'consents';
+        value: number | Consent;
+      } | null)
+    | ({
+        relationTo: 'diary-entries';
+        value: number | DiaryEntry;
+      } | null)
+    | ({
+        relationTo: 'lab-documents';
+        value: number | LabDocument;
+      } | null)
+    | ({
+        relationTo: 'lab-values';
+        value: number | LabValue;
+      } | null)
+    | ({
+        relationTo: 'task-completions';
+        value: number | TaskCompletion;
+      } | null)
+    | ({
+        relationTo: 'notification-channels';
+        value: number | NotificationChannel;
+      } | null)
+    | ({
+        relationTo: 'listings';
+        value: number | Listing;
+      } | null)
+    | ({
+        relationTo: 'listing-reports';
+        value: number | ListingReport;
+      } | null)
+    | ({
+        relationTo: 'specialists';
+        value: number | Specialist;
+      } | null)
+    | ({
+        relationTo: 'specialist-slots';
+        value: number | SpecialistSlot;
+      } | null)
+    | ({
+        relationTo: 'specialist-bookings';
+        value: number | SpecialistBooking;
+      } | null)
+    | ({
+        relationTo: 'specialist-applications';
+        value: number | SpecialistApplication;
+      } | null)
+    | ({
+        relationTo: 'payments';
+        value: number | Payment;
+      } | null)
+    | ({
+        relationTo: 'accesses';
+        value: number | Access;
+      } | null)
+    | ({
+        relationTo: 'login-codes';
+        value: number | LoginCode;
+      } | null)
+    | ({
+        relationTo: 'ai-quotas';
+        value: number | AiQuota;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +1121,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +1144,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -238,9 +1152,275 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maternities_select".
+ */
+export interface MaternitiesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  address?: T;
+  district?: T;
+  phones?:
+    | T
+    | {
+        label?: T;
+        number?: T;
+        isEmergency?: T;
+        id?: T;
+      };
+  services?: T;
+  staffGallery?:
+    | T
+    | {
+        photo?: T;
+        name?: T;
+        position?: T;
+        id?: T;
+      };
+  videoUrl?: T;
+  contentUpdatedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "washing-periods_select".
+ */
+export interface WashingPeriodsSelect<T extends boolean = true> {
+  maternity?: T;
+  startsAt?: T;
+  endsAt?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "excursions_select".
+ */
+export interface ExcursionsSelect<T extends boolean = true> {
+  maternity?: T;
+  startsAt?: T;
+  capacity?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "excursion-requests_select".
+ */
+export interface ExcursionRequestsSelect<T extends boolean = true> {
+  user?: T;
+  excursion?: T;
+  maternity?: T;
+  slotAt?: T;
+  name?: T;
+  phone?: T;
+  status?: T;
+  staffComment?: T;
+  sharingConsentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  type?: T;
+  audience?: T;
+  description?: T;
+  startsAt?: T;
+  place?: T;
+  isOnline?: T;
+  price?: T;
+  capacity?: T;
+  accessDiscountPercent?: T;
+  maternity?: T;
+  externalUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations_select".
+ */
+export interface EventRegistrationsSelect<T extends boolean = true> {
+  user?: T;
+  event?: T;
+  payment?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pregnancy-weeks_select".
+ */
+export interface PregnancyWeeksSelect<T extends boolean = true> {
+  phase?: T;
+  week?: T;
+  title?: T;
+  body?: T;
+  checklist?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  reviewedBy?: T;
+  reviewedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-tasks_select".
+ */
+export interface DailyTasksSelect<T extends boolean = true> {
+  phase?: T;
+  week?: T;
+  day?: T;
+  text?: T;
+  kind?: T;
+  link?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-tips_select".
+ */
+export interface DailyTipsSelect<T extends boolean = true> {
+  phase?: T;
+  week?: T;
+  day?: T;
+  text?: T;
+  source?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "red-flags_select".
+ */
+export interface RedFlagsSelect<T extends boolean = true> {
+  phase?: T;
+  title?: T;
+  description?: T;
+  urgency?: T;
+  order?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bag-items_select".
+ */
+export interface BagItemsSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  note?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "support-contacts_select".
+ */
+export interface SupportContactsSelect<T extends boolean = true> {
+  name?: T;
+  kind?: T;
+  topics?: T;
+  description?: T;
+  phone?: T;
+  url?: T;
+  hours?: T;
+  showInQuietMode?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-content_select".
+ */
+export interface MediaContentSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  description?: T;
+  url?: T;
+  cover?: T;
+  durationMinutes?: T;
+  premium?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  uploadedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  city?: T;
+  stage?: T;
+  dueDate?: T;
+  birthDate?: T;
+  phone?: T;
+  vkId?: T;
+  preferredMaternity?: T;
+  quietMode?: T;
+  role?: T;
+  maternity?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -261,21 +1441,266 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "consents_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
+export interface ConsentsSelect<T extends boolean = true> {
+  user?: T;
+  type?: T;
+  version?: T;
+  acceptedAt?: T;
   updatedAt?: T;
   createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "diary-entries_select".
+ */
+export interface DiaryEntriesSelect<T extends boolean = true> {
+  user?: T;
+  date?: T;
+  phase?: T;
+  week?: T;
+  body?: T;
+  bodyEncrypted?: T;
+  mood?: T;
+  askDoctor?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-documents_select".
+ */
+export interface LabDocumentsSelect<T extends boolean = true> {
+  user?: T;
+  takenAt?: T;
+  phase?: T;
+  week?: T;
+  kind?: T;
+  lab?: T;
+  note?: T;
+  noteEncrypted?: T;
+  fileCipher?: T;
+  fileMime?: T;
+  fileSize?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lab-values_select".
+ */
+export interface LabValuesSelect<T extends boolean = true> {
+  user?: T;
+  document?: T;
+  takenAt?: T;
+  phase?: T;
+  week?: T;
+  indicator?: T;
+  value?: T;
+  valueText?: T;
+  unit?: T;
+  refLow?: T;
+  refHigh?: T;
+  refText?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "task-completions_select".
+ */
+export interface TaskCompletionsSelect<T extends boolean = true> {
+  user?: T;
+  task?: T;
+  date?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-channels_select".
+ */
+export interface NotificationChannelsSelect<T extends boolean = true> {
+  user?: T;
+  kind?: T;
+  payload?: T;
+  endpoint?: T;
+  enabled?: T;
+  dailyReminderAt?: T;
+  lastReminderOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "listings_select".
+ */
+export interface ListingsSelect<T extends boolean = true> {
+  author?: T;
+  type?: T;
+  price?: T;
+  category?: T;
+  title?: T;
+  body?: T;
+  photos?: T;
+  district?: T;
+  contactKind?: T;
+  contactValue?: T;
+  status?: T;
+  rejectionReason?: T;
+  expiresAt?: T;
+  expiryReminderSentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "listing-reports_select".
+ */
+export interface ListingReportsSelect<T extends boolean = true> {
+  listing?: T;
+  reporter?: T;
+  reason?: T;
+  comment?: T;
+  resolved?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialists_select".
+ */
+export interface SpecialistsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  specializations?: T;
+  massageNonMedical?: T;
+  about?: T;
+  education?: T;
+  experienceYears?: T;
+  priceFrom?: T;
+  districts?: T;
+  formats?: T;
+  photo?: T;
+  contacts?:
+    | T
+    | {
+        phone?: T;
+        vk?: T;
+        website?: T;
+      };
+  status?: T;
+  verifiedAt?: T;
+  verifiedBy?: T;
+  verificationNote?: T;
+  isSponsored?: T;
+  adAdvertiser?: T;
+  adErid?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-slots_select".
+ */
+export interface SpecialistSlotsSelect<T extends boolean = true> {
+  specialist?: T;
+  startsAt?: T;
+  durationMinutes?: T;
+  format?: T;
+  blocked?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-bookings_select".
+ */
+export interface SpecialistBookingsSelect<T extends boolean = true> {
+  user?: T;
+  slot?: T;
+  specialist?: T;
+  slotAt?: T;
+  format?: T;
+  name?: T;
+  phone?: T;
+  comment?: T;
+  status?: T;
+  sharingConsentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-applications_select".
+ */
+export interface SpecialistApplicationsSelect<T extends boolean = true> {
+  name?: T;
+  specializations?: T;
+  phone?: T;
+  email?: T;
+  about?: T;
+  status?: T;
+  editorNote?: T;
+  consentAt?: T;
+  ipHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments_select".
+ */
+export interface PaymentsSelect<T extends boolean = true> {
+  user?: T;
+  amount?: T;
+  kind?: T;
+  event?: T;
+  yookassaId?: T;
+  status?: T;
+  paidAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accesses_select".
+ */
+export interface AccessesSelect<T extends boolean = true> {
+  user?: T;
+  kind?: T;
+  validUntil?: T;
+  payment?: T;
+  autoRenew?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "login-codes_select".
+ */
+export interface LoginCodesSelect<T extends boolean = true> {
+  email?: T;
+  codeHash?: T;
+  expiresAt?: T;
+  attempts?: T;
+  ipHash?: T;
+  usedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-quotas_select".
+ */
+export interface AiQuotasSelect<T extends boolean = true> {
+  user?: T;
+  date?: T;
+  used?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

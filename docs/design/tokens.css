@@ -1,0 +1,632 @@
+@import "tailwindcss";
+
+/*
+ * Дизайн-токены «Мама рядом», v4 «Тропинка» (docs/design/art-direction-v4.md, раздел «Токены и компоненты v4»).
+ * Копия лежит в docs/design/tokens.css и должна совпадать байт в байт (cmp).
+ *
+ * Тема: data-theme="light|dark" на <html> ставит скрипт до отрисовки (src/lib/theme.ts):
+ * выбор из профиля («Светлая / Тёмная / Как в системе», cookie mr-theme) или системная настройка.
+ * Вариант dark: у Tailwind идёт от этого атрибута, а не от prefers-color-scheme.
+ *
+ * Контраст в комментариях — WCAG 2.x, посчитан скриптом (текст ≥ 4.5, крупный текст/иконки/границы ≥ 3).
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* ---------- Основа v4: шесть именованных цветов (art-direction-v4.md, «Палитра») ---------- */
+  --color-oat: #EFE4D8;             /* Овёс — фон экрана */
+  --color-milk: #FBF7F2;            /* Молоко — поверхности вместо белого */
+  --color-plum: #3B2D4A;            /* Слива — тёмные акцентные блоки */
+  --color-lavender: #7356A0;        /* Лаванда — витринный тон (заливки, визуализации); текст и кнопки — accent */
+  --color-peach: #F2C3A4;           /* Персик — тропинка на сливе, яичко, тёплые подсветки; 7.90 на plum */
+  --color-sage: #7FA08A;            /* Шалфей — «сделано», рост; декоративный (2.70 на milk) — смысл несёт done */
+
+  /* ---------- Цвета: светлая тема (по умолчанию) ---------- */
+
+  /* Фоны: овёс — экран, молоко — группы, листы, поля. Глубину даёт разница фонов, а не тени. */
+  --color-canvas: #EFE4D8;          /* = oat */
+  --color-surface: #FBF7F2;         /* = milk */
+  --color-surface-sunken: #E6D9CB;  /* поле поиска, скелетоны, нажатая строка, дорожка сегментов */
+  --color-line: #E2D4C5;            /* разделители строк (декоративные) */
+  --color-line-strong: #D3C2B1;     /* рамки чипов и второстепенных кнопок (декоративные: смысл несёт подпись) */
+  --color-border: #857480;          /* границы полей и чекбоксов: 4.10 на surface, 3.49 на canvas, 3.15 на sunken */
+
+  /* Текст: сливово-коричневый */
+  --color-ink: #2E2330;             /* 14.07 на surface, 11.98 на canvas, 10.83 на sunken, 10.72 на hero */
+  --color-ink-muted: #645461;       /* 6.60 на surface, 5.62 на canvas, 5.08 на sunken, 5.03 на hero */
+  --color-ink-inverse: #FFFFFF;
+
+  /* Акцент — лаванда, на тон глубже витринной ради AA: кнопка, ссылки, активная вкладка, фокус.
+     Большими площадями не заливать; залитая — одна главная кнопка экрана. */
+  --color-accent: #6B4F98;          /* белый на нём 6.57, milk 6.16; на surface 6.16, canvas 5.24, hero 4.69, sunken 4.74 */
+  --color-accent-strong: #563E80;   /* hover/pressed; белый 8.76 */
+  --color-accent-soft: #EDE5F3;     /* выбранный чип, активная вкладка; accent на нём 5.35, accent-ink 8.84 */
+  --color-accent-tint: #E3D8EE;     /* tonal-кнопка; accent-ink 7.92, accent 4.79 */
+  --color-accent-ink: #45336A;      /* тёмно-лавандовый текст на soft/tint */
+  --color-on-accent: #FFFFFF;
+
+  /* Шапка-блок (hero): тёплый овёс на тон глубже фона — шторка-«молоко» заходит на неё выгнутым краем */
+  --color-hero: #E9D7C6;
+  --color-on-hero: #3B2D4A;         /* слива, 9.04 на hero */
+  --color-on-hero-muted: #66505F;   /* 5.21 на hero */
+  /* Знак логотипа на шапке: терракота, 3.57 на hero (графика ≥ 3) */
+  --color-brand-mark: #A85A40;
+
+  /* «Тропинка» и «сделано» (новые токены v4) */
+  --color-path: #A8603C;            /* линия пройденного пути на светлом: 3.81 на canvas, 4.47 на surface, 3.41 на hero */
+  --color-path-track: #D3C2B1;      /* будущая часть пути (пунктир, декоративная; смысл несёт подпись) */
+  --color-path-on-plum: #F2C3A4;    /* = peach: путь на сливовом блоке, 7.90 */
+  --color-path-track-on-plum: #6A587A; /* будущая часть пути на сливе (декоративная) */
+  --color-done: #4A7558;            /* отмеченное дело (заливка чекбокса, кольцо дня): белая галочка 5.28; на surface 4.95, canvas 4.21 */
+  --color-done-soft: #DDE8DE;       /* вспышка шалфея при отметке, фон «сделано» */
+
+  /* «Яичко» — индикатор срока (art-direction.md, раздел 11): тёплая скорлупа, контур в родстве со знаком */
+  --color-egg-shell: #FFF7EC;       /* скорлупа */
+  --color-egg-shade: #F1DCC6;       /* мягкая тень на скорлупе */
+  --color-egg-line: #B5654A;        /* контур */
+  --color-egg-crack: #9A5540;       /* трещинки: 4.9 на скорлупе */
+  --color-chick: #F4D58C;           /* птенчик, жёлто-песочный */
+  --color-chick-shade: #E7BC67;
+  --color-chick-beak: #C8704C;      /* терракотовый клюв */
+  --color-chick-eye: #3B2A22;
+
+  /* Вторичный: инфо, мероприятия, ИИ-чат, этап «после родов» (голубой) */
+  --color-secondary: #3A658C;       /* 5.76 на surface, 4.90 на canvas; белый на нём 6.14 */
+  --color-secondary-soft: #E3EAF2;  /* secondary на нём 5.06 */
+  --color-on-secondary: #FFFFFF;
+
+  /* Успех — глубокий шалфей (текст) */
+  --color-success: #46684F;         /* 5.87 на surface, 5.00 на canvas */
+  --color-success-soft: #E3ECE2;    /* success на нём 5.18 */
+
+  /* Санитарные дни — песочный, НЕ красный */
+  --color-wash-warning: #7F5A00;       /* 5.85 на surface, 4.98 на canvas */
+  --color-wash-warning-ink: #6B4A00;   /* 6.77 на soft */
+  --color-wash-warning-soft: #F5EAD6;  /* wash-warning на нём 5.24 */
+  /* Санитарные дни на таймлайне: штрихованный персиково-терракотовый отрезок (НЕ красный, не urgent) */
+  --color-closure: #D08A64;            /* штриховка отрезка (декоративная: смысл несёт подпись) */
+  --color-closure-soft: #F6E1D3;       /* чип «Санитарные дни до …», светлая полоса штриховки */
+  --color-closure-ink: #84502F;        /* 5.25 на soft, 6.21 на surface, 5.29 на canvas */
+
+  /* Слива: тёмный акцентный блок (бенто, тропинка на «Сегодня») */
+  --color-inverse: #3B2D4A;           /* = plum */
+  --color-on-inverse: #FBF7F2;        /* 11.86 */
+  --color-on-inverse-muted: #CBBFD3;  /* 7.19 */
+  --color-on-inverse-accent: #CDB9EC; /* 7.08; текст inverse на нём 7.08 */
+  --color-on-inverse-secondary: #A9C3DE; /* 6.96 — после родов на сливе */
+
+  /* СРОЧНО / Красные флаги — зарезервировано. Нигде больше красного нет. */
+  --color-urgent: #AE3F33;             /* белый 5.90; на surface 5.53, canvas 4.71, hero 4.22 (пилюля ≥ 3 без обводки) */
+  --color-urgent-strong: #993529;      /* hover/pressed; белый 7.25 */
+  --color-urgent-soft: #FBEBE7;        /* ink на нём 12.96 */
+  --color-urgent-ink: #87281F;         /* 7.71 на urgent-soft */
+  --color-on-urgent: #FFFFFF;
+
+  /* Фокус-кольцо (2px + отступ 2px) */
+  --color-focus: #6B4F98;           /* 6.16 на surface, 5.24 на canvas, 4.69 на hero */
+
+  /* ---------- Палитра визуализаций (категории, фиксированный порядок) ----------
+   * Проверено dataviz/validate_palette.js на surface: светлая — без FAIL (CVD ΔE ≥ 9.6, normal ≥ 17.7);
+   * персик 2.75 и песок 2.42 ниже 3:1 к фону — у меток с ними обязательны подписи текстом.
+   * Подписи и значения — текстовыми токенами (ink / ink-muted), цвет несёт только метка. Красного нет. */
+  --color-viz-1: #7356A0;           /* лаванда — беременность, основной ряд */
+  --color-viz-2: #D9804F;           /* персик — тропинка, тёплые ряды */
+  --color-viz-3: #4F86C2;           /* голубой — этап «после родов» */
+  --color-viz-4: #C99A2E;           /* песок — санитарные дни роддомов */
+  --color-viz-5: #3F9A72;           /* шалфей — сделано, активность */
+  --color-viz-grid: #E2D4C5;        /* сетка и оси — тише данных */
+  --color-viz-track: #E6D9CB;       /* пустая часть кольца/шкалы */
+
+  /* ---------- Типографика ---------- */
+  /* Gilroy — один шрифт на всё (решение заказчика, веб-лицензия). font-display — тот же Gilroy: заголовки
+     экранов и секций, большие числа, неделя — начертаниями 600/700 и плотным трекингом. */
+  --font-sans: var(--font-gilroy), "Gilroy", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-gilroy), "Gilroy", system-ui, sans-serif;
+
+  /* Шкала 14 / 16 / 17 / 20 / 24 / 32 / 44 / 56 */
+  --text-caption: 0.875rem;          /* 14px — подписи, таймстемпы */
+  --text-caption--line-height: 1.43;
+  --text-body-sm: 1rem;              /* 16px — строки групп, кнопки */
+  --text-body-sm--line-height: 1.5;
+  --text-body: 1.0625rem;            /* 17px — основной текст */
+  --text-body--line-height: 1.53;
+  --text-title-sm: 1.25rem;          /* 20px — заголовок группы/карточки (display допустим) */
+  --text-title-sm--line-height: 1.35;
+  --text-title: 1.5rem;              /* 24px — заголовок экрана */
+  --text-title--line-height: 1.25;
+  --text-display: 2rem;              /* 32px — неделя, крупное число */
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.02em;
+  --text-display-lg: 2.75rem;        /* 44px — герой экрана (мобильный) */
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-hero-xl: 3.5rem;               /* 56px — ПК-герой */
+  --text-hero-xl--line-height: 1;
+  --text-hero-xl--letter-spacing: -0.03em;
+
+  /* ---------- Отступы и размеры ---------- */
+  --spacing-tap: 2.75rem;      /* 44px */
+  --spacing-tap-lg: 3.5rem;    /* 56px */
+  --spacing-gutter: 1rem;      /* 16px */
+  --spacing-tabbar: 4rem;      /* 64px */
+  --spacing-sidebar: 19rem;    /* ПК: ширина закреплённого сайдбара (на xl — 23rem, см. «Автомасштаб») */
+
+  /* ---------- Радиусы: иерархия, а не один на всё ---------- */
+  --radius-xs: 0.375rem;   /* 6px — мелкие метки, чекбокс */
+  --radius-sm: 0.75rem;    /* 12px — поля ввода, листок даты, мелкие элементы */
+  --radius-md: 0.75rem;    /* 12px — вложенные плитки, плашки внутри групп (меньше блока) */
+  --radius-lg: 0.9375rem;  /* 15px — все блоки: группы списков, карточки, Notice */
+  --radius-xl: 0.9375rem;  /* 15px — герой и главный блок экрана: тот же радиус, что у всех блоков */
+  --radius-pill: 999px;    /* кнопки, чипы, «Срочно» */
+  /* Органический выгнутый край (только rounded-t-organic / rounded-b-organic): эллипс 50% × 32px */
+  --radius-organic: 50% 2rem;
+
+  /* ---------- Тени v4: почти нет. Глубина — фоном «овёс / молоко / слива». ---------- */
+  --shadow-xs: 0 1px 0 rgb(59 45 74 / 0.04);
+  --shadow-card: 0 1px 2px rgb(59 45 74 / 0.05);
+  --shadow-raised: 0 2px 4px rgb(59 45 74 / 0.05), 0 12px 28px -12px rgb(59 45 74 / 0.22);
+  --shadow-sheet: 0 -16px 40px -16px rgb(59 45 74 / 0.28);
+  /* «Срочно»: низкая тёплая тень, отделяет от фона, не «светится» */
+  --shadow-urgent: 0 1px 2px rgb(135 40 31 / 0.14), 0 4px 12px -4px rgb(135 40 31 / 0.3);
+
+  /* ---------- Движение ---------- */
+  --ease-calm: cubic-bezier(0.2, 0, 0, 1);
+  --ease-soft-out: cubic-bezier(0.22, 1, 0.36, 1);   /* приход «на место»: тропинка, бегунок, лист */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-path: 1000ms;     /* оркестрованный момент экрана: прорисовка тропинки + досчёт чисел (≤ 1.2 с) */
+
+  /* «Яичко»: мягкий вход бегунка и покачивание перед вылуплением (только motion-safe) */
+  --animate-egg-enter: egg-enter 700ms var(--ease-calm) both;
+  --animate-egg-sway: egg-sway 3.2s ease-in-out 900ms infinite;
+  --animate-egg-peek: egg-peek 3.2s ease-in-out 900ms infinite;
+  /* Птенчик после родов: два прыжка, потом пауза */
+  --animate-chick-hop: chick-hop 2.8s var(--ease-calm) 700ms infinite;
+  --animate-chick-shadow: chick-shadow 2.8s var(--ease-calm) 700ms infinite;
+  /* Графики: столбики вырастают от базовой линии, полосы санитарных дней — слева направо */
+  --animate-bar-grow: bar-grow 600ms var(--ease-calm) both;
+  --animate-bar-grow-x: bar-grow-x 700ms var(--ease-calm) both;
+
+  /* v4: прорисовка линии. На <path pathLength="1">: stroke-dasharray задаётся элементом,
+     старт — из --path-dash (по умолчанию 1 = вся длина), конец — 0. */
+  --animate-path-draw: path-draw var(--duration-path) var(--ease-soft-out) both;
+  /* v4: вехи и подписи тропинки появляются после линии */
+  --animate-path-fade: fade-in 360ms var(--ease-calm) 640ms both;
+  /* v4: галочка рисуется, вокруг — вспышка шалфея (только по действию пользователя) */
+  --animate-check-draw: path-draw 240ms var(--ease-soft-out) both;
+  --animate-check-bloom: check-bloom 560ms var(--ease-soft-out) both;
+  /* v4: нижний лист выезжает, подложка проявляется */
+  --animate-sheet-up: sheet-up 320ms var(--ease-soft-out) both;
+  --animate-fade-in: fade-in 200ms var(--ease-calm) both;
+  /* v4: кольцо/шкала заполняется (на stroke-dashoffset, как path-draw) */
+  --animate-ring-fill: path-draw 900ms var(--ease-soft-out) 120ms both;
+  /* v4: волны на фоне сливовой карточки «Путь» — медленно, три скорости (только motion-safe) */
+  --animate-wave-slow: wave-drift 26s linear infinite;
+  --animate-wave-mid: wave-drift 18s linear infinite reverse;
+  --animate-wave-fast: wave-drift 13s linear infinite;
+
+  @keyframes egg-enter {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes egg-sway {
+    0%, 52%, 100% { rotate: 0deg; }
+    8% { rotate: -6deg; }
+    18% { rotate: 5deg; }
+    28% { rotate: -3deg; }
+    38% { rotate: 1.5deg; }
+  }
+  @keyframes chick-hop {
+    0%, 60%, 100% { translate: 0 0; scale: 1 1; }
+    6% { translate: 0 0; scale: 1.06 0.92; }
+    16% { translate: 0 -5px; scale: 0.97 1.04; }
+    26% { translate: 0 0; scale: 1.05 0.94; }
+    32% { translate: 0 0; scale: 1 1; }
+    38% { translate: 0 -3px; scale: 0.98 1.02; }
+    46% { translate: 0 0; scale: 1.03 0.97; }
+    52% { translate: 0 0; scale: 1 1; }
+  }
+  @keyframes chick-shadow {
+    0%, 6%, 26%, 32%, 46%, 60%, 100% { scale: 1 1; opacity: 1; }
+    16% { scale: 0.7 1; opacity: 0.6; }
+    38% { scale: 0.82 1; opacity: 0.8; }
+  }
+  @keyframes bar-grow {
+    from { scale: 1 0; }
+    to { scale: 1 1; }
+  }
+  @keyframes bar-grow-x {
+    from { scale: 0 1; }
+    to { scale: 1 1; }
+  }
+  @keyframes egg-peek {
+    0%, 52%, 100% { translate: 0 0; }
+    12% { translate: 0 -1.5px; }
+    24% { translate: 0 0.5px; }
+  }
+  @keyframes path-draw {
+    from { stroke-dashoffset: var(--path-dash, 1); }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes check-bloom {
+    0% { opacity: 0.9; scale: 0.6; }
+    100% { opacity: 0; scale: 2.1; }
+  }
+  @keyframes wave-drift {
+    from { translate: 0 0; }
+    to { translate: -50% 0; }
+  }
+  @keyframes sheet-up {
+    from { translate: 0 100%; }
+    to { translate: 0 0; }
+  }
+  @keyframes count-up {
+    from { --count-up: var(--count-from, 0); }
+    to { --count-up: var(--count-to, 0); }
+  }
+}
+
+/* v4: досчёт чисел без JS (ui/CountUp.tsx). Целое --count-up анимируется, counter() выводит его.
+   Без анимации (reduced-motion, старый браузер) сразу стоит финальное --count-to. */
+@property --count-up {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@theme {
+  --animate-count-up: count-up var(--duration-path) var(--ease-soft-out) both;
+}
+
+@utility count-up {
+  --count-up: var(--count-to, 0);
+  counter-reset: mr-count var(--count-up);
+  &::after {
+    content: counter(mr-count);
+  }
+}
+
+/* ---------- Матовое стекло (главная гостя): плашка поверх иллюстрации ----------
+   Только токены и color-mix: в тёмной теме стекло — полупрозрачная слива. При reduced-transparency — сплошная поверхность. */
+@utility glass {
+  background: color-mix(in oklab, var(--color-surface) 74%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--color-milk) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, var(--color-ink-inverse) 45%, transparent),
+    0 14px 32px -18px color-mix(in oklab, var(--color-plum) 55%, transparent);
+  &:where([data-theme="dark"] *) {
+    border-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, var(--color-ink) 10%, transparent),
+      0 14px 32px -18px color-mix(in oklab, black 70%, transparent);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Тёмная тема: «сливовая ночь» ---------- */
+:root:where([data-theme="dark"]) {
+  --color-oat: #221A2A;
+  --color-milk: #2C2236;
+  --color-plum: #443553;
+  --color-lavender: #A68AD6;
+  --color-peach: #F2C3A4;
+  --color-sage: #9CCBA6;
+
+  --color-canvas: #221A2A;
+  --color-surface: #2C2236;
+  --color-surface-sunken: #362B41;
+  --color-line: #3A2F46;
+  --color-line-strong: #4A3D58;
+  --color-border: #8C7D96;          /* 3.95 на surface, 4.39 на canvas, 3.48 на sunken */
+
+  --color-ink: #F1E8EE;             /* 12.61 на surface, 14.02 на canvas, 11.10 на sunken */
+  --color-ink-muted: #C4B5C3;       /* 7.73 на surface, 8.60 на canvas, 6.81 на sunken */
+  --color-ink-inverse: #221A2A;
+
+  --color-accent: #C4ADE8;          /* 7.55 на surface, 8.40 на canvas, 7.17 на hero; текст #221A2A на нём 8.40 */
+  --color-accent-strong: #D6C5F0;   /* hover; текст #221A2A 10.49 */
+  --color-accent-soft: #342A46;     /* accent на нём 6.70, accent-ink 9.10 */
+  --color-accent-tint: #3A2F4E;     /* tonal; accent-ink 8.40, accent 6.18 */
+  --color-accent-ink: #DCCFF2;
+  --color-on-accent: #221A2A;
+
+  --color-hero: #31253D;
+  --color-on-hero: #F3E6DA;         /* 11.72 */
+  --color-on-hero-muted: #D2C0CB;   /* 8.30 */
+  --color-brand-mark: #E8B49A;      /* 7.81 */
+
+  --color-path: #F2C3A4;            /* 9.44 на surface, 10.50 на canvas */
+  --color-path-track: #4A3D58;
+  --color-path-on-plum: #F2C3A4;    /* 6.98 на inverse */
+  --color-path-track-on-plum: #67557A;
+  --color-done: #9CCBA6;            /* галочка #221A2A на нём 9.21; 8.28 на surface */
+  --color-done-soft: #2B3B30;
+
+  --color-egg-shell: #EEDFCC;
+  --color-egg-shade: #D6BFA6;
+  --color-egg-line: #C58466;
+  --color-egg-crack: #8E5038;
+  --color-chick: #EBCB82;
+  --color-chick-shade: #D2A85A;
+  --color-chick-beak: #C26A47;
+  --color-chick-eye: #2A1E18;
+
+  --color-secondary: #9DBCDC;       /* 7.67 на surface */
+  --color-secondary-soft: #26304A;  /* secondary на нём 6.65 */
+  --color-on-secondary: #1A2230;
+
+  --color-success: #9CCBA6;         /* 8.28 на surface */
+  --color-success-soft: #233227;    /* success на нём 7.39 */
+
+  --color-wash-warning: #E5BE6E;    /* 8.58 на surface */
+  --color-wash-warning-ink: #E5BE6E; /* 7.44 на soft */
+  --color-wash-warning-soft: #3A2F1A;
+  --color-closure: #F2C3A4;         /* = peach */
+  --color-closure-soft: #3B2E33;
+  --color-closure-ink: #F2C3A4;     /* 8.07 на soft, 9.44 на surface */
+
+  --color-inverse: #443553;         /* слива светлее поверхности */
+  --color-on-inverse: #F3E6DA;      /* 9.12 */
+  --color-on-inverse-muted: #D2C0CB; /* 6.46 */
+  --color-on-inverse-accent: #CDB9EC; /* 6.25 */
+  --color-on-inverse-secondary: #A9C3DE; /* 6.14 */
+
+  --color-urgent: #B8443A;          /* белый 5.35; на тёмной шапке < 3 — у пилюли светлая обводка (AppHeader) */
+  --color-urgent-strong: #A63E35;   /* белый 6.25 */
+  --color-urgent-soft: #3D2024;
+  --color-urgent-ink: #FF9A8F;      /* 7.39 на surface, 7.18 на urgent-soft */
+  --color-on-urgent: #FFFFFF;
+
+  --color-focus: #C4ADE8;
+
+  /* Визуализации: тёмные шаги тех же оттенков — validate_palette.js --mode dark на #2C2236: ALL PASS */
+  --color-viz-1: #A68AD6;
+  --color-viz-2: #D68252;
+  --color-viz-3: #5A94D8;
+  --color-viz-4: #BC922E;
+  --color-viz-5: #45AD80;
+  --color-viz-grid: #3A2F46;
+  --color-viz-track: #3A2F46;
+
+  --shadow-xs: 0 1px 0 rgb(0 0 0 / 0.25);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 28px -12px rgb(0 0 0 / 0.55);
+  --shadow-sheet: 0 -16px 40px -16px rgb(0 0 0 / 0.6);
+  --shadow-urgent: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px -4px rgb(0 0 0 / 0.45);
+
+  color-scheme: dark;
+}
+
+/* ---------- Тихий режим ----------
+ * .quiet на <html>: графитовая палитра без бежевого и фиолетового, эмодзи скрыты (.quiet .emoji / in-[.quiet]:hidden).
+ * Тропинки и «Яичка» в тихом режиме нет. Красный «Срочно» НЕ приглушается.
+ */
+.quiet {
+  --color-oat: #EEEEEF;
+  --color-milk: #FFFFFF;
+  --color-plum: #2D3134;
+  --color-lavender: #4F5B66;
+  --color-peach: #D3D5D8;
+  --color-sage: #8A8F93;
+
+  --color-canvas: #EEEEEF;
+  --color-surface: #FFFFFF;
+  --color-surface-sunken: #E4E5E7;
+  --color-line: #E0E1E3;
+  --color-line-strong: #D3D5D8;
+  --color-border: #8A8F93;
+
+  --color-ink: #2D3134;
+  --color-ink-muted: #5A5F66;       /* 6.43 на surface, 5.55 на canvas */
+  --color-ink-inverse: #FFFFFF;
+
+  --color-accent: #4F5B66;          /* 6.95; белый на нём 6.95; на canvas 6.00 */
+  --color-accent-strong: #3F4952;
+  --color-accent-soft: #E6E8EA;
+  --color-accent-tint: #DFE2E5;     /* accent-ink на нём 10.09, accent 5.35 */
+  --color-accent-ink: #2D3134;
+  --color-on-accent: #FFFFFF;
+
+  --color-hero: #4F5B66;            /* белый 6.95 */
+  --color-on-hero: #FFFFFF;
+  --color-on-hero-muted: #E2E4E7;   /* 5.46 */
+  --color-brand-mark: #FFFFFF;
+
+  --color-path: #4F5B66;
+  --color-path-track: #D3D5D8;
+  --color-path-on-plum: #FFFFFF;
+  --color-path-track-on-plum: #5A5F66;
+  --color-done: #4F5B66;
+  --color-done-soft: #E6E8EA;
+
+  --color-secondary: #4F5B66;
+  --color-secondary-soft: #E6E8EA;
+  --color-on-secondary: #FFFFFF;
+
+  --color-success: #4F5B66;
+  --color-success-soft: #E6E8EA;
+
+  --color-wash-warning: #6E5A2E;
+  --color-wash-warning-ink: #5A4A26;
+  --color-wash-warning-soft: #EFEBE2;
+  --color-closure: #8C9298;
+  --color-closure-soft: #ECEDEE;
+  --color-closure-ink: #4A5158;     /* 6.87 на soft */
+  --color-inverse: #2D3134;
+  --color-on-inverse: #FFFFFF;
+  --color-on-inverse-muted: #D5D8DB;
+  --color-on-inverse-accent: #FFFFFF;
+
+  --color-focus: #4F5B66;
+}
+
+.quiet:where([data-theme="dark"]) {
+  --color-oat: #17191B;
+  --color-milk: #1E2024;
+  --color-plum: #2D3134;
+  --color-lavender: #AAB4BE;
+  --color-peach: #3A3E42;
+  --color-sage: #757B80;
+
+  --color-canvas: #17191B;
+  --color-surface: #1E2024;
+  --color-surface-sunken: #282B2E;
+  --color-line: #303437;
+  --color-line-strong: #3A3E42;
+  --color-border: #757B80;
+
+  --color-ink: #DDE0E2;
+  --color-ink-muted: #A3A9AE;
+  --color-ink-inverse: #14171A;
+
+  --color-accent: #AAB4BE;          /* 7.75 на surface; текст #14171A на нём 8.55 */
+  --color-accent-strong: #C0C8D0;
+  --color-accent-soft: #2B3035;
+  --color-accent-tint: #353B42;     /* accent-ink на нём 9.19, accent 5.38 */
+  --color-accent-ink: #E5E8EA;
+  --color-on-accent: #14171A;
+
+  --color-hero: #353B42;            /* белый 11.32 */
+  --color-on-hero: #FFFFFF;
+  --color-on-hero-muted: #D5D9DD;
+  --color-brand-mark: #FFFFFF;
+
+  --color-path: #AAB4BE;
+  --color-path-track: #3A3E42;
+  --color-path-on-plum: #FFFFFF;
+  --color-path-track-on-plum: #5A5F66;
+  --color-done: #AAB4BE;
+  --color-done-soft: #2B3035;
+
+  --color-secondary: #AAB4BE;
+  --color-secondary-soft: #2B3035;
+  --color-on-secondary: #14171A;
+
+  --color-success: #AAB4BE;
+  --color-success-soft: #2B3035;
+
+  --color-wash-warning: #CDBB92;
+  --color-wash-warning-ink: #CDBB92;
+  --color-wash-warning-soft: #2E2A22;
+  --color-closure: #9AA1A8;
+  --color-closure-soft: #2E3236;
+  --color-closure-ink: #C9CED3;     /* 8.15 на soft */
+  --color-inverse: #2D3134;
+  --color-on-inverse: #FFFFFF;
+  --color-on-inverse-muted: #D5D8DB;
+  --color-on-inverse-accent: #FFFFFF;
+
+  --color-focus: #AAB4BE;
+}
+
+/* Эмодзи — только декоративные, в тихом режиме скрыты. */
+.quiet .emoji {
+  display: none !important;
+}
+
+/* ---------- Базовые правила доступности ---------- */
+html {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/*
+ * Автомасштаб на ПК (lg+): всё в rem, поэтому размер корня тянет за собой шрифты, отступы, сайдбар и сетку.
+ * 1440px → 16px (как в макетах), 1920px → ~21px, вниз не мельче 15px. Границы — в rem от настройки браузера,
+ * так что увеличенный шрифт у пользовательницы по-прежнему работает. Медиа-запросы в rem считаются
+ * от настройки браузера, а не от этого значения, — брейкпоинты не «плывут».
+ */
+@media (min-width: 64rem) {
+  html {
+    font-size: clamp(0.9375rem, 1.1111vw, 1.375rem);
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --spacing-sidebar: 23rem;
+  }
+}
+
+body {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+/* Заголовки плотнее, переносы без «висячих» слов. Крупные заголовки экранов — font-display (Gilroy 600/700). */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-accent-tint);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Заголовки, получающие фокус программно (смена шага, переход), рамку не показывают. */
+:is(h1, h2, h3, main)[tabindex="-1"]:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Выпадающие списки: своя стрелка-шеврон с отступом 12px от края и местом под неё справа
+ * (у нативной стрелки отступа нет — она липнет к краю). Вне слоёв, чтобы px-* у поля не съедал отступ.
+ */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23645461' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
+[data-theme="dark"] select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C4B5C3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}

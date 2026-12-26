@@ -1,18 +1,108 @@
 import React from 'react'
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
 import './styles.css'
 
-export const metadata = {
-  description: 'A blank template using Payload in a Next.js app.',
-  title: 'Payload Blank Template',
+import { AppHeader } from '@/components/shell/AppHeader'
+import { BottomNav } from '@/components/shell/BottomNav'
+import { SiteFooter } from '@/components/shell/SiteFooter'
+import { DesktopSidebar } from '@/components/shell/DesktopSidebar'
+import { THEME_SCRIPT } from '@/lib/theme'
+import { variantForSession } from '@/components/shell/variant'
+import { getSession, type SessionUser } from '@/data/session'
+import { InstallPrompt } from '@/components/pwa/InstallPrompt'
+import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
+
+/** Статичная демо-копия для GitHub Pages (scripts/pages-demo.mjs): плашка «Демо», без SW и установки. */
+const STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_DEMO === '1'
+
+/** Gilroy (веб-лицензия заказчика) — весь интерфейс: текст 400/500, заголовки и крупные числа 600/700. */
+const gilroy = localFont({
+  src: [
+    { path: '../../fonts/gilroy/Gilroy-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/gilroy/Gilroy-Medium.woff2', weight: '500', style: 'normal' },
+    { path: '../../fonts/gilroy/Gilroy-Semibold.woff2', weight: '600', style: 'normal' },
+    { path: '../../fonts/gilroy/Gilroy-Bold.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-gilroy',
+  display: 'swap',
+  fallback: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+})
+
+export const metadata: Metadata = {
+  title: 'Мама рядом — Челябинск и область',
+  applicationName: 'Мама рядом',
+  description: 'Роддома Челябинской области, экскурсии, мероприятия и ваша неделя беременности',
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#E9D7C6' },
+    { media: '(prefers-color-scheme: dark)', color: '#31253D' },
+  ],
+}
+
+/**
+ * Сессия для шапки и навигации. Статические страницы (/srochno — офлайн) собираются без БД,
+ * поэтому любая ошибка здесь даёт гостевой вид, а не падение страницы «Срочно».
+ */
+async function getShellSession(): Promise<SessionUser | null> {
+  try {
+    return await getSession()
+  } catch {
+    return null
+  }
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
+  const session = await getShellSession()
+  const variant = variantForSession(session)
+  const htmlClass = [gilroy.variable, variant === 'quiet' ? 'quiet' : '']
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <html lang="en">
-      <body>
-        <main>{children}</main>
+    <html lang="ru" className={htmlClass} suppressHydrationWarning>
+      <head>
+        {/*
+          Тема до первой отрисовки (src/lib/theme.ts): обычный блокирующий inline-скрипт в <head>.
+          next/script beforeInteractive в App Router выполняется позже первой отрисовки — было бы мигание.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-dvh bg-canvas text-ink antialiased">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-raised"
+        >
+          Перейти к содержимому
+        </a>
+        {STATIC_DEMO ? (
+          <p className="relative z-[70] bg-inverse px-4 py-2 text-center text-caption text-on-inverse">
+            Демо-версия для просмотра: вход, запись и формы здесь не работают. Данные — примеры.
+          </p>
+        ) : null}
+        <AppHeader variant={variant} />
+        {/* ПК (lg+): сайдбар закреплён слева на всю высоту, контент — во всю оставшуюся ширину; масштаб — от ширины окна (styles.css, «Автомасштаб»). */}
+        <div className="lg:pl-[var(--spacing-sidebar)]">
+          <DesktopSidebar variant={variant} userName={session ? (session.name ?? '') : null} />
+          <main
+            id="content"
+            tabIndex={-1}
+            className="relative z-10 mx-auto w-full max-w-[480px] px-gutter pt-4 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+2rem)] focus:outline-none lg:mx-0 lg:max-w-[46rem] lg:px-12 lg:pt-10 lg:pb-6 xl:px-16 xl:pt-12 lg:has-[[data-wide]]:max-w-none"
+          >
+            {children}
+            <SiteFooter />
+          </main>
+        </div>
+        {/* BottomNav сам скрывается на пошаговых сценариях (/podbor и др., см. shell/nav.ts → navHiddenOn). */}
+        <BottomNav variant={variant} />
+        {STATIC_DEMO ? null : <InstallPrompt loggedIn={Boolean(session)} />}
+        {STATIC_DEMO ? null : <ServiceWorkerRegister />}
       </body>
     </html>
   )
