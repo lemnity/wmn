@@ -48,3 +48,7 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Демо для GitHub Pages (scripts/pages-demo.mjs)
+/.next-demo/
+/pages-dist/

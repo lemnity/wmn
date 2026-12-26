@@ -36,8 +36,10 @@ export function DesktopSidebar({
   const flagsActive = isActive(pathname, '/flagi')
   const profileActive = pathname === '/kabinet' || pathname.startsWith('/kabinet/izmenit')
 
+  // Сайдбар закреплён на всю высоту окна (fixed): при прокрутке не сдвигается ни на пиксель.
+  // Ширина — токен --spacing-sidebar, такой же отступ у контента в layout.tsx.
   return (
-    <aside className="hidden lg:sticky lg:top-10 lg:flex lg:h-[calc(100dvh-5rem)] lg:flex-col lg:self-start xl:top-12 xl:h-[calc(100dvh-6rem)]">
+    <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-[var(--spacing-sidebar)] lg:flex-col lg:border-r lg:border-line lg:bg-canvas lg:px-6 lg:pt-8 lg:pb-6 xl:px-8 xl:pt-10">
       {/* 1. Шапка — статичная и компактная: знак с названием в строку, «Срочно» и флаги рядом */}
       <div className="flex shrink-0 flex-col gap-4 pb-4">
         <Link
@@ -46,27 +48,27 @@ export function DesktopSidebar({
           className="flex w-fit items-center gap-3 rounded-pill pr-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
         >
           {quiet ? null : (
-            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill bg-surface shadow-card">
-              <BrandMark className="h-6 w-7 text-brand-mark" strokeWidth={2.4} />
+            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill bg-hero">
+              <BrandMark className="h-9 w-10 text-brand-mark" strokeWidth={2.2} />
             </span>
           )}
           <span className="flex flex-col">
-            <span className="text-title leading-tight font-bold tracking-[-0.02em] text-ink">
+            <span className="font-display text-title-sm leading-tight font-semibold tracking-[-0.02em] text-ink">
               {BRAND_NAME}
             </span>
             <span className="text-caption text-ink-muted">{BRAND_TAGLINE}</span>
           </span>
         </Link>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 xl:grid-cols-[auto_1fr] [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap">
           <UrgentButton
             size="side"
-            className="px-3 dark:ring-2 dark:ring-on-hero/70 in-[.quiet]:ring-2 in-[.quiet]:ring-on-hero/70"
+            className="px-4! dark:ring-2 dark:ring-on-hero/70 in-[.quiet]:ring-2 in-[.quiet]:ring-on-hero/70"
           />
           <Link
             href={flagsHref}
             aria-current={flagsActive ? 'page' : undefined}
             className={cn(
-              'flex min-h-12 items-center justify-center gap-2 rounded-pill bg-urgent-soft px-3 text-center text-body-sm leading-tight font-semibold text-urgent-ink transition-[background-color,box-shadow] duration-200 ease-calm hover:shadow-xs hover:ring-1 hover:ring-urgent/30',
+              'flex min-h-12 items-center justify-center gap-2 rounded-pill bg-urgent-soft px-3 text-center text-body-sm leading-tight font-semibold text-urgent-ink transition-shadow duration-200 ease-calm hover:ring-1 hover:ring-urgent/30',
               flagsActive && 'ring-1 ring-urgent/40',
             )}
           >
@@ -108,13 +110,13 @@ export function DesktopSidebar({
               href="/kabinet"
               aria-current={profileActive ? 'page' : undefined}
               className={cn(
-                'flex min-h-tap min-w-0 flex-1 items-center gap-3 rounded-pill px-2 transition-colors duration-200 ease-calm hover:bg-surface',
-                profileActive && 'bg-surface shadow-xs ring-1 ring-line',
+                'flex min-h-tap min-w-0 flex-1 items-center gap-3 rounded-pill px-2 transition-colors duration-200 ease-calm',
+                profileActive ? 'bg-accent-soft' : 'hover:bg-surface',
               )}
             >
               <span
                 aria-hidden="true"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill bg-accent-soft text-body-sm font-bold text-accent"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill bg-accent-tint text-body-sm font-bold text-accent-ink"
               >
                 {(userName.trim()[0] ?? 'П').toUpperCase()}
               </span>
@@ -147,7 +149,7 @@ export function DesktopSidebar({
 
 function NavList({ items, pathname }: { items: NavItem[]; pathname: string }) {
   return (
-    <ul className="flex flex-col gap-0.5">
+    <ul className="flex flex-col">
       {items.map((item) => {
         const active = isActive(pathname, item.href.split('?')[0]!)
         const Icon = item.icon
@@ -157,10 +159,8 @@ function NavList({ items, pathname }: { items: NavItem[]; pathname: string }) {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex min-h-9 items-center gap-3 rounded-pill px-3 text-body-sm transition-colors duration-200 ease-calm',
-                active
-                  ? 'bg-surface font-semibold text-accent shadow-xs ring-1 ring-line'
-                  : 'font-medium text-ink hover:bg-surface',
+                'flex min-h-tap items-center gap-3 rounded-pill px-3 text-body-sm transition-colors duration-200 ease-calm',
+                active ? 'bg-accent-soft font-semibold text-accent-ink' : 'font-medium text-ink hover:bg-surface',
               )}
             >
               <Icon

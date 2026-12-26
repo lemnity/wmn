@@ -19,7 +19,10 @@ export function EventFilters({ filters, types }: { filters: Filters; types: stri
 
   return (
     <div aria-busy={pending || undefined} className="flex flex-col gap-2">
-      <ChipGroup label="Тип мероприятия">
+      <ChipGroup
+        label="Тип мероприятия"
+        className="lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+      >
         <Chip selected={!filters.type} onClick={() => go({ ...filters, type: undefined })}>
           Все
         </Chip>
@@ -33,7 +36,7 @@ export function EventFilters({ filters, types }: { filters: Filters; types: stri
           </Chip>
         ))}
       </ChipGroup>
-      <ChipGroup label="Условия">
+      <ChipGroup label="Условия" className="lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         <Chip
           selected={filters.price === 'free'}
           onClick={() => go({ ...filters, price: filters.price === 'free' ? undefined : 'free' })}

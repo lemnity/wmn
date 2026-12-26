@@ -42,16 +42,18 @@ export default async function AccessPage(props: {
           <ButtonLink
             href={back.href}
             variant="ghost"
-            className="text-on-hero hover:bg-on-hero/10"
+            className="text-on-hero hover:bg-on-hero/10 lg:text-accent lg:hover:bg-accent-soft"
             icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
           >
             {back.label}
           </ButtonLink>
         </nav>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-title font-bold">{title}</h1>
-          <p className="text-display font-semibold tabular-nums">{ACCESS_PRICE}</p>
-          <p className="text-body-sm text-on-hero-muted">Один раз, без автосписаний.</p>
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-title font-semibold tracking-[-0.02em] text-balance lg:text-display">{title}</h1>
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="font-display text-display-lg font-semibold tabular-nums">{ACCESS_PRICE}</span>
+            <span className="text-body-sm text-on-hero-muted lg:text-ink-muted">один раз, без автосписаний</span>
+          </p>
         </div>
       </HeroHeader>
 
@@ -79,14 +81,14 @@ export default async function AccessPage(props: {
 
         {!until ? (
           <Button type="button" size="lg" fullWidth disabled>
-            Оплатить {ACCESS_PRICE} — скоро
+            Оплата скоро появится
           </Button>
         ) : (
           <ButtonLink href="/specialisty" size="lg" fullWidth>
-            Перейти к специалистам
+            Открыть специалистов
           </ButtonLink>
         )}
-        <p className="px-1 text-center text-caption text-ink-muted">
+        <p className="px-1 text-caption text-ink-muted">
           Всё, что помогает выбрать роддом и не пропустить опасность, остаётся бесплатным.
         </p>
       </Curtain>

@@ -53,7 +53,7 @@ export function Photo({
           aria-hidden="true"
           className="absolute bottom-3 left-4 right-4 text-caption text-ink-muted"
         >
-          Фото · {alt}
+          {alt}
         </p>
       </div>
       {caption ? (

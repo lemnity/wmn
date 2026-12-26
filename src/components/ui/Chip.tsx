@@ -19,7 +19,7 @@ export function Chip({ selected = false, icon, className, children, type = 'butt
         'transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-60',
         selected
           ? 'border-accent/45 bg-accent-soft text-accent-ink'
-          : 'border-line-strong bg-surface text-ink hover:border-accent/30 hover:bg-accent-soft/60',
+          : 'border-line-strong bg-surface text-ink hover:border-accent/30 hover:bg-accent-soft',
         className,
       )}
       {...rest}

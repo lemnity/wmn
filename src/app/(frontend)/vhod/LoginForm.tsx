@@ -215,7 +215,7 @@ export function LoginForm({ next, vkEnabled, vkError }: { next: string; vkEnable
           disabled={!email.trim() || wait > 0}
           icon={<Mail aria-hidden="true" className="size-5" strokeWidth={2} />}
         >
-          {wait > 0 ? `Получить код — через ${formatWait(wait)}` : 'Получить код'}
+          {wait > 0 ? `Получить код через ${formatWait(wait)}` : 'Получить код'}
         </Button>
       </form>
 

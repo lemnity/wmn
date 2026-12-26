@@ -79,7 +79,7 @@ export function CatalogFilters({ filters }: { filters: MaternityFilters }) {
         {filters.hasVideo ? <input type="hidden" name="video" value="1" /> : null}
       </form>
 
-      <ChipGroup label="Фильтры">
+      <ChipGroup label="Фильтры" className="lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         <Chip
           selected={Boolean(filters.district)}
           aria-haspopup="dialog"

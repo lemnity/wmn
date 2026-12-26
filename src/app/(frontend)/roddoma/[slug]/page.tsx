@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!m) return { title: 'Роддом не найден — Мама рядом' }
   const facts = [
     m.address,
-    m.washingSoon ? 'дни мойки' : null,
+    m.washingSoon ? 'санитарные дни' : null,
     m.nextExcursionAt ? 'экскурсии' : null,
     m.hasVideo ? 'видео изнутри' : null,
   ]
@@ -36,7 +36,7 @@ export default async function MaternityPage({ params }: Props) {
   const maternity = await getMaternityBySlug(slug)
   if (!maternity) notFound()
 
-  // Своя карточка: предупреждение «Мой роддом закроется на мойку» (только беременность, не тихий режим).
+  // Своя карточка: предупреждение «Мой роддом закроется на санитарные дни» (только беременность, не тихий режим).
   const session = await getSession().catch(() => null)
   const washingWarning =
     session && String(session.preferredMaternityId) === String(maternity.id)
@@ -44,7 +44,7 @@ export default async function MaternityPage({ params }: Props) {
       : null
 
   return (
-    <div className="flex flex-col">
+    <div data-wide className="flex flex-col">
       <nav aria-label="Назад" className="mb-2">
         <ButtonLink
           href="/roddoma"

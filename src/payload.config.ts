@@ -31,6 +31,8 @@ import { Payments } from './collections/Payments'
 import { PregnancyWeeks } from './collections/PregnancyWeeks'
 import { RedFlags } from './collections/RedFlags'
 import { SpecialistApplications } from './collections/SpecialistApplications'
+import { SpecialistBookings } from './collections/SpecialistBookings'
+import { SpecialistSlots } from './collections/SpecialistSlots'
 import { Specialists } from './collections/Specialists'
 import { SupportContacts } from './collections/SupportContacts'
 import { TaskCompletions } from './collections/TaskCompletions'
@@ -103,6 +105,8 @@ export default buildConfig({
     Listings,
     ListingReports,
     Specialists,
+    SpecialistSlots,
+    SpecialistBookings,
     SpecialistApplications,
     // Платежи
     Payments,

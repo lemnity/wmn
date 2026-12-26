@@ -250,7 +250,7 @@ export async function getMaternityRef(id: number): Promise<MaternityRef | null> 
 }
 
 /**
- * «Мой роддом закроется на мойку» (PRD 5.1): мойка своего роддома в окне ПДР ±14 дней
+ * «Мой роддом закроется на санитарные дни» (PRD 5.1): мойка своего роддома в окне ПДР ±14 дней
  * (ещё не закончившаяся) и 2–3 роддома без мойки в это окно. Логика — src/lib/washing.ts.
  * Показываем только на этапе беременности и не в тихом режиме — это проверяет вызывающий.
  */
@@ -310,7 +310,7 @@ export async function getWashingWarning(
   }
 }
 
-/** Предупреждение о мойке для сессии: только беременность, ПДР и роддом указаны, не тихий режим. */
+/** Предупреждение о санитарных днях для сессии: только беременность, ПДР и роддом указаны, не тихий режим. */
 export async function getWashingWarningFor(
   session: Pick<SessionUser, 'stage' | 'quietMode' | 'dueDate' | 'preferredMaternityId'>,
   now: Date = new Date(),

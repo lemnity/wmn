@@ -21,7 +21,7 @@ export type BadgeProps = {
   children: ReactNode
 }
 
-/** Статус: «Мойка 3–17 марта», «Подтверждена», «Платно». */
+/** Статус: «Санитарные дни 3–17 марта», «Подтверждена», «Платно». */
 export function Badge({ tone = 'neutral', icon, className, children }: BadgeProps) {
   return (
     <span

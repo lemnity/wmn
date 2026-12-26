@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
-import { Onest } from 'next/font/google'
+import localFont from 'next/font/local'
 import './styles.css'
 
 import { AppHeader } from '@/components/shell/AppHeader'
@@ -12,7 +12,21 @@ import { getSession, type SessionUser } from '@/data/session'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 
-const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-onest', display: 'swap' })
+/** Статичная демо-копия для GitHub Pages (scripts/pages-demo.mjs): плашка «Демо», без SW и установки. */
+const STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_DEMO === '1'
+
+/** Gilroy (веб-лицензия заказчика) — весь интерфейс: текст 400/500, заголовки и крупные числа 600/700. */
+const gilroy = localFont({
+  src: [
+    { path: '../../fonts/gilroy/Gilroy-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/gilroy/Gilroy-Medium.woff2', weight: '500', style: 'normal' },
+    { path: '../../fonts/gilroy/Gilroy-Semibold.woff2', weight: '600', style: 'normal' },
+    { path: '../../fonts/gilroy/Gilroy-Bold.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-gilroy',
+  display: 'swap',
+  fallback: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+})
 
 export const metadata: Metadata = {
   title: 'Мама рядом — Челябинск и область',
@@ -25,8 +39,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F3E2D3' },
-    { media: '(prefers-color-scheme: dark)', color: '#3A2A22' },
+    { media: '(prefers-color-scheme: light)', color: '#E9D7C6' },
+    { media: '(prefers-color-scheme: dark)', color: '#31253D' },
   ],
 }
 
@@ -46,7 +60,9 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
   const session = await getShellSession()
   const variant = variantForSession(session)
-  const htmlClass = [onest.variable, variant === 'quiet' ? 'quiet' : ''].filter(Boolean).join(' ')
+  const htmlClass = [gilroy.variable, variant === 'quiet' ? 'quiet' : '']
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <html lang="ru" className={htmlClass} suppressHydrationWarning>
@@ -57,29 +73,34 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="min-h-dvh bg-canvas text-ink antialiased lg:bg-hero">
+      <body className="min-h-dvh bg-canvas text-ink antialiased">
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-raised"
         >
           Перейти к содержимому
         </a>
+        {STATIC_DEMO ? (
+          <p className="relative z-[70] bg-inverse px-4 py-2 text-center text-caption text-on-inverse">
+            Демо-версия для просмотра: вход, запись и формы здесь не работают. Данные — примеры.
+          </p>
+        ) : null}
         <AppHeader variant={variant} />
-        {/* ПК (lg+): левая колонка + контент, как own.page/barnie (docs/design/desktop.md). Мобила — без изменений. */}
-        <div className="lg:mx-auto lg:grid lg:max-w-[90rem] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12 lg:px-12 lg:py-12 xl:grid-cols-[minmax(20rem,1fr)_minmax(0,2fr)] xl:gap-16 xl:px-16 xl:py-16">
-          <DesktopSidebar variant={variant} userName={session ? session.name ?? '' : null} />
+        {/* ПК (lg+): сайдбар закреплён слева на всю высоту, контент — во всю оставшуюся ширину; масштаб — от ширины окна (styles.css, «Автомасштаб»). */}
+        <div className="lg:pl-[var(--spacing-sidebar)]">
+          <DesktopSidebar variant={variant} userName={session ? (session.name ?? '') : null} />
           <main
             id="content"
             tabIndex={-1}
-            className="relative z-10 mx-auto w-full max-w-[480px] px-gutter pt-4 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+2rem)] focus:outline-none lg:mx-0 lg:max-w-[40rem] lg:p-0 lg:pb-16 lg:has-[[data-wide]]:max-w-none"
+            className="relative z-10 mx-auto w-full max-w-[480px] px-gutter pt-4 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+2rem)] focus:outline-none lg:mx-0 lg:max-w-[46rem] lg:px-12 lg:pt-10 lg:pb-16 xl:px-16 xl:pt-12 lg:has-[[data-wide]]:max-w-none"
           >
             {children}
           </main>
         </div>
         {/* BottomNav сам скрывается на пошаговых сценариях (/podbor и др., см. shell/nav.ts → navHiddenOn). */}
         <BottomNav variant={variant} />
-        <InstallPrompt loggedIn={Boolean(session)} />
-        <ServiceWorkerRegister />
+        {STATIC_DEMO ? null : <InstallPrompt loggedIn={Boolean(session)} />}
+        {STATIC_DEMO ? null : <ServiceWorkerRegister />}
       </body>
     </html>
   )

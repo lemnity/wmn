@@ -19,6 +19,7 @@ export const PERSONAL_COLLECTIONS: Target[] = [
   { collection: 'lab-documents', field: 'user' },
   { collection: 'excursion-requests', field: 'user' },
   { collection: 'event-registrations', field: 'user' },
+  { collection: 'specialist-bookings', field: 'user' },
   { collection: 'listings', field: 'author' },
   { collection: 'listing-reports', field: 'reporter' },
   { collection: 'notification-channels', field: 'user' },

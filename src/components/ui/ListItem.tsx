@@ -21,7 +21,7 @@ export function ListItem({ title, description, meta, leading, trailing, href, cl
   const body = (
     <>
       {leading ? (
-        <span aria-hidden="true" className="mt-0.5 inline-flex shrink-0 text-accent [&_svg]:size-6">
+        <span aria-hidden="true" className="mt-0.5 inline-flex shrink-0 text-accent [&_svg]:size-[22px]">
           {leading}
         </span>
       ) : null}
@@ -65,7 +65,7 @@ export function List({ className, children, 'aria-label': ariaLabel }: { classNa
   return (
     <ul
       aria-label={ariaLabel}
-      className={cn('overflow-hidden rounded-lg bg-surface shadow-xs', className)}
+      className={cn('overflow-hidden rounded-lg bg-surface', className)}
     >
       {children}
     </ul>

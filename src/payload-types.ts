@@ -91,6 +91,8 @@ export interface Config {
     listings: Listing;
     'listing-reports': ListingReport;
     specialists: Specialist;
+    'specialist-slots': SpecialistSlot;
+    'specialist-bookings': SpecialistBooking;
     'specialist-applications': SpecialistApplication;
     payments: Payment;
     accesses: Access;
@@ -127,6 +129,8 @@ export interface Config {
     listings: ListingsSelect<false> | ListingsSelect<true>;
     'listing-reports': ListingReportsSelect<false> | ListingReportsSelect<true>;
     specialists: SpecialistsSelect<false> | SpecialistsSelect<true>;
+    'specialist-slots': SpecialistSlotsSelect<false> | SpecialistSlotsSelect<true>;
+    'specialist-bookings': SpecialistBookingsSelect<false> | SpecialistBookingsSelect<true>;
     'specialist-applications': SpecialistApplicationsSelect<false> | SpecialistApplicationsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     accesses: AccessesSelect<false> | AccessesSelect<true>;
@@ -275,7 +279,7 @@ export interface User {
   phone?: string | null;
   vkId?: string | null;
   /**
-   * Роддом, который выбрала пользовательница: «Срочно», предупреждение о мойке.
+   * Роддом, который выбрала пользовательница: «Срочно», предупреждение о санитарных днях.
    */
   preferredMaternity?: (number | null) | Maternity;
   /**
@@ -841,6 +845,58 @@ export interface Specialist {
   createdAt: string;
 }
 /**
+ * Время, на которое пользовательница может записаться к специалисту. Одно окно — одна запись. «Закрыто» — окно видно как занятое (например, специалист заболел).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-slots".
+ */
+export interface SpecialistSlot {
+  id: number;
+  specialist: number | Specialist;
+  startsAt: string;
+  durationMinutes: number;
+  /**
+   * Из форматов, указанных в карточке специалиста.
+   */
+  format: 'visit' | 'online' | 'office';
+  blocked?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Заявки на приём к специалистам. Передайте специалисту имя, телефон, время и комментарий; после его ответа смените статус. Отменённые и отклонённые освобождают окно.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-bookings".
+ */
+export interface SpecialistBooking {
+  id: number;
+  user?: (number | null) | User;
+  slot: number | SpecialistSlot;
+  /**
+   * Подставляется из окна автоматически.
+   */
+  specialist?: (number | null) | Specialist;
+  /**
+   * Подставляется из окна автоматически.
+   */
+  slotAt?: string | null;
+  format?: ('visit' | 'online' | 'office') | null;
+  name: string;
+  /**
+   * Для связи специалиста с пользовательницей.
+   */
+  phone: string;
+  comment?: string | null;
+  status: 'new' | 'confirmed' | 'declined' | 'cancelled';
+  /**
+   * Когда пользовательница дала согласие (ставит сервер).
+   */
+  sharingConsentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Свяжитесь со специалистом, попросите показать документы об образовании (лично или по видеосвязи) и только потом создайте карточку в «Специалистах» с датой проверки. Документы в приложение не загружаем.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1023,6 +1079,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'specialists';
         value: number | Specialist;
+      } | null)
+    | ({
+        relationTo: 'specialist-slots';
+        value: number | SpecialistSlot;
+      } | null)
+    | ({
+        relationTo: 'specialist-bookings';
+        value: number | SpecialistBooking;
       } | null)
     | ({
         relationTo: 'specialist-applications';
@@ -1534,6 +1598,37 @@ export interface SpecialistsSelect<T extends boolean = true> {
   isSponsored?: T;
   adAdvertiser?: T;
   adErid?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-slots_select".
+ */
+export interface SpecialistSlotsSelect<T extends boolean = true> {
+  specialist?: T;
+  startsAt?: T;
+  durationMinutes?: T;
+  format?: T;
+  blocked?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialist-bookings_select".
+ */
+export interface SpecialistBookingsSelect<T extends boolean = true> {
+  user?: T;
+  slot?: T;
+  specialist?: T;
+  slotAt?: T;
+  format?: T;
+  name?: T;
+  phone?: T;
+  comment?: T;
+  status?: T;
+  sharingConsentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

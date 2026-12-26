@@ -1,8 +1,7 @@
-import { KeyRound } from 'lucide-react'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
-import { Curtain, HeroHeader } from '@/components/ui'
+import { ScreenTitle } from '@/components/catalog/ScreenTitle'
 import { getSession } from '@/data/session'
 import { safeNext } from '@/lib/auth/safeNext'
 import { getVkConfig } from '@/lib/auth/vkId'
@@ -28,22 +27,13 @@ export default async function VhodPage({ searchParams }: Props) {
   if (await getSession()) redirect(next)
 
   return (
-    <div className="flex flex-col">
-      <HeroHeader>
-        <div className="flex flex-col items-center gap-2 pt-4 pb-2 text-center">
-          <span
-            aria-hidden="true"
-            className="inline-flex size-16 items-center justify-center rounded-pill bg-surface text-accent shadow-card"
-          >
-            <KeyRound className="size-7" strokeWidth={1.75} />
-          </span>
-          <h1 className="text-title font-bold">Вход</h1>
-          <p className="text-body-sm text-on-hero-muted">Без пароля: пришлём код на email</p>
-        </div>
-      </HeroHeader>
-      <Curtain>
-        <LoginForm next={next} vkEnabled={getVkConfig() !== null} vkError={first(params.oshibka) === 'vk'} />
-      </Curtain>
+    <div className="flex flex-col gap-6 lg:max-w-[30rem]">
+      <ScreenTitle title="Вход" lead="Без пароля: пришлём код на email." />
+      <LoginForm
+        next={next}
+        vkEnabled={getVkConfig() !== null}
+        vkError={first(params.oshibka) === 'vk'}
+      />
     </div>
   )
 }

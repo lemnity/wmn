@@ -13,7 +13,7 @@ export function AdMark({
   erid?: string | null
   className?: string
 }) {
-  const details = [advertiser, erid ? `erid: ${erid}` : null].filter(Boolean).join(' · ')
+  const details = [advertiser, erid ? `erid: ${erid}` : null].filter(Boolean).join(', ')
   return (
     <span className={cn('inline-flex flex-wrap items-center gap-x-2 gap-y-0.5', className)}>
       <span className="inline-flex items-center rounded-xs border border-line bg-surface-sunken px-1.5 py-px text-caption font-medium text-ink-muted">

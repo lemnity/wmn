@@ -13,7 +13,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** Заглушка карточки: обложка 16:9, заголовок, две строки. */
 export function SkeletonCard({ withMedia = true }: { withMedia?: boolean }) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-card">
+    <div className="flex flex-col gap-3 rounded-lg bg-surface p-4">
       {withMedia ? <Skeleton className="aspect-video w-full rounded-md" /> : null}
       <Skeleton className="h-6 w-3/4" />
       <Skeleton className="h-4 w-full" />

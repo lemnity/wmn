@@ -94,7 +94,7 @@ export const Users: CollectionConfig = {
       type: 'relationship',
       relationTo: 'maternities',
       label: 'Выбранный роддом',
-      admin: { description: 'Роддом, который выбрала пользовательница: «Срочно», предупреждение о мойке.' },
+      admin: { description: 'Роддом, который выбрала пользовательница: «Срочно», предупреждение о санитарных днях.' },
     },
     {
       name: 'quietMode',

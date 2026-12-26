@@ -14,7 +14,7 @@ export default async function MyMaternityPage() {
     <div className="flex flex-col gap-5">
       <ScreenTitle
         title="Мой роддом"
-        lead="Его телефон появится в «Срочно», а на «Сегодня» предупредим, если мойка выпадет на вашу дату."
+        lead="Его телефон появится в «Срочно», а на «Сегодня» предупредим, если санитарные дни выпадут на вашу дату."
       />
       <MaternityPicker
         maternities={maternities}

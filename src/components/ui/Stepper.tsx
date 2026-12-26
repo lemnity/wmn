@@ -14,9 +14,11 @@ export function Stepper({ steps, current, className }: StepperProps) {
   const index = Math.min(Math.max(current, 0), total - 1)
   return (
     <nav aria-label="Шаги" className={cn('flex flex-col gap-2', className)}>
-      <p className="text-caption font-medium text-ink-muted tabular-nums">
-        Шаг {index + 1} из {total}
-        <span className="text-ink"> · {steps[index]}</span>
+      <p className="flex flex-col">
+        <span className="text-caption font-medium text-ink-muted tabular-nums">
+          Шаг {index + 1} из {total}
+        </span>
+        <span className="text-body-sm font-semibold text-ink">{steps[index]}</span>
       </p>
       <ol className="flex gap-1">
         {steps.map((step, i) => (
@@ -24,8 +26,11 @@ export function Stepper({ steps, current, className }: StepperProps) {
             <span
               aria-hidden="true"
               className={cn(
-                'block h-1.5 rounded-pill transition-colors duration-200 ease-calm',
-                i <= index ? 'bg-accent' : 'bg-surface-sunken',
+                'block h-1.5 origin-left rounded-pill',
+                i > index && 'bg-surface-sunken',
+                // Пройденные и текущий: заливка лавандой; текущий отрезок «дорастает» (motion-safe)
+                i < index && 'bg-accent',
+                i === index && 'bg-accent motion-safe:animate-bar-grow-x',
               )}
             />
             <span className="sr-only">

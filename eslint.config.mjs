@@ -26,6 +26,8 @@ const eslintConfig = [
   {
     ignores: [
       '.next/',
+      '.next-demo/',
+      'pages-dist/',
       'src/payload-types.ts',
       'src/payload-generated-schema.ts',
       'src/app/(payload)/admin/importMap.js',

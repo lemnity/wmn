@@ -56,7 +56,7 @@ export function GalleryScroller({
   }
 
   const arrow =
-    'inline-flex size-10 items-center justify-center rounded-pill border border-line bg-surface text-ink shadow-card transition-opacity duration-200 ease-calm hover:text-accent disabled:cursor-default disabled:opacity-40 disabled:hover:text-ink'
+    'inline-flex size-11 items-center justify-center rounded-pill bg-surface text-ink transition-colors duration-200 ease-calm hover:bg-accent-soft hover:text-accent disabled:cursor-default disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink'
 
   const showArrows = !(edges.start && edges.end)
 

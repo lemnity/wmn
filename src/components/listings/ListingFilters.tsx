@@ -35,7 +35,7 @@ export function ListingFilters({ filters }: { filters: Filters }) {
 
   return (
     <div aria-busy={pending || undefined}>
-      <ChipGroup label="Фильтры">
+      <ChipGroup label="Фильтры" className="lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         <Chip
           selected={Boolean(filters.district)}
           aria-haspopup="dialog"

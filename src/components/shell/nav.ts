@@ -42,7 +42,7 @@ export const bottomNav: Record<ShellVariant, NavItem[]> = {
     { href: '/roddoma', label: 'Роддома', icon: Building2 },
     { href: '/kabinet/nedelya', label: 'Неделя', icon: CalendarDays },
   ],
-  /** После родов: роддома, мойка, экскурсии и подбор уходят в «Ещё»; вперёд — поддержка и чат кормящих. */
+  /** После родов: роддома, санитарные дни, экскурсии и подбор уходят в «Ещё»; вперёд — поддержка и чат кормящих. */
   postpartum: [
     { href: '/', label: 'Сегодня', icon: Sun },
     { href: '/kabinet/nedelya', label: 'Неделя', icon: CalendarDays },

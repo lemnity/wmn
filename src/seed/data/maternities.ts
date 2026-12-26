@@ -48,9 +48,9 @@ export const MATERNITIES: Omit<SeedData<'maternities'>, 'contentUpdatedAt'>[] = 
 ]
 
 /**
- * Мойки — смещения в днях от сегодняшнего дня; `fromDueDate` — от ПДР тестовой Анны.
+ * Санитарные дни — смещения в днях от сегодняшнего дня; `fromDueDate` — от ПДР тестовой Анны.
  * Ключ идемпотентности — роддом + note.
- * Только у роддома № 1 (его выбрала Анна) мойка пересекается с окном ПДР ±14 дней:
+ * Только у роддома № 1 (его выбрала Анна) санитарные дни пересекаются с окном ПДР ±14 дней:
  * так проверяются и предупреждение, и подбор альтернатив (у остальных окно свободно).
  */
 export type WashingSeed = { note: string; startOffset: number; days: number; fromDueDate?: boolean }
@@ -63,15 +63,15 @@ export const WASHING: Record<string, WashingSeed[]> = {
       days: 14,
       fromDueDate: true,
     },
-    { note: 'Плановая мойка отделения (пример)', startOffset: 30, days: 14 },
+    { note: 'Плановые санитарные дни отделения (пример)', startOffset: 30, days: 14 },
   ],
   'perinatalnyj-centr-primer': [
-    { note: 'Плановая мойка родильного отделения (пример)', startOffset: 14, days: 14 },
-    { note: 'Плановая мойка послеродового отделения (пример)', startOffset: 160, days: 10 },
+    { note: 'Плановые санитарные дни родильного отделения (пример)', startOffset: 14, days: 14 },
+    { note: 'Плановые санитарные дни послеродового отделения (пример)', startOffset: 160, days: 10 },
   ],
   'roddom-kurchatovskij-primer': [
     { note: 'Плановая санитарная обработка (пример)', startOffset: 55, days: 14 },
-    { note: 'Плановая мойка отделения (пример)', startOffset: 200, days: 14 },
+    { note: 'Плановые санитарные дни отделения (пример)', startOffset: 200, days: 14 },
   ],
 }
 

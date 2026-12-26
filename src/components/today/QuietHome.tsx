@@ -13,7 +13,6 @@ import type { SupportContactView } from '@/data/types'
 import { telHref } from '../shell/phone'
 import { UrgentButton } from '../shell/UrgentButton'
 import { Curtain, HeroHeader } from '../ui/HeroHeader'
-import { IconBadge } from '../ui/IconBadge'
 import { ListGroup, ListRow } from '../ui/ListGroup'
 
 export type QuietHomeProps = {
@@ -25,7 +24,7 @@ export type QuietHomeProps = {
 function CallCard({
   contact,
   fallbackHref,
-  icon,
+  icon: Icon,
   title,
 }: {
   contact?: SupportContactView
@@ -38,10 +37,10 @@ function CallCard({
     ? [contact.name, contact.hours].filter(Boolean).join(', ')
     : 'Контакты на странице поддержки'
   const classes =
-    'flex min-h-[4.5rem] items-center gap-4 rounded-lg bg-surface px-4 py-3 shadow-card transition-colors duration-200 ease-calm hover:bg-surface-sunken'
+    'flex min-h-[4.5rem] items-center gap-4 rounded-lg bg-surface px-5 py-3 transition-colors duration-200 ease-calm hover:bg-surface-sunken'
   const body = (
     <>
-      <IconBadge icon={icon} />
+      <Icon aria-hidden="true" className="size-6 shrink-0 text-accent" strokeWidth={1.75} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-body font-semibold text-ink">{title}</span>
         {caption ? <span className="text-caption text-ink-muted">{caption}</span> : null}
@@ -68,7 +67,7 @@ export function QuietHome({ psychologist, hotline }: QuietHomeProps) {
     <div className="flex flex-col">
       <HeroHeader>
         <div className="flex flex-col items-start gap-2 pt-4">
-          <h1 className="text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.01em]">
+          <h1 className="font-display text-display font-semibold">
             Мы рядом
           </h1>
           <p className="max-w-[34ch] text-body text-on-hero-muted">

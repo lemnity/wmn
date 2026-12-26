@@ -34,7 +34,7 @@ export type SheetProps = {
  * - фокус уходит внутрь и не выходит наружу (Tab/Shift+Tab по кругу; исключение — кнопка «Срочно» в шапке);
  * - Esc и тап по подложке закрывают;
  * - после закрытия фокус возвращается на элемент, который открыл лист;
- * - появление — fade + сдвиг 8px через @starting-style, при reduced-motion анимации отключены глобально.
+ * - v4: лист выезжает снизу (sheet-up, 320ms), подложка-слива проявляется; только motion-safe — при reduced-motion сразу открыт.
  * Открывать только по действию пользователя (open=false при SSR).
  */
 export function Sheet({ open, onClose, title, description, children, footer, coverHeader = false, className }: SheetProps) {
@@ -118,7 +118,7 @@ export function Sheet({ open, onClose, title, description, children, footer, cov
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-ink/40 transition-opacity duration-200 ease-calm starting:opacity-0"
+        className="absolute inset-0 bg-plum/45 motion-safe:animate-fade-in dark:bg-black/55"
       />
       <div
         ref={panelRef}
@@ -129,15 +129,15 @@ export function Sheet({ open, onClose, title, description, children, footer, cov
         tabIndex={-1}
         className={cn(
           'relative mx-auto flex max-h-[calc(100%-1rem)] w-full max-w-[480px] flex-col rounded-t-xl bg-surface text-ink shadow-sheet',
-          'transition-[opacity,translate] duration-200 ease-calm starting:translate-y-2 starting:opacity-0',
+          'motion-safe:animate-sheet-up',
           'focus:outline-none',
           className,
         )}
       >
-        <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 rounded-pill bg-line" />
+        <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-pill bg-line-strong" />
         <div className="flex items-start gap-2 px-gutter pt-2">
           <div className="min-w-0 flex-1 pt-2">
-            <h2 id={titleId} className="text-title-sm font-semibold">
+            <h2 id={titleId} className="font-display text-title-sm font-medium tracking-[-0.01em]">
               {title}
             </h2>
             {description ? (

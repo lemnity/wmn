@@ -91,7 +91,7 @@ export function ValuesForm({
         {rows.map((row, i) => {
           const n = i + 1
           return (
-            <li key={i} className="flex flex-col gap-3 rounded-md bg-surface p-4">
+            <li key={i} className="flex flex-col gap-3 rounded-lg bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-caption font-medium text-ink-muted">Показатель {n}</span>
                 {rows.length > 1 || ocr ? (

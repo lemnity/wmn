@@ -35,11 +35,13 @@ export function SpecialistFilters({ filters }: { filters: Filters }) {
     go({ ...filters, formats: Array.from(set) })
   }
 
-  const districtName = filters.district ? DISTRICTS.find((d) => d.value === filters.district)?.short : undefined
+  const districtName = filters.district
+    ? DISTRICTS.find((d) => d.value === filters.district)?.short
+    : undefined
 
   return (
     <div aria-busy={pending || undefined}>
-      <ChipGroup label="Фильтры">
+      <ChipGroup label="Фильтры" className="lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         <Chip
           selected={Boolean(filters.district)}
           aria-haspopup="dialog"
@@ -50,7 +52,11 @@ export function SpecialistFilters({ filters }: { filters: Filters }) {
           <ChevronDown aria-hidden="true" className="size-4" strokeWidth={1.75} />
         </Chip>
         {FORMAT_CHIPS.map((f) => (
-          <Chip key={f.value} selected={filters.formats?.includes(f.value) ?? false} onClick={() => toggleFormat(f.value)}>
+          <Chip
+            key={f.value}
+            selected={filters.formats?.includes(f.value) ?? false}
+            onClick={() => toggleFormat(f.value)}
+          >
             {f.label}
           </Chip>
         ))}
@@ -66,7 +72,10 @@ export function SpecialistFilters({ filters }: { filters: Filters }) {
           legend="Район"
           hideLegend
           value={filters.district ?? ''}
-          options={[{ value: '', label: 'Любой район' }, ...DISTRICTS.map((d) => ({ value: d.value, label: d.label }))]}
+          options={[
+            { value: '', label: 'Любой район' },
+            ...DISTRICTS.map((d) => ({ value: d.value, label: d.label })),
+          ]}
           onChange={(v) => {
             setDistrictOpen(false)
             go({ ...filters, district: v || undefined })

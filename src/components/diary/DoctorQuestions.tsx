@@ -63,7 +63,7 @@ export function DoctorQuestions({
       <div role="dialog" aria-modal="true" aria-label="Вопросы к врачу" className="fixed inset-0 z-[60] overflow-y-auto bg-surface px-gutter py-6">
         <div className="mx-auto flex max-w-[640px] flex-col gap-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-title font-bold">Вопросы к врачу</h2>
+            <h2 className="font-display text-title font-semibold tracking-[-0.02em]">Вопросы к врачу</h2>
             <Button variant="secondary" onClick={() => setPresenting(false)} icon={<X aria-hidden="true" className="size-5" />}>
               Закрыть
             </Button>
@@ -82,7 +82,7 @@ export function DoctorQuestions({
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="overflow-hidden rounded-md bg-surface">
+      <ul className="overflow-hidden rounded-lg bg-surface">
         {list.map((q) => (
           <li
             key={q.id}

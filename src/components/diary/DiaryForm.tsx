@@ -85,7 +85,7 @@ export function DiaryForm({
 
       {values.id && deleteAction ? (
         confirmDelete ? (
-          <form action={deleteAction} className="flex flex-col gap-3 rounded-md bg-surface p-4">
+          <form action={deleteAction} className="flex flex-col gap-3 rounded-lg bg-surface p-4">
             <input type="hidden" name="id" value={values.id} />
             <p className="text-body-sm text-ink">Удалить запись? Вернуть её не получится.</p>
             <div className="grid grid-cols-2 gap-2">

@@ -1,7 +1,6 @@
 'use client'
 
-import { Check } from 'lucide-react'
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 
 import { cn } from './cn'
 
@@ -11,34 +10,81 @@ export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' |
   id?: string
 }
 
-/** Нативный чекбокс с крупной тап-зоной (вся строка — подпись). */
-export function Checkbox({ label, description, id, className, disabled, ...rest }: CheckboxProps) {
+/**
+ * Нативный чекбокс с крупной тап-зоной (вся строка — подпись).
+ * v4: отмеченный — заливка «сделано» (глубокий шалфей, белая галочка 5.28:1). Когда пользователь
+ * ставит отметку, галочка прорисовывается и вокруг расходится мягкая вспышка шалфея — только
+ * по действию (не при загрузке экрана) и только motion-safe.
+ */
+export function Checkbox({
+  label,
+  description,
+  id,
+  className,
+  disabled,
+  onChange,
+  ...rest
+}: CheckboxProps) {
   const autoId = useId()
   const inputId = id ?? autoId
   const descId = description ? `${inputId}-desc` : undefined
+  // Счётчик отметок: новый key перезапускает анимацию у галочки и вспышки.
+  const [bloom, setBloom] = useState(0)
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange?.(event)
+    if (event.target.checked) setBloom((n) => n + 1)
+  }
+
   return (
-    <div className={cn('flex min-h-tap items-start gap-3 py-2', disabled && 'opacity-60', className)}>
-      <span className="relative mt-0.5 inline-flex size-6 shrink-0">
+    <div
+      className={cn('flex min-h-tap items-start gap-3 py-2', disabled && 'opacity-60', className)}
+    >
+      <span className="relative isolate mt-0.5 inline-flex size-6 shrink-0">
         <input
           id={inputId}
           type="checkbox"
           disabled={disabled}
           aria-describedby={descId}
+          onChange={handleChange}
           className={cn(
             'peer size-6 cursor-pointer appearance-none rounded-xs border-2 border-border bg-surface',
-            'transition-colors duration-200 ease-calm checked:border-accent checked:bg-accent',
+            'transition-colors duration-200 ease-calm checked:border-done checked:bg-done hover:border-ink-muted',
             'disabled:cursor-not-allowed',
           )}
           {...rest}
         />
-        <Check
+        {bloom > 0 ? (
+          <span
+            key={`bloom-${bloom}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 hidden rounded-pill bg-sage opacity-0 peer-checked:block motion-safe:animate-check-bloom"
+          />
+        ) : null}
+        <svg
+          key={`check-${bloom}`}
           aria-hidden="true"
-          strokeWidth={2.5}
+          viewBox="0 0 24 24"
+          fill="none"
           className="pointer-events-none absolute inset-0 m-auto hidden size-4 text-on-accent peer-checked:block"
-        />
+        >
+          <path
+            d="M5 12.5l4.5 4.5L19 7.5"
+            pathLength={1}
+            stroke="currentColor"
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="1 2"
+            className={bloom > 0 ? 'motion-safe:animate-check-draw' : undefined}
+          />
+        </svg>
       </span>
       <span className="flex flex-col">
-        <label htmlFor={inputId} className={cn('text-body text-ink', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
+        <label
+          htmlFor={inputId}
+          className={cn('text-body text-ink', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}
+        >
           {label}
         </label>
         {description ? (

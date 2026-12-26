@@ -14,7 +14,7 @@ type State = { error?: string }
 export function EmailForm({ action }: { action: (prev: State, formData: FormData) => Promise<State> }) {
   const [state, formAction, pending] = useActionState(action, {})
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-md bg-surface p-4">
+    <form action={formAction} className="flex flex-col gap-4 rounded-lg bg-surface p-4">
       <Input
         label="Укажите email"
         name="email"

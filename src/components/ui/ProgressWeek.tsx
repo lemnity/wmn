@@ -17,7 +17,8 @@ export type ProgressWeekProps = {
 }
 
 /**
- * Неделя текущего этапа: крупная цифра + шкала из 40 засечек. Цифра продублирована текстом для диктора.
+ * Неделя текущего этапа: крупная цифра (Unbounded) + шкала из 40 засечек. Цифра продублирована текстом для диктора.
+ * v4: для главного места экрана используйте ui/Path («Тропинка») — ProgressWeek остаётся компактной шкалой.
  * В тихом режиме не показывается: экраны не должны его рендерить, in-[.quiet]:hidden — страховка.
  */
 export function ProgressWeek({
@@ -64,9 +65,9 @@ export function ProgressWeek({
       <div aria-hidden="true" className={cn('flex items-end gap-3', centered && 'justify-center')}>
         <span
           className={cn(
-            'font-bold leading-[0.85] tracking-[-0.03em] tabular-nums',
+            'font-display leading-[0.85] font-semibold tracking-[-0.04em] tabular-nums',
             numberColor,
-            size === 'hero' ? 'text-[5.5rem]' : 'text-[3rem]',
+            size === 'hero' ? 'text-[4.5rem]' : 'text-[2.5rem]',
           )}
         >
           {week}
@@ -82,7 +83,7 @@ export function ProgressWeek({
             )}
           >
             из {total}
-            {day ? ` · день ${day}` : ''}
+            {day ? `, день ${day}` : ''}
           </span>
         </span>
       </div>
@@ -96,7 +97,15 @@ export function ProgressWeek({
         className="flex h-2 items-center gap-[3px]"
       >
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={cn('h-2 flex-1 rounded-pill', i < clamped ? fill : empty)} />
+          <span
+            key={i}
+            className={cn(
+              'flex-1 rounded-pill',
+              i < clamped ? fill : empty,
+              // Текущая неделя чуть выше остальных — точка «вы здесь» без отдельного маркера
+              i === clamped - 1 ? 'h-3' : 'h-2',
+            )}
+          />
         ))}
       </div>
     </div>

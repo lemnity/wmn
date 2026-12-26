@@ -3,15 +3,22 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { cn } from './cn'
-import { IconBadge, type IconBadgeTone } from './IconBadge'
+import type { IconBadgeTone } from './IconBadge'
+
+const iconColors: Record<IconBadgeTone, string> = {
+  accent: 'text-accent',
+  urgent: 'text-urgent-ink',
+  wash: 'text-wash-warning-ink',
+  secondary: 'text-secondary',
+}
 
 /**
- * Плитка-раздел главной (home.md 4.3): иконка в подложке и подпись-факт по левому краю,
- * карточка в стиле референса — rounded-xl, тонкая рамка, лёгкая тень.
+ * Плитка-раздел (home.md 4.3), v4: «молоко» радиусом 20px, иконка 24px без подложки,
+ * подпись-факт по левому краю. Без тени и подъёма: hover — мягкая лаванда фоном.
  */
 export function ShortcutTile({
   href,
-  icon,
+  icon: Icon,
   iconTone,
   title,
   caption,
@@ -29,12 +36,12 @@ export function ShortcutTile({
     <Link
       href={href}
       className={cn(
-        'group flex min-h-[7.5rem] flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-xs',
-        'transition-[translate,box-shadow] duration-200 ease-calm hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 motion-reduce:hover:translate-y-0',
+        'group flex min-h-[7.5rem] flex-col justify-between gap-4 rounded-lg bg-surface p-4',
+        'transition-colors duration-200 ease-calm hover:bg-accent-soft active:bg-accent-tint',
         className,
       )}
     >
-      <IconBadge icon={icon} tone={iconTone} />
+      <Icon aria-hidden="true" strokeWidth={1.75} className={cn('size-6', iconColors[iconTone ?? 'accent'])} />
       <span className="flex flex-col">
         <span className="text-body-sm font-semibold text-ink">{title}</span>
         {caption ? <span className="text-caption text-ink-muted">{caption}</span> : null}

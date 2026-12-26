@@ -7,10 +7,10 @@ import { telHref } from '../shell/phone'
 import { BentoCard, BentoGrid } from '../ui/Bento'
 import type { QuietHomeProps } from './QuietHome'
 
-/** «Центр …, 9:00–21:00 · +7 …»: на ПК номер виден текстом — позвонить может быть не с чего. */
+/** «Центр …, 9:00–21:00, +7 …»: на ПК номер виден текстом — позвонить может быть не с чего. */
 function contactLine(c: SupportContactView | undefined, fallback: string): string {
   if (!c?.phone) return 'Контакты на странице поддержки'
-  return [c.name, c.hours, c.phone].filter(Boolean).join(' · ') || fallback
+  return [c.name, c.hours, c.phone].filter(Boolean).join(', ') || fallback
 }
 
 /**
@@ -21,7 +21,7 @@ export function QuietBento({ psychologist, hotline }: QuietHomeProps) {
   return (
     <div data-wide className="flex flex-col gap-8">
       <header className="flex flex-col gap-2 px-1">
-        <h1 className="text-[2.25rem] leading-tight font-bold tracking-[-0.02em] text-ink">
+        <h1 className="font-display text-display-lg font-semibold text-ink">
           Мы рядом
         </h1>
         <p className="max-w-[52ch] text-body text-ink-muted">

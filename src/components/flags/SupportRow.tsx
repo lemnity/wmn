@@ -19,7 +19,14 @@ function hostOf(url: string): string {
  * Телефон и сайт — отдельные строки: каждая целиком одна тап-зона, без вложенных ссылок.
  */
 export function SupportRow({ contact }: { contact: SupportContactView }) {
-  const meta = [SUPPORT_KIND_LABELS[contact.kind], contact.hours].filter(Boolean).join(' · ')
+  const metaParts = [SUPPORT_KIND_LABELS[contact.kind], contact.hours].filter(Boolean)
+  const meta = metaParts.length ? (
+    <span className="flex flex-wrap gap-x-3">
+      {metaParts.map((m) => (
+        <span key={m}>{m}</span>
+      ))}
+    </span>
+  ) : null
   const primaryHref = contact.phone ? telHref(contact.phone) : contact.url
   return (
     <>

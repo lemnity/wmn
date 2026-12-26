@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ListGroup, ListRow } from '@/components/ui/ListGroup'
 import { Notice } from '@/components/ui/Notice'
 import { formatDayLong, formatMonth, todayLocalDay } from '@/data/dates'
+import { plural } from '@/data/labels'
 import { listLabDocuments, type LabDocumentView } from '@/data/lab'
 import { labKindLabel } from '@/lib/lab/indicators'
 
@@ -72,8 +73,8 @@ export default async function LabArchivePage(props: { searchParams: Promise<Reco
                   key={d.id}
                   href={`/kabinet/analizy/${d.id}`}
                   label={labKindLabel(d.kind)}
-                  description={[formatDayLong(d.takenAt, today), week, d.lab].filter(Boolean).join(' · ')}
-                  value={d.valuesCount ? `${d.valuesCount} пок.` : undefined}
+                  description={[formatDayLong(d.takenAt, today), week, d.lab].filter(Boolean).join(', ')}
+                  value={d.valuesCount ? `${d.valuesCount} ${plural(d.valuesCount, ['показатель', 'показателя', 'показателей'])}` : undefined}
                 />
               )
             })}

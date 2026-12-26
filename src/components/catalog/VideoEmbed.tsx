@@ -13,7 +13,7 @@ export function VideoEmbed({
   video,
   title,
   kindLabel = 'Видеоэкскурсия',
-  caption = 'Родзал, палата, душ — как всё устроено внутри',
+  caption = 'Родзал, палата и душ: как всё устроено внутри',
   playLabel = 'Включить видеоэкскурсию',
 }: {
   video: VideoView

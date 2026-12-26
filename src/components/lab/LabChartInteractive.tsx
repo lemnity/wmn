@@ -2,7 +2,7 @@
 
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { buildChart, formatDelta, nearestPointIndex, type ChartBox } from '@/lib/lab/chart'
 import {
@@ -94,11 +94,10 @@ function SeriesChart({
   const [sel, setSel] = useState(pts.length - 1)
   const svgRef = useRef<SVGSVGElement>(null)
   const dragging = useRef(false)
-  const gradId = `lab-grad-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
 
   if (pts.length === 0) {
     return (
-      <p className="rounded-md bg-surface p-4 text-body-sm text-ink-muted">
+      <p className="rounded-lg bg-surface p-4 text-body-sm text-ink-muted">
         Значения записаны текстом — график строится только по числам. Все значения — на странице
         показателя.
       </p>
@@ -113,8 +112,6 @@ function SeriesChart({
 
   const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')
   const baseY = BOX.height - BOX.padBottom
-  const area =
-    pts.length > 1 ? `${line} L${pts[pts.length - 1]!.x} ${baseY} L${pts[0]!.x} ${baseY} Z` : ''
   const labelEvery = Math.max(1, Math.ceil(pts.length / 4))
 
   function pick(clientX: number) {
@@ -160,7 +157,7 @@ function SeriesChart({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-md bg-surface p-3">
+      <div className="rounded-lg bg-surface p-3">
         <div
           role="group"
           tabIndex={0}
@@ -179,12 +176,6 @@ function SeriesChart({
             onPointerCancel={onPointerUp}
             onPointerLeave={onPointerUp}
           >
-            <defs>
-              <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.2} />
-                <stop offset="100%" stopColor="var(--color-accent)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
             {model.yTicks.map((t) => (
               <g key={t.y}>
                 <line
@@ -216,7 +207,6 @@ function SeriesChart({
                 className="fill-secondary-soft"
               />
             ))}
-            {area ? <path d={area} fill={`url(#${gradId})`} /> : null}
             {pts.length > 1 ? (
               <path
                 d={line}
@@ -333,23 +323,23 @@ function PointCard({
     <section
       aria-live="polite"
       aria-label="Выбранное значение"
-      className="rounded-md bg-surface p-4"
+      className="rounded-lg bg-surface p-4"
     >
       <p className="text-caption text-ink-muted">
-        {[dayShort(point.takenAt), week].filter(Boolean).join(' · ')}
+        {[dayShort(point.takenAt), week].filter(Boolean).join(', ')}
       </p>
       <p className="mt-1 flex items-baseline gap-1.5">
-        <span className="text-[2rem] leading-none font-semibold tracking-tight text-ink tabular-nums">
+        <span className="font-display text-display leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums">
           {formatValue(point)}
         </span>
         {series.unit ? <span className="text-body text-ink-muted">{series.unit}</span> : null}
       </p>
-      <dl className="mt-3 grid grid-cols-2 gap-2 text-body-sm">
-        <div className="rounded-sm bg-surface-sunken px-3 py-2">
+      <dl className="mt-4 grid grid-cols-2 border-t border-line pt-3 text-body-sm">
+        <div className="pr-3">
           <dt className="text-caption text-ink-muted">На бланке</dt>
           <dd className="font-medium text-ink tabular-nums">{range ?? 'не указан'}</dd>
         </div>
-        <div className="rounded-sm bg-surface-sunken px-3 py-2">
+        <div className="border-l border-line pl-3">
           <dt className="text-caption text-ink-muted">
             {prev ? `К ${dayShort(prev.takenAt).slice(0, 5)}` : 'Прошлое значение'}
           </dt>

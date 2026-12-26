@@ -1,21 +1,67 @@
 'use client'
 
-import { ArrowRight, ChevronLeft, CircleCheck, Minus, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, Minus, RotateCcw } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { DISTRICTS } from '@/data/labels'
 
 import { MakeMineButton } from '../catalog/MakeMineButton'
-import { MaternityRow } from '../catalog/MaternityRow'
 import { formatRange } from '../mock'
 import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
+import { cn } from '../ui/cn'
 import { Notice } from '../ui/Notice'
 import { RadioGroup, type RadioOption } from '../ui/RadioGroup'
 import { Stepper } from '../ui/Stepper'
-import type { PodborAnswers, PodborResult } from './types'
+import type { PodborAnswers, PodborItem, PodborResult } from './types'
 
 type StepKey = keyof PodborAnswers
+
+type Criterion = { key: string; label: string; miss: string; test: (item: PodborItem) => boolean }
+
+/**
+ * Пункты, которые она отметила, — для полоски совпадений в результате. Только то, о чём просила:
+ * пропущенные вопросы и «не важно» не считаем. Описательно, без оценок.
+ */
+function matchCriteria(a: PodborAnswers): Criterion[] {
+  const list: Criterion[] = []
+  if (a.district && DISTRICTS.some((d) => d.value === a.district))
+    list.push({
+      key: 'district',
+      label: 'В вашем районе',
+      miss: 'В другом районе',
+      test: (i) => i.maternity.districtValue === a.district,
+    })
+  if (a.partnerBirth === 'yes')
+    list.push({
+      key: 'partner',
+      label: 'Партнёрские роды',
+      miss: 'Партнёрские роды не указаны',
+      test: (i) => i.maternity.serviceValues.includes('partner_birth'),
+    })
+  if (a.rooming === 'yes')
+    list.push({
+      key: 'rooming',
+      label: 'Совместное пребывание',
+      miss: 'Совместное пребывание не указано',
+      test: (i) => i.maternity.serviceValues.includes('joint_stay'),
+    })
+  if (a.referral === 'no')
+    list.push({
+      key: 'referral',
+      label: 'Принимает без направления',
+      miss: 'Без направления не принимает',
+      test: (i) => i.maternity.serviceValues.includes('oms_no_referral'),
+    })
+  if (a.dueMonth)
+    list.push({
+      key: 'washing',
+      label: 'Нет санитарных дней рядом с датой родов',
+      miss: 'Санитарные дни рядом с датой родов',
+      test: (i) => !i.washing,
+    })
+  return list
+}
 
 type Step = { key: StepKey; short: string; question: string; hint?: string; options: RadioOption[] }
 
@@ -81,7 +127,7 @@ export function PodborWizard({
       key: 'dueMonth',
       short: 'Дата родов',
       question: 'Когда примерно дата родов?',
-      hint: 'Необязательно. Нужна, чтобы проверить, не закрыт ли роддом на мойку в эти дни.',
+      hint: 'Необязательно. Нужна, чтобы проверить, не закрыт ли роддом на санитарные дни в это время.',
       options: [...months, { value: '', label: 'Пока не знаю' }],
     },
   ]
@@ -133,72 +179,132 @@ export function PodborWizard({
   }
 
   if (result) {
+    const criteria = matchCriteria(answers)
     return (
-      <section aria-labelledby="podbor-result" className="flex flex-col gap-6 pt-4">
+      <section aria-labelledby="podbor-result" className="flex flex-col gap-6 pt-4 lg:pt-0">
         <div className="flex flex-col gap-2">
           <h2
             id="podbor-result"
             ref={headingRef}
             tabIndex={-1}
-            className="text-display font-semibold text-ink focus:outline-none"
+            className="font-display text-title font-semibold tracking-[-0.02em] text-ink focus:outline-none sm:text-display"
           >
             Вам подойдут
           </h2>
-          <p className="text-body-sm text-ink-muted">
+          <p className="max-w-[60ch] text-body-sm text-ink-muted">
             {result.exact
-              ? 'Мы учли ваши ответы. Детали — в карточке роддома.'
+              ? 'Мы учли ваши ответы. Подробности в карточке роддома.'
               : 'Точного совпадения нет. Вот роддома, которые подходят по большинству пунктов.'}
           </p>
         </div>
 
         {result.items.length ? (
-          <ol className="flex flex-col gap-4">
-            {result.items.map((item) => (
-              <Card as="li" key={item.maternity.id} padding="none" className="overflow-hidden">
-                <ul>
-                  <MaternityRow maternity={item.maternity} />
-                </ul>
-                <div className="flex flex-col gap-3 px-4 pb-4">
-                  {item.reasons.length || item.missing.length ? (
-                    <ul className="flex flex-col gap-1" aria-label="Почему подходит">
+          <ol className="grid gap-4 xl:grid-cols-2">
+            {result.items.map((item) => {
+              const rows = criteria.map((c) => ({ ...c, ok: c.test(item) }))
+              const matched = rows.filter((r) => r.ok).length
+              return (
+                <li
+                  key={item.maternity.id}
+                  className="relative flex flex-col gap-4 rounded-lg bg-surface p-5"
+                >
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-title-sm font-semibold text-balance text-ink">
+                      <Link
+                        href={`/roddoma/${item.maternity.slug}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {item.maternity.name}
+                      </Link>
+                    </h3>
+                    <p className="text-body-sm text-ink-muted">{item.maternity.district}</p>
+                    <p className="text-body-sm text-ink-muted">{item.maternity.address}</p>
+                  </div>
+
+                  {rows.length ? (
+                    <div className="flex flex-col gap-3">
+                      <div className="flex flex-col gap-2">
+                        <p className="text-body-sm font-semibold text-ink tabular-nums">
+                          Совпало {matched} из {rows.length}
+                        </p>
+                        <span aria-hidden="true" className="flex gap-1">
+                          {rows.map((r, i) => (
+                            <span
+                              key={r.key}
+                              className={cn(
+                                'h-2 flex-1 origin-left rounded-pill',
+                                r.ok ? 'bg-accent motion-safe:animate-bar-grow-x' : 'bg-viz-track',
+                              )}
+                              style={r.ok ? { animationDelay: `${i * 80}ms` } : undefined}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                      <ul className="flex flex-col gap-1.5" aria-label="Ваши пункты">
+                        {rows.map((r) => (
+                          <li
+                            key={r.key}
+                            className={cn(
+                              'flex items-start gap-2 text-body-sm',
+                              r.ok ? 'text-ink' : 'text-ink-muted',
+                            )}
+                          >
+                            {r.ok ? (
+                              <Check
+                                aria-hidden="true"
+                                className="mt-0.5 size-4 shrink-0 text-accent"
+                                strokeWidth={2.25}
+                              />
+                            ) : (
+                              <Minus
+                                aria-hidden="true"
+                                className="mt-0.5 size-4 shrink-0"
+                                strokeWidth={1.75}
+                              />
+                            )}
+                            <span>
+                              <span className="sr-only">{r.ok ? 'Совпало: ' : 'Не совпало: '}</span>
+                              {r.ok ? r.label : r.miss}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : item.reasons.length ? (
+                    <ul className="flex flex-col gap-1.5" aria-label="Почему подходит">
                       {item.reasons.map((r) => (
                         <li key={r} className="flex items-start gap-2 text-body-sm text-ink">
-                          <CircleCheck aria-hidden="true" className="mt-1 size-4 shrink-0 text-success" strokeWidth={1.75} />
+                          <Check
+                            aria-hidden="true"
+                            className="mt-0.5 size-4 shrink-0 text-accent"
+                            strokeWidth={2.25}
+                          />
                           {r}
-                        </li>
-                      ))}
-                      {item.missing.map((r) => (
-                        <li key={r} className="flex items-start gap-2 text-body-sm text-ink-muted">
-                          <Minus aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={1.75} />
-                          <span>
-                            <span className="sr-only">Не совпало: </span>
-                            {r}
-                          </span>
                         </li>
                       ))}
                     </ul>
                   ) : null}
+
                   {item.washing ? (
                     <Notice tone="warning">
-                      {formatRange(item.washing.startsAt, item.washing.endsAt)} — мойка, это близко к вашей дате.
-                      Держите в запасе второй роддом.
+                      Санитарные дни {formatRange(item.washing.startsAt, item.washing.endsAt)}, это близко к
+                      вашей дате. Держите в запасе второй роддом.
                     </Notice>
                   ) : null}
                   <MakeMineButton
                     phone={item.maternity.emergencyPhone}
                     name={item.maternity.name}
                     slug={item.maternity.slug}
+                    className="mt-auto"
                   />
-                </div>
-              </Card>
-            ))}
+                </li>
+              )
+            })}
           </ol>
         ) : (
-          <Card tone="sunken">
-            <p className="text-body-sm text-ink">
-              Пока в каталоге нет роддомов. Загляните позже — роддома добавляются по мере проверки.
-            </p>
-          </Card>
+          <p className="rounded-lg bg-surface-sunken p-4 text-body-sm text-ink">
+            Пока в каталоге нет роддомов. Загляните позже: роддома добавляются по мере проверки.
+          </p>
         )}
 
         <Button
@@ -209,15 +315,16 @@ export function PodborWizard({
         >
           Пройти заново
         </Button>
-        <p className="px-1 text-caption text-ink-muted">
-          Подбор учитывает данные, которые прислали роддома. Перед родами уточните условия по телефону.
+        <p className="max-w-[60ch] text-caption text-ink-muted">
+          Подбор учитывает данные, которые прислали роддома. Перед родами уточните условия по
+          телефону.
         </p>
       </section>
     )
   }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col lg:max-w-[36rem]">
       <div className="flex min-h-tap items-center">
         {index > 0 ? (
           <Button
@@ -228,20 +335,27 @@ export function PodborWizard({
             Назад
           </Button>
         ) : (
-          <p className="text-caption font-medium text-ink-muted">Подбор роддома · 1 минута</p>
+          <p className="font-display text-title-sm font-semibold tracking-[-0.01em] text-ink">
+            Подбор роддома
+          </p>
         )}
       </div>
 
       <Stepper steps={steps.map((s) => s.short)} current={index} className="mt-3" />
 
       <form
-        className="mt-8 flex flex-col"
+        key={index}
+        className="mt-8 flex flex-col motion-safe:animate-fade-in"
         onSubmit={(e) => {
           e.preventDefault()
           if (answered) goNext(false)
         }}
       >
-        <h2 ref={headingRef} tabIndex={-1} className="text-title font-semibold text-balance text-ink focus:outline-none">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-display text-title font-semibold tracking-[-0.02em] text-balance text-ink focus:outline-none"
+        >
           {step.question}
         </h2>
         {step.hint ? <p className="mt-2 text-body-sm text-ink-muted">{step.hint}</p> : null}
@@ -263,12 +377,13 @@ export function PodborWizard({
           </Notice>
         ) : null}
 
-        {/* Липкая кнопка шага над нижней навигацией (screens.md 3.5) */}
-        <div className="sticky bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom))] z-20 mt-8 flex flex-col gap-1 bg-canvas py-3">
+        {/* Липкая кнопка шага у нижнего края: навигации на этом сценарии нет (screens.md 3.5) */}
+        <div className="sticky bottom-0 z-20 mt-8 flex flex-col gap-1 bg-canvas pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:pb-3 lg:flex-row-reverse lg:justify-start lg:gap-3 lg:bg-transparent">
           <Button
             type="submit"
             size="lg"
             fullWidth
+            className="lg:w-auto"
             disabled={!answered}
             loading={pending}
             loadingLabel="Подбираем…"
@@ -276,7 +391,13 @@ export function PodborWizard({
           >
             {last ? 'Показать роддома' : 'Дальше'}
           </Button>
-          <Button variant="ghost" fullWidth onClick={() => goNext(true)} disabled={pending}>
+          <Button
+            variant="ghost"
+            fullWidth
+            className="lg:w-auto"
+            onClick={() => goNext(true)}
+            disabled={pending}
+          >
             Пропустить вопрос
           </Button>
         </div>

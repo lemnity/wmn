@@ -1,10 +1,11 @@
-import type { CSSProperties } from 'react'
-
 import { formatDayLong } from '@/data/dates'
 import { plural } from '@/data/labels'
-import { barPercent, monthShort, type Activity } from '@/lib/homeCharts'
+import { activityLevel, monthShort, weekdayOf, type Activity } from '@/lib/homeCharts'
 
 import { cn } from '../ui/cn'
+
+/** Заливка клетки по числу отмеченных дел: один тон шалфея, светлее → темнее (последовательная шкала). */
+const LEVEL = ['bg-viz-track', 'bg-done/35', 'bg-done/65', 'bg-done'] as const
 
 function dayTitle(d: { day: string; tasks: number; diary: number }): string {
   const parts = [
@@ -15,78 +16,68 @@ function dayTitle(d: { day: string; tasks: number; diary: number }): string {
 }
 
 /**
- * «Мои 14 дней» (home.md 10.2): столбик — отмеченные дела за день (акцент), точка под базовой
- * линией — была запись в дневнике (голубой, другая форма — не только цвет). Это счёт отметок,
- * а не оценка: без «мало/много», без целей и красного. Столбики ≤ 24px, скругление 4px только
- * сверху, рост от базовой линии (motion-safe). Для диктора — таблица по дням.
+ * «Мои 14 дней» (art-direction-v4, «Визуализации»): две недели клетками, как листок календаря.
+ * Клетка — отмеченные дела за день (ступени одного тона), лавандовая точка в углу — была запись
+ * в дневнике (другая форма и цвет — не только цвет). Под клеткой — число месяца, сегодня обведено.
+ * Это счёт отметок, а не оценка: без целей, «мало/много» и красного. Без анимации появления.
+ * Для диктора — таблица по дням.
  */
 export function ActivityChart({ activity, className }: { activity: Activity; className?: string }) {
-  const { days, scaleMax } = activity
-  const firstDay = days[0]?.day
+  const { days } = activity
+  const first = days[0]?.day
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
-      <div aria-hidden="true" className="flex flex-col">
-        {/* Столбики */}
-        <div className="flex h-24 items-end gap-0.5 border-b border-line">
-          {days.map((d, i) => {
-            const h = barPercent(d.tasks, scaleMax)
-            return (
-              <div
-                key={d.day}
-                title={dayTitle(d)}
-                className="flex h-full flex-1 items-end justify-center"
-              >
-                {h ? (
-                  <span
-                    className={cn(
-                      'w-full max-w-6 origin-bottom rounded-t-[4px] motion-safe:animate-bar-grow',
-                      d.isToday ? 'bg-accent' : 'bg-accent/70',
-                    )}
-                    style={{ height: `${h}%`, animationDelay: `${i * 30}ms` } as CSSProperties}
-                  />
-                ) : null}
-              </div>
-            )
-          })}
-        </div>
-        {/* Точки дневника */}
-        <div className="flex h-4 items-center gap-0.5">
-          {days.map((d) => (
-            <div key={d.day} className="flex flex-1 justify-center">
-              {d.diary ? (
-                <span className="size-2 rounded-pill bg-secondary ring-2 ring-surface" />
-              ) : null}
-            </div>
-          ))}
-        </div>
-        {/* Подписи дней через один (от сегодня назад), сегодня — жирно */}
-        <div className="flex gap-0.5 text-[0.75rem] leading-4 text-ink-muted tabular-nums">
-          {days.map((d, i) => (
+    <div className={cn('flex flex-col gap-3', className)}>
+      <ol aria-hidden="true" className="grid grid-cols-7 gap-x-1.5 gap-y-2">
+        {days.map((d) => (
+          <li key={d.day} title={dayTitle(d)} className="flex flex-col items-center gap-1">
             <span
-              key={d.day}
-              className={cn('flex-1 text-center', d.isToday && 'font-bold text-ink')}
+              className={cn(
+                'relative block aspect-square w-full max-w-11 rounded-[10px]',
+                LEVEL[activityLevel(d.tasks)],
+                d.isToday && 'ring-2 ring-accent ring-offset-2 ring-offset-surface',
+              )}
             >
-              {(days.length - 1 - i) % 2 === 0 ? Number(d.day.slice(8, 10)) : ''}
+              {d.diary ? (
+                <span className="absolute -top-1 -right-1 size-3 rounded-pill bg-accent ring-2 ring-surface" />
+              ) : null}
             </span>
-          ))}
-        </div>
-      </div>
-
-      <ul aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted">
-        <li className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-t-[3px] bg-accent" />
-          отмеченные дела
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span className="size-2 rounded-pill bg-secondary" />
-          запись в дневнике
-        </li>
-        {firstDay ? (
-          <li className="ml-auto">
-            с {Number(firstDay.slice(8, 10))} {monthShort(firstDay)}
+            <span
+              className={cn(
+                'text-caption leading-tight tabular-nums',
+                d.isToday ? 'font-semibold text-ink' : 'text-ink-muted',
+              )}
+            >
+              {d.isToday ? 'сег.' : Number(d.day.slice(8, 10))}
+            </span>
           </li>
+        ))}
+      </ol>
+
+      <div
+        aria-hidden="true"
+        className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-muted"
+      >
+        <span className="flex items-center gap-1.5">
+          дела за день
+          {LEVEL.map((c, i) => (
+            <span
+              key={c}
+              className={cn('size-3 rounded-[4px]', c)}
+              title={i === 3 ? '3 и больше' : String(i)}
+            />
+          ))}
+          <span>0–3+</span>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-3 rounded-pill bg-accent" />
+          запись в дневнике
+        </span>
+        {first ? (
+          <span className="ml-auto">
+            с {Number(first.slice(8, 10))} {monthShort(first)}, {weekdayOf(first)}
+          </span>
         ) : null}
-      </ul>
+      </div>
 
       {/* sr-only на самой таблице не работает (таблица не сжимается) — прячем обёртку */}
       <div className="sr-only">

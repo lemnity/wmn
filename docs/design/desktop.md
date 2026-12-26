@@ -262,7 +262,7 @@
 | `lavender` | `bg-accent-soft border border-transparent text-ink` | `bg-surface/80 border-transparent` | `text-ink-muted` (5.80) |
 | `blue` | `bg-secondary-soft border border-transparent text-ink` | `bg-surface/80 border-transparent`, иконка `text-secondary` | `text-ink-muted` (5.85) |
 | `peach` | `bg-hero border border-transparent text-on-hero` | `bg-surface/80 border-transparent` | `text-on-hero-muted` (5.61) |
-| `wash` | `bg-wash-warning-soft border border-transparent text-wash-warning-ink` | `bg-surface/80`, иконка `text-wash-warning-ink` | `text-wash-warning-ink` (7.04) — только мойка своего роддома |
+| `wash` | `bg-wash-warning-soft border border-transparent text-wash-warning-ink` | `bg-surface/80`, иконка `text-wash-warning-ink` | `text-wash-warning-ink` (7.04) — только санитарные дни своего роддома |
 
 Тона `urgent` нет: «Красные флаги» — `surface` + `iconTone="urgent"` (единственная красная иконка на экране).
 
@@ -281,7 +281,7 @@
 | Шапка экрана | все, где есть `HeroHeader` | `HeroHeader` → карточка `full`, `tone="peach"`: `lg:mx-0 lg:mt-0 lg:rounded-xl lg:p-8`, всё по левому краю, h1 `lg:text-[2.25rem] lg:leading-[2.75rem]`. Плитки внутри — справа (`lg:flex lg:items-end lg:justify-between`). `Curtain` на `lg` — просто поток: `lg:mx-0 lg:mt-8 lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-0` |
 | Списки | профиль, поддержка, мои записи, «Ещё» | `ListGroup` → `lg:rounded-xl lg:border lg:border-line lg:shadow-xs`; группы в 2 колонки, если они независимы (`xl:grid xl:grid-cols-2 xl:gap-6 xl:items-start`), иначе одна колонка `max-w-reading` |
 | Каталоги | роддома, специалисты, афиша, доска | над сеткой — поиск и чипы строкой; карточки `BentoCard size="wide"` с `media` (фото 160×128; нет фото — `bg-hero` со знаком 48px), сетка `grid gap-6 xl:grid-cols-2`. Специалисты: над списком 6 направлений карточками `square` (`grid grid-cols-3 gap-4`, 2 ряда, выбранная — `ring-2 ring-accent`). Доска: `square` с фото сверху, `xl:grid-cols-3` |
-| Карточка объекта | роддом, специалист, событие | `BackLink`; обложка `full` 16:9 `rounded-xl`; ряд `BentoGrid`: [факты — `wide`: адрес, район, «обновлено …», статус мойки] [действие — `wide`, `tone="accent"`: ближайшая экскурсия и единственная primary «Записаться»]; ниже разделы карточками `full` с текстом `max-w-reading` (видео, кто встретит — портреты 4 в ряд, условия, контакты) |
+| Карточка объекта | роддом, специалист, событие | `BackLink`; обложка `full` 16:9 `rounded-xl`; ряд `BentoGrid`: [факты — `wide`: адрес, район, «обновлено …», статус санитарных дней] [действие — `wide`, `tone="accent"`: ближайшая экскурсия и единственная primary «Записаться»]; ниже разделы карточками `full` с текстом `max-w-reading` (видео, кто встретит — портреты 4 в ряд, условия, контакты) |
 | Чтение | красные флаги, поддержка, неделя, сумка, согласия | колонка `max-w-reading`; «Красные флаги» — карточки флагов `xl:grid-cols-2`, «Срочно» 56px внизу остаётся |
 | Формы и сценарии | вход, подбор, запись, профиль-правка, загрузка анализа, «Хочу в каталог» | колонка `max-w-form`, слева (не по центру правой части — так взгляд не прыгает от левой колонки); кнопки шага в конце формы, не липкие (`lg:static lg:shadow-none`), в строку: ghost слева, primary справа |
 | «Сегодня» и главная | — | бенто, home.md 9 |

@@ -18,7 +18,13 @@ export const SEED_EMAILS = {
   staff: 'staff.roddom1@example.local',
   anna: 'anna@example.local',
   maria: 'maria@example.local',
+  /** Занимает окна специалистов в сиде, чтобы были видны полностью занятые дни. */
+  booker: 'zapis.primer@example.local',
 } as const
+
+/** Специалисты (пример) с онлайн-записью в сиде: остальные — без окон, только контакты. */
+const SLOT_SPECIALISTS = ['irina-doula-primer', 'anna-psiholog-primer', 'elena-son-primer']
+const SLOT_HOURS = [10, 12, 15, 18]
 
 const readSeedPassword = (): string => {
   const password = process.env.SEED_PASSWORD
@@ -37,7 +43,7 @@ export async function seed(payload: Payload): Promise<SeedStats> {
   const today = localToday()
   const annaDueDate = dueDateFromWeek(ANNA_WEEK, 1, today)
 
-  // --- Роддома, мойки, экскурсии ---
+  // --- Роддома, санитарные дни, экскурсии ---
   const maternityIds: Record<string, number | string> = {}
   for (const m of MATERNITIES) {
     maternityIds[m.slug] = await s.upsert('maternities', { slug: { equals: m.slug } }, m)
@@ -191,15 +197,16 @@ export async function seed(payload: Payload): Promise<SeedStats> {
   }
 
   // --- Помогающие специалисты (вымышленные) ---
+  const specialistIds: Record<string, number> = {}
   for (const { verifiedDaysAgo, ...sp } of SPECIALISTS) {
-    await s.upsert(
+    specialistIds[sp.slug] = (await s.upsert(
       'specialists',
       { slug: { equals: sp.slug } },
       {
         ...sp,
         verifiedAt: verifiedDaysAgo === null ? null : dayFromToday(-verifiedDaysAgo, today).toISOString(),
       },
-    )
+    )) as number
   }
 
   // --- Пользователи (пароль — только из SEED_PASSWORD) ---
@@ -258,6 +265,54 @@ export async function seed(payload: Payload): Promise<SeedStats> {
         { and: [{ user: { equals: id } }, { type: { equals: type } }] },
         { user: id, type, version: 'seed-1' },
       )
+    }
+  }
+
+  // --- Онлайн-запись к специалистам: окна на 14 дней ---
+  // Каждый 6-й день без окон, дни 2 и 9 заняты целиком (неактивны в календаре), в день 1 занято одно окно.
+  const bookerId = (await s.upsert('users', user(SEED_EMAILS.booker), {
+    email: SEED_EMAILS.booker,
+    password,
+    name: 'Тестовая запись (пример)',
+    role: 'user',
+    stage: 'pregnant',
+    dueDate: dayFromToday(120, today).toISOString(),
+  })) as number
+  for (const [si, slug] of SLOT_SPECIALISTS.entries()) {
+    const sp = SPECIALISTS.find((x) => x.slug === slug)
+    const specialistId = specialistIds[slug]
+    if (!sp || !specialistId) continue
+    const formats = sp.formats ?? ['online']
+    for (let day = 0; day < 14; day++) {
+      if ((day + si) % 6 === 5) continue
+      for (const [hi, hour] of SLOT_HOURS.entries()) {
+        const startsAt = atLocalTime(dayFromToday(day, today), hour)
+        const slotId = (await s.upsert(
+          'specialist-slots',
+          { and: [{ specialist: { equals: specialistId } }, { startsAt: { equals: startsAt } }] },
+          {
+            specialist: specialistId,
+            startsAt,
+            durationMinutes: 60,
+            format: formats[(day + hi) % formats.length],
+            blocked: false,
+          },
+        )) as number
+        const taken = day === 2 || day === 9 || (day === 1 && hi === 1)
+        if (taken) {
+          await s.upsert(
+            'specialist-bookings',
+            { and: [{ slot: { equals: slotId } }, { user: { equals: bookerId } }] },
+            {
+              slot: slotId,
+              user: bookerId,
+              name: 'Тестовая запись (пример)',
+              phone: '+79000000000',
+              status: 'confirmed',
+            },
+          )
+        }
+      }
     }
   }
 

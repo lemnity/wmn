@@ -5,10 +5,11 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 import { cn } from './cn'
 
 /**
- * primary — единственная залитая кнопка экрана (лавандовая заливка, белый текст 5.74:1).
- * tonal — второстепенное действие: мягкая лавандовая заливка с тёмным текстом (8.06:1), v3.2.
- * secondary — белая с тонкой рамкой; ghost — без фона.
- * inverse — главная кнопка на шапке-блоке (HeroHeader): как primary, с низкой тенью.
+ * v4 «Тропинка»: все кнопки — pill, без теней; нажатие — лёгкое сжатие (motion-safe), hover — смена фона.
+ * primary — единственная залитая кнопка экрана (лаванда, белый текст 6.57:1).
+ * tonal — второстепенное действие: мягкая лавандовая заливка, тёмный текст 7.92:1.
+ * secondary — «молоко» с тонкой рамкой (на овсе и на шапке); ghost — без фона.
+ * inverse — главная кнопка на тёмном/цветном блоке: как primary (на сливе — светлая лаванда, см. BentoCard).
  */
 export type ButtonVariant = 'primary' | 'tonal' | 'secondary' | 'ghost' | 'inverse'
 /** md — 44px (минимальная тап-зона), lg — 56px (главное действие экрана). */
@@ -22,26 +23,25 @@ type StyleProps = {
 
 const variantClasses: Record<ButtonVariant, string> = {
   // На экране не больше одной primary-кнопки (art-direction 2.4).
-  primary:
-    'bg-accent text-on-accent shadow-xs hover:bg-accent-strong active:bg-accent-strong disabled:hover:bg-accent',
+  primary: 'bg-accent text-on-accent hover:bg-accent-strong active:bg-accent-strong disabled:hover:bg-accent',
   tonal:
     'bg-accent-tint text-accent-ink hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-accent-tint',
   secondary:
     'bg-surface text-accent-ink border border-line-strong hover:border-accent/40 hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-surface',
   ghost: 'bg-transparent text-accent hover:bg-accent-soft active:bg-accent-soft disabled:hover:bg-transparent',
-  inverse: 'bg-accent text-on-accent shadow-card hover:bg-accent-strong active:bg-accent-strong disabled:hover:bg-accent',
+  inverse: 'bg-accent text-on-accent hover:bg-accent-strong active:bg-accent-strong disabled:hover:bg-accent',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
   md: 'min-h-tap px-5 text-body-sm',
-  lg: 'min-h-tap-lg px-6 text-body-sm',
+  lg: 'min-h-tap-lg px-7 text-body',
 }
 
 export function buttonClasses({ variant = 'primary', size = 'md', fullWidth }: StyleProps = {}) {
   return cn(
     'inline-flex items-center justify-center gap-2 rounded-pill font-semibold select-none',
-    'transition-[background-color,border-color,color,box-shadow,scale] duration-200 ease-calm',
-    'motion-safe:active:scale-[0.98] disabled:active:scale-100',
+    'transition-[background-color,border-color,color,scale] duration-200 ease-calm',
+    'motion-safe:active:scale-[0.97] disabled:active:scale-100 [&_svg]:size-5 [&_svg]:shrink-0',
     'disabled:cursor-not-allowed disabled:opacity-60',
     variantClasses[variant],
     sizeClasses[size],

@@ -1,4 +1,4 @@
-import { CalendarDays, HeartHandshake, Luggage, Search, TriangleAlert } from 'lucide-react'
+import { HeartHandshake, Luggage, Search, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 
 import type { EventView } from '@/data/events'
@@ -8,18 +8,18 @@ import type { SpecialistListItem } from '@/data/specialists'
 import type { MaternityView } from '@/data/types'
 import type { WashTimeline } from '@/lib/homeCharts'
 
-import { TimelinePanel } from '../home/HomeCards'
+import { DaysPanel, TimelinePanel } from '../home/HomeCards'
 import { HomeFacts, type HomeFact } from '../home/HomeFacts'
-import { BrandMark } from '../shell/Logo'
 import { ListingGallery } from '../listings/ListingCards'
 import { SpecialistGallery } from '../specialists/SpecialistGallery'
 import { ButtonLink } from '../ui/Button'
 import { Curtain, HeroHeader } from '../ui/HeroHeader'
-import { IconBadge } from '../ui/IconBadge'
 import { ListGroup, ListRow } from '../ui/ListGroup'
-import { EventsGroup } from './HomeEvents'
+import { GuestJourney } from './Journey'
 
 export type GuestHomeData = {
+  /** `YYYY-MM-DD` по Челябинску — для «через 3 дня» в ленте событий. */
+  today: string
   maternities: MaternityView[]
   /** Ближайшие события (2–3 штуки) и их общее число. */
   events: EventView[]
@@ -34,7 +34,7 @@ export type GuestHomeData = {
   specialistsCount: number
   /** Сколько дней назад роддома обновляли данные (самая свежая правка); null — нет данных. */
   freshDays: number | null
-  /** Таймлайн моек на ближайшие 3 месяца (home.md 10.1). */
+  /** Таймлайн санитарных дней на ближайшие 3 месяца (home.md 10.1). */
   timeline: WashTimeline
 }
 
@@ -73,80 +73,67 @@ export function freshNote(days: number | null): string | undefined {
       : days === 1
         ? 'вчера'
         : `${days} ${plural(days, ['день', 'дня', 'дней'])} назад`
-  return `Данные роддомов обновлены ${when} — их правят сотрудники роддомов`
+  return `Данные роддомов обновлены ${when}, их вносят сотрудники роддомов`
 }
 
+/** Заголовок и подзаголовок гостевой главной — общие для мобильной и ПК. */
+export const GUEST_TITLE = 'Рядом на всём пути'
+export const GUEST_LEAD =
+  'Роддома Челябинска и области из первых рук, ваша неделя и куда обратиться за помощью.'
+export const PODBOR_NOTE = 'Пять вопросов, без регистрации. Учтём санитарные дни.'
+
 /**
- * Главная для гостя (home.md 4, 10): герой с живыми фактами, «Ваша неделя» первой в шторке,
- * таймлайн моек (кто принимает), события с «листком» даты, ленты, безопасность, тихие ссылки.
+ * Главная для гостя на телефоне (art-direction-v4): крупный заголовок Gilroy и подбор роддома, сливовый
+ * блок «Ваш путь по неделям» с тропинкой, живые факты, кто принимает сегодня (таймлайн санитарных дней),
+ * лента ближайших событий, ленты специалистов и объявлений, безопасность строками.
  * Данные — из БД (src/data/home.ts). ПК-версия — GuestBento.
  */
 export function GuestHome(data: GuestHomeData) {
-  const { events, bagCount, specialists, listings, timeline } = data
+  const { events, eventsCount, bagCount, specialists, listings, timeline, today } = data
 
   return (
     <div className="flex flex-col">
-      <HeroHeader className="pb-10">
+      <HeroHeader className="pb-16">
         <div className="flex flex-col items-start gap-3 pt-4">
-          <BrandMark className="size-14 text-brand-mark in-[.quiet]:hidden" strokeWidth={2.6} />
-          <h1 className="text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.01em] text-balance">
-            Всё важное — рядом
+          <h1 className="font-display text-display font-semibold tracking-[-0.02em] text-balance">
+            {GUEST_TITLE}
           </h1>
-          <p className="max-w-[34ch] text-body text-on-hero-muted">
-            Роддома Челябинска и области из первых рук, ваша неделя и поддержка в одном месте
-          </p>
+          <p className="max-w-[36ch] text-body text-on-hero-muted">{GUEST_LEAD}</p>
         </div>
         <ButtonLink
           href="/podbor"
-          variant="inverse"
           size="lg"
           fullWidth
           className="mt-6"
-          icon={<Search aria-hidden="true" className="size-5" strokeWidth={2} />}
+          icon={<Search aria-hidden="true" strokeWidth={2} />}
         >
-          Подобрать роддом за минуту
+          Подобрать роддом
         </ButtonLink>
-        <p className="mt-2 text-center text-caption text-on-hero-muted">
-          Без регистрации · 5 вопросов
-        </p>
-        <HomeFacts
-          facts={guestFacts(data)}
-          note={freshNote(data.freshDays)}
-          tone="onHero"
-          className="mt-6"
-        />
+        <p className="mt-2 text-center text-caption text-on-hero-muted">{PODBOR_NOTE}</p>
+        <div className="mt-8">
+          <GuestJourney frame="card" />
+        </div>
       </HeroHeader>
 
-      <Curtain>
-        <section
-          aria-labelledby="week-title"
-          className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 shadow-xs"
-        >
-          <div className="flex items-center gap-3">
-            <IconBadge icon={CalendarDays} />
-            <h2 id="week-title" className="text-title-sm font-bold text-ink">
-              Ваша неделя
-            </h2>
-          </div>
-          <p className="text-body text-ink-muted">
-            Укажите дату — покажем путь до ПДР, дела на сегодня и предупредим, если ваш роддом
-            закроется на мойку. Дневник бесплатный.
-          </p>
-          <ButtonLink href="/vhod?next=/" variant="secondary" fullWidth>
-            Войти по email или VK ID
-          </ButtonLink>
-        </section>
+      <Curtain className="gap-8">
+        <HomeFacts facts={guestFacts(data)} note={freshNote(data.freshDays)} />
 
-        {/* Таймлайн моек вместо списка роддомов: кто принимает сейчас и кто закроется (home.md 10.1) */}
+        {/* Таймлайн санитарных дней вместо списка роддомов: кто принимает сейчас и кто закроется */}
         <TimelinePanel timeline={timeline} frame="card" />
 
-        <EventsGroup title="Ближайшие события" events={events} />
+        <DaysPanel
+          events={events}
+          today={today}
+          allCount={eventsCount}
+          frame="plain"
+          title="Ближайшие события"
+        />
 
         <SpecialistGallery specialists={specialists} />
 
         <ListingGallery listings={listings} />
 
-        <ListGroup aria-label="Безопасность и подготовка">
+        <ListGroup title="Безопасность и подготовка">
           <ListRow
             href="/flagi"
             icon={<TriangleAlert strokeWidth={1.75} />}
@@ -160,7 +147,7 @@ export function GuestHome(data: GuestHomeData) {
             label="Сумка в роддом"
             description={
               bagCount
-                ? `Чек-лист: ${bagCount} ${plural(bagCount, ['вещь', 'вещи', 'вещей'])}`
+                ? `Чек-лист на ${bagCount} ${plural(bagCount, ['вещь', 'вещи', 'вещей'])}`
                 : 'Чек-лист вещей'
             }
           />
@@ -172,7 +159,7 @@ export function GuestHome(data: GuestHomeData) {
           />
         </ListGroup>
 
-        <div className="flex flex-col gap-1 px-4">
+        <div className="flex flex-col gap-1 px-1">
           <nav aria-label="Ещё" className="flex flex-wrap gap-x-4">
             <Link
               href="/soglasiya"

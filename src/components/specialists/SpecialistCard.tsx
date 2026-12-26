@@ -43,7 +43,13 @@ export function SpecialistPhoto({
   const primary = primarySpecialization(specialist.specializations, preferredSpec)
   const tone = PLACEHOLDER_TONES[toneIndex(specialist.id, PLACEHOLDER_TONES.length)]
   return (
-    <div className={cn('relative overflow-hidden', specialist.photoUrl ? 'bg-surface-sunken' : tone, className)}>
+    <div
+      className={cn(
+        'relative overflow-hidden',
+        specialist.photoUrl ? 'bg-surface-sunken' : tone,
+        className,
+      )}
+    >
       {specialist.photoUrl ? (
         <Image
           src={specialist.photoUrl}
@@ -60,7 +66,7 @@ export function SpecialistPhoto({
           <span className="absolute -top-[14%] -left-[16%] size-[45%] rounded-pill bg-surface/25" />
           <span
             className={cn(
-              'relative font-bold tracking-[-0.02em] select-none',
+              'relative font-display font-semibold tracking-[-0.02em] select-none',
               size === 'portrait'
                 ? 'text-[4.5rem] leading-none'
                 : size === 'hero'
@@ -73,7 +79,9 @@ export function SpecialistPhoto({
           <span
             className={cn(
               'absolute inline-flex items-center justify-center rounded-pill bg-surface/80 text-current',
-              size === 'hero' ? 'right-1.5 bottom-1.5 size-7 [&_svg]:size-4' : 'right-2.5 bottom-2.5 size-8 [&_svg]:size-4',
+              size === 'hero'
+                ? 'right-1.5 bottom-1.5 size-7 [&_svg]:size-4'
+                : 'right-2.5 bottom-2.5 size-8 [&_svg]:size-4',
             )}
           >
             <SpecIcon value={primary} strokeWidth={1.75} />
@@ -85,7 +93,7 @@ export function SpecialistPhoto({
 }
 
 /**
- * Фото-карточка специалиста (референс «Recommended Doctor's»): белая, мягкая тень, сверху фото 1:1
+ * Фото-карточка специалиста: «молоко» без тени, сверху фото 1:1
  * со скруглением 12px, под ним имя акцентом (до 2 строк), направление и цена мелко.
  * Платное размещение — бейдж «Реклама» на фото (38-ФЗ, rules.md 7.2): белый с тёмным текстом, не красный.
  * Вся карточка — одна ссылка на /specialisty/[slug].
@@ -102,18 +110,19 @@ export function SpecialistCard({
   className?: string
 }) {
   const primary = primarySpecialization(specialist.specializations, preferredSpec)
-  const specs = (primary
-    ? [primary, ...specialist.specializations.filter((s) => s !== primary)]
-    : specialist.specializations
+  const specs = (
+    primary
+      ? [primary, ...specialist.specializations.filter((s) => s !== primary)]
+      : specialist.specializations
   )
     .map(specializationLabel)
-    .join(' · ')
+    .join(', ')
   return (
     <Link
       href={`/specialisty/${specialist.slug}`}
       className={cn(
-        'group flex h-full flex-col gap-2.5 rounded-lg border border-line bg-surface p-2 shadow-card',
-        'transition-[translate] duration-200 ease-calm hover:-translate-y-0.5 motion-reduce:hover:translate-y-0',
+        'group flex h-full flex-col gap-2.5 rounded-lg bg-surface p-2 ring-1 ring-transparent',
+        'transition-shadow duration-200 ease-calm hover:ring-line-strong',
         className,
       )}
     >
@@ -125,13 +134,15 @@ export function SpecialistCard({
           className="aspect-square rounded-md"
         />
         {specialist.isSponsored ? (
-          <span className="absolute top-2 left-2 inline-flex items-center rounded-xs bg-surface px-2 py-0.5 text-caption font-semibold text-ink shadow-card">
+          <span className="absolute top-2 left-2 inline-flex items-center rounded-xs bg-surface px-2 py-0.5 text-caption font-semibold text-ink">
             Реклама
           </span>
         ) : null}
       </div>
       <span className="flex flex-1 flex-col gap-0.5 px-1 pb-1">
-        <span className="line-clamp-2 text-body-sm leading-snug font-semibold text-accent">{specialist.name}</span>
+        <span className="line-clamp-2 text-body-sm leading-snug font-semibold text-ink group-hover:text-accent">
+          {specialist.name}
+        </span>
         <span className="line-clamp-1 text-caption text-ink-muted">{specs}</span>
         {specialist.priceFrom ? (
           <span className="mt-auto line-clamp-1 pt-1 text-caption font-medium text-ink tabular-nums">

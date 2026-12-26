@@ -116,7 +116,7 @@ export function BookingForm({ action, maternity, slots, defaultName, defaultPhon
             label: <span className="tabular-nums">{formatDateTime(s.startsAt)}</span>,
             description: s.alreadyBooked
               ? 'Вы уже записаны — статус в «Моих записях»'
-              : [seatsLabel(s.seatsLeft), s.note].filter(Boolean).join(' · '),
+              : [seatsLabel(s.seatsLeft), s.note].filter(Boolean).join(', '),
             disabled: s.alreadyBooked,
           }))}
         />

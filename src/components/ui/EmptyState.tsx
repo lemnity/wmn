@@ -2,18 +2,18 @@ import type { ReactNode } from 'react'
 
 import { cn } from './cn'
 
-/** Абстрактная иллюстрация «камень и линия горизонта». В тихом режиме скрывается. */
-function StoneHorizon() {
+/** Мотив «тропинки»: пунктир пути и точка, откуда начать. Декоративный, в тихом режиме скрыт. */
+function PathStart() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 120 72"
-      className="h-18 w-30 in-[.quiet]:hidden"
-      fill="none"
-    >
-      <path d="M0 56 C 30 50, 50 58, 80 52 S 110 50, 120 54 V72 H0Z" className="fill-surface-sunken" />
-      <ellipse cx="62" cy="44" rx="26" ry="16" className="fill-accent-soft" />
-      <circle cx="92" cy="18" r="8" className="fill-secondary-soft" />
+    <svg aria-hidden="true" viewBox="0 0 120 48" className="h-12 w-30 in-[.quiet]:hidden" fill="none">
+      <path
+        d="M10 36 C 34 36, 40 14, 64 16 S 98 34, 112 12"
+        className="stroke-path-track"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeDasharray="0.1 8"
+      />
+      <circle cx="10" cy="36" r="7" className="fill-path stroke-canvas" strokeWidth={3} />
     </svg>
   )
 }
@@ -27,18 +27,22 @@ export type EmptyStateProps = {
   className?: string
 }
 
+/**
+ * Пустое состояние v4: по левому краю, заголовок Unbounded, приглашение к действию в action
+ * («Указать дату», «Записать первую мысль»), мотив начала тропинки вместо иллюстрации.
+ */
 export function EmptyState({ title, description, icon, action, className }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center', className)}>
+    <div className={cn('flex flex-col items-start gap-3 px-1 py-8 text-left', className)}>
       {icon ? (
-        <span aria-hidden="true" className="inline-flex size-14 items-center justify-center rounded-pill bg-accent-soft text-accent [&_svg]:size-7">
+        <span aria-hidden="true" className="inline-flex text-accent [&_svg]:size-8">
           {icon}
         </span>
       ) : (
-        <StoneHorizon />
+        <PathStart />
       )}
-      <h3 className="text-title-sm font-semibold text-ink">{title}</h3>
-      {description ? <p className="max-w-[32ch] text-body text-ink-muted">{description}</p> : null}
+      <h3 className="font-display text-title-sm font-medium tracking-[-0.01em] text-ink">{title}</h3>
+      {description ? <p className="max-w-[40ch] text-body text-ink-muted">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   )

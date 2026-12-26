@@ -6,7 +6,7 @@ import type { RedFlag } from '../mock'
 export function RedFlagCard({ flag, headingLevel = 3 }: { flag: RedFlag; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
-    <article className="flex flex-col gap-3 rounded-lg bg-urgent-soft p-4">
+    <article className="flex w-full flex-col gap-3 rounded-lg bg-urgent-soft p-4 lg:p-5">
       <div className="flex items-start gap-3">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-urgent-ink" strokeWidth={1.75} />
         <div className="flex flex-col gap-1">
@@ -16,7 +16,7 @@ export function RedFlagCard({ flag, headingLevel = 3 }: { flag: RedFlag; heading
       </div>
       <a
         href="tel:103"
-        className="inline-flex min-h-tap items-center justify-center gap-2 self-start rounded-pill bg-urgent px-5 text-body-sm font-semibold text-on-urgent hover:bg-urgent-strong"
+        className="mt-auto inline-flex min-h-tap items-center justify-center gap-2 self-start rounded-pill bg-urgent px-5 text-body-sm font-semibold text-on-urgent hover:bg-urgent-strong"
       >
         <Phone aria-hidden="true" className="size-5" strokeWidth={2} />
         Позвонить 103

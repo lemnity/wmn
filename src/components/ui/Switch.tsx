@@ -41,7 +41,7 @@ export function Switch({ label, checked, defaultChecked = false, onChange, disab
       >
         <span
           className={cn(
-            'absolute size-[27px] rounded-pill bg-surface shadow-xs transition-transform duration-200 ease-calm',
+            'absolute size-[27px] rounded-pill bg-surface shadow-card ring-1 ring-line-strong transition-transform duration-300 ease-soft-out',
             on ? 'translate-x-[21px]' : 'translate-x-px',
           )}
         />

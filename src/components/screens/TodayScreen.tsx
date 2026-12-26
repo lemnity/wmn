@@ -1,17 +1,17 @@
 import {
   CalendarCheck,
-  CalendarDays,
+  FlaskConical,
   HeartHandshake,
-  ListChecks,
+  Luggage,
   MapPin,
-  MessagesSquare,
   NotebookPen,
-  Sparkles,
+  TriangleAlert,
 } from 'lucide-react'
-import Link from 'next/link'
 
-import { formatDayNumeric } from '@/data/dates'
+import { formatDayLong, formatDayNumeric, todayLocalDay } from '@/data/dates'
 import type { EventView } from '@/data/events'
+import { emptyHomeExtras, type HomeExtras } from '@/data/homeStats'
+import { plural } from '@/data/labels'
 import type { ListingListItem } from '@/data/listings'
 import type { SpecialistListItem } from '@/data/specialists'
 import type { TodayView } from '@/data/today'
@@ -23,27 +23,21 @@ import {
   mockPostpartumDailyTip,
   type Session,
 } from '../mock'
-import { EggProgress } from '../egg/EggProgress'
+import { PHASE_PARAM } from '../flags/phaseParam'
+import { ActivityPanel, DaysPanel, relativeDay, TimelinePanel } from '../home/HomeCards'
+import { ListingGallery } from '../listings/ListingCards'
 import { MaternitySync } from '../profile/MaternitySync'
 import { UrgentButton } from '../shell/UrgentButton'
-import { ListingGallery } from '../listings/ListingCards'
 import { SpecialistGallery } from '../specialists/SpecialistGallery'
 import { BreastfeedingChat } from '../today/BreastfeedingChat'
-import { EventsGroup } from '../today/HomeEvents'
-import { PastDuePrompt } from '../today/PastDuePrompt'
+import { TodayJourney } from '../today/Journey'
 import { TaskList } from '../today/TaskList'
 import { greetingLine, toTaskItems } from '../today/todayShared'
 import { WashingNotice } from '../today/WashingNotice'
-import { ButtonLink } from '../ui/Button'
-import { Card } from '../ui/Card'
 import { Avatar, Curtain, HeroHeader } from '../ui/HeroHeader'
 import { ListGroup, ListRow } from '../ui/ListGroup'
 import { Notice } from '../ui/Notice'
-import { StatTile, StatTiles } from '../ui/StatTile'
-import { plural } from '@/data/labels'
-import { formatDayLong, todayLocalDay } from '@/data/dates'
-import { emptyHomeExtras, type HomeExtras } from '@/data/homeStats'
-import { ActivityPanel, TimelinePanel, WeekPanel } from '../home/HomeCards'
+import { SectionTitle } from '../ui/SectionTitle'
 
 export type TodayActions = {
   toggleTask: (taskId: number, done: boolean) => Promise<{ ok: boolean }>
@@ -115,10 +109,16 @@ export function mockTodayView(session: Session): TodayView {
   }
 }
 
+/** «Подсказка дня»: текст и источник — без «·», врач и дата словами. */
+export function tipSource(tip: NonNullable<TodayView['tip']>): string | undefined {
+  if (!tip.reviewedAt) return tip.source
+  return `Проверено врачом ${formatDayNumeric(tip.reviewedAt)}${tip.reviewedBy ? `, ${tip.reviewedBy}` : ''}`
+}
+
 /**
- * «Сегодня» на телефоне и планшете (home.md 5, 6): приветствие с аватаром, неделя по левому краю,
- * плитки с иконками, «Что важно на этой неделе»; в шторке — мойка своего роддома, дела, подсказка,
- * дневник, события рядом. Серверный компонент с клиентскими островами. ПК-версия — TodayBento.
+ * «Сегодня» на телефоне и планшете (art-direction-v4): приветствие, один сливовый блок с «тропинкой»
+ * и яичком, дальше — дела с кольцом, «Мои 14 дней», ближайшие дни лентой, подсказка, «Моё» строками,
+ * таймлайн санитарных дней. Серверный компонент с клиентскими островами. ПК-версия — TodayBento.
  * Тихий режим сюда не попадает: для него QuietHome (rules.md 1.6).
  */
 export function TodayScreen(props: Props) {
@@ -134,158 +134,31 @@ export function TodayScreen(props: Props) {
   const x = (isMock ? undefined : props.extras) ?? emptyHomeExtras(todayLocalDay(now))
 
   const postpartum = view.phase === 'postpartum'
-  const showWeek = view.hasDate && !view.needsHealthConsent
-  const askBirth = showWeek && !postpartum && view.isPastDue && !snoozed
   const tasks = toTaskItems(view)
-  const doneCount = tasks.filter((t) => t.done).length
   const name = view.name.trim()
+  const ownLane = x.timeline?.lanes.find((l) => l.id === x.ownMaternityId)
+  const { diary, doctorQuestions, records } = view.counts
 
   return (
     <div className="flex flex-col">
-      <HeroHeader>
-        <div className="flex items-center gap-3 pt-2">
+      <HeroHeader className="pb-16">
+        <div className="flex items-center gap-3 pt-2 pb-5">
           <Avatar initial={name.slice(0, 1).toLocaleUpperCase('ru') || '·'} size="sm" />
-          <h1 className="text-title-sm font-bold">{greetingLine(view, now)}</h1>
+          <h1 className="font-display text-title-sm font-semibold tracking-[-0.01em]">
+            {greetingLine(view, now)}
+          </h1>
         </div>
-
-        {!view.hasDate ? (
-          <div className="mt-4 flex flex-col gap-3 rounded-md bg-on-hero/15 p-4">
-            <p className="text-body">
-              Укажите дату родов или дату рождения ребёнка — покажем вашу неделю и дела на сегодня.
-            </p>
-            <ButtonLink href="/kabinet/izmenit" variant="inverse">
-              Указать дату
-            </ButtonLink>
-          </div>
-        ) : view.needsHealthConsent ? (
-          <div className="mt-4 flex flex-col gap-3 rounded-md bg-on-hero/15 p-4">
-            <p className="text-body">Разрешите учитывать дату, чтобы показать вашу неделю.</p>
-            <ButtonLink href="/soglasiya?next=/" variant="inverse">
-              Разрешить
-            </ButtonLink>
-          </div>
-        ) : askBirth ? (
-          <PastDuePrompt snoozeAction={actions?.snoozePastDue} />
-        ) : (
-          <Link
-            href="/kabinet/nedelya"
-            aria-label="Открыть мою неделю"
-            className="mt-5 block rounded-md"
-          >
-            <EggProgress
-              tone="onHero"
-              phase={view.phase}
-              week={view.week}
-              day={view.day}
-              isPastDue={view.isPastDue}
-            />
-          </Link>
-        )}
-
-        {/* Путь до ПДР одной строкой под «Яичком»: дата, дни, триместр (home.md 10.3) */}
-        {x.due && showWeek && !askBirth ? (
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-on-hero">
-            <span className="font-semibold">ПДР {formatDayLong(x.due.day)}</span>
-            <span aria-hidden="true" className="text-on-hero-muted">
-              ·
-            </span>
-            <span>
-              {x.due.countdown.isPast
-                ? 'дата прошла'
-                : `осталось ${x.due.countdown.daysLeft} ${plural(x.due.countdown.daysLeft, ['день', 'дня', 'дней'])}`}
-            </span>
-            <span aria-hidden="true" className="text-on-hero-muted">
-              ·
-            </span>
-            <span>{x.due.countdown.trimester}-й триместр</span>
-          </p>
-        ) : null}
-
-        <StatTiles label="Разделы">
-          <StatTile
-            icon={NotebookPen}
-            value={view.counts.diary}
-            label="дневник"
-            title="Дневник"
-            unit={plural(view.counts.diary, ['запись', 'записи', 'записей'])}
-            href="/kabinet/dnevnik"
-          />
-          <StatTile
-            icon={ListChecks}
-            value={tasks.length ? `${doneCount}/${tasks.length}` : '—'}
-            label="дела"
-            title="Дела на сегодня"
-            unit={tasks.length ? 'сделано' : 'нет дел'}
-            href={tasks.length ? '#tasks' : '/kabinet/nedelya'}
-          />
-          {postpartum ? (
-            <>
-              {view.breastfeedingChatUrl ? (
-                <StatTile
-                  icon={MessagesSquare}
-                  iconTone="secondary"
-                  value="Чат"
-                  label="кормящих"
-                  title="Мамы на ГВ"
-                  unit="кормящих"
-                  href={view.breastfeedingChatUrl}
-                />
-              ) : (
-                <StatTile
-                  icon={CalendarCheck}
-                  value={view.counts.records}
-                  label="записи"
-                  title="Мои записи"
-                  unit={plural(view.counts.records, ['запись', 'записи', 'записей'])}
-                  href="/kabinet/zapisi"
-                />
-              )}
-              <StatTile
-                icon={HeartHandshake}
-                value="Помощь"
-                label="рядом"
-                title="Куда обратиться"
-                unit="рядом"
-                href="/podderzhka"
-              />
-            </>
-          ) : (
-            <>
-              <StatTile
-                icon={CalendarCheck}
-                value={view.counts.records}
-                label="записи"
-                title="Мои записи"
-                unit={plural(view.counts.records, ['запись', 'записи', 'записей'])}
-                href="/kabinet/zapisi"
-              />
-              <StatTile
-                icon={MapPin}
-                value={view.maternity ? 'Мой' : '—'}
-                label="роддом"
-                title={view.maternity ? view.maternity.name : 'Выбрать роддом'}
-                unit="роддом"
-                href={view.maternity ? `/roddoma/${view.maternity.slug}` : '/kabinet/roddom'}
-              />
-            </>
-          )}
-        </StatTiles>
-
-        {showWeek && !askBirth ? (
-          <ButtonLink
-            href="/kabinet/nedelya"
-            variant="inverse"
-            size="lg"
-            fullWidth
-            className="mt-6"
-            icon={<CalendarDays aria-hidden="true" className="size-5" strokeWidth={2} />}
-          >
-            Что важно на этой неделе
-          </ButtonLink>
-        ) : null}
+        <TodayJourney
+          view={view}
+          extras={x}
+          frame="card"
+          snoozed={snoozed}
+          actions={actions}
+         
+        />
       </HeroHeader>
 
-      <Curtain>
+      <Curtain className="gap-8">
         {justSwitched ? (
           <Notice tone="success" live>
             Готово. Теперь приложение показывает первые недели после родов.
@@ -302,58 +175,96 @@ export function TodayScreen(props: Props) {
 
         <ActivityPanel activity={x.activity} frame="card" />
 
-        <WeekPanel week={x.week} frame="card" />
+        <DaysPanel
+          events={events}
+          week={x.week}
+          today={x.today}
+          frame="plain"
+          title="Ближайшие дни"
+        />
 
         {view.tip ? (
-          <Card as="section" aria-labelledby="tip-title" className="flex flex-col gap-2">
-            <h2
-              id="tip-title"
-              className="flex items-center gap-2 text-body-sm font-semibold text-accent"
-            >
-              <Sparkles aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <section aria-labelledby="tip-title" className="flex flex-col gap-2 rounded-lg bg-hero p-5">
+            <SectionTitle id="tip-title" size="sm">
               Подсказка дня
-            </h2>
+            </SectionTitle>
             <p className="text-body text-ink">{view.tip.text}</p>
-            <p className="text-caption text-ink-muted">
-              {view.tip.reviewedAt
-                ? `Проверено врачом ${formatDayNumeric(view.tip.reviewedAt)}${view.tip.reviewedBy ? ` · ${view.tip.reviewedBy}` : ''}`
-                : view.tip.source}
-            </p>
-          </Card>
+            {tipSource(view.tip) ? (
+              <p className="text-caption text-ink-muted">{tipSource(view.tip)}</p>
+            ) : null}
+          </section>
         ) : null}
 
-        <ListGroup title="Дневник">
+        <ListGroup title="Моё">
           <ListRow
-            href="/kabinet/dnevnik/novaya"
+            href="/kabinet/dnevnik"
             icon={<NotebookPen strokeWidth={1.75} />}
-            label="Как вы сегодня?"
+            label="Дневник"
+            description={
+              diary || doctorQuestions
+                ? `${diary} ${plural(diary, ['запись', 'записи', 'записей'])}, ${doctorQuestions} ${plural(doctorQuestions, ['вопрос', 'вопроса', 'вопросов'])} врачу`
+                : 'Как вы сегодня? Первая запись займёт минуту'
+            }
           />
           <ListRow
-            href="/kabinet/dnevnik?tab=doctor"
-            label="Вопросы врачу"
-            value={view.counts.doctorQuestions ? String(view.counts.doctorQuestions) : undefined}
+            href={x.nextRecord?.href ?? '/kabinet/zapisi'}
+            icon={<CalendarCheck strokeWidth={1.75} />}
+            label={x.nextRecord ? x.nextRecord.title : 'Мои записи'}
+            description={
+              x.nextRecord
+                ? `${relativeDay(x.today, x.nextRecord.day)}, ${formatDayLong(x.nextRecord.day, x.nextRecord.day)} в ${x.nextRecord.startsAt.slice(11, 16)}`
+                : records
+                  ? `${records} ${plural(records, ['запись', 'записи', 'записей'])}, ближайших нет`
+                  : 'Экскурсии в роддом и мероприятия'
+            }
           />
-        </ListGroup>
-
-        {postpartum ? (
-          <ListGroup title="Рядом">
+          {postpartum ? (
             <ListRow
               href="/podderzhka"
               icon={<HeartHandshake strokeWidth={1.75} />}
               label="Психолог, сон, выплаты"
               description="Куда обратиться, если тяжело или есть вопросы"
             />
-          </ListGroup>
-        ) : null}
-
-        <EventsGroup title={postpartum ? 'События' : 'Рядом с вами'} events={events} />
+          ) : (
+            <>
+              <ListRow
+                href={view.maternity ? `/roddoma/${view.maternity.slug}` : '/kabinet/roddom'}
+                icon={<MapPin strokeWidth={1.75} />}
+                label={view.maternity ? view.maternity.name : 'Выбрать роддом'}
+                description={
+                  ownLane?.washingToday
+                    ? `Санитарные дни до ${formatDayLong(ownLane.washingToday.endsAt, ownLane.washingToday.endsAt)}`
+                    : ownLane
+                      ? 'Мой роддом, сегодня принимает'
+                      : view.maternity
+                        ? 'Мой роддом'
+                        : 'Подскажем, если он закроется на санитарные дни'
+                }
+              />
+              <ListRow href="/sumka" icon={<Luggage strokeWidth={1.75} />} label="Сумка в роддом" />
+            </>
+          )}
+          <ListRow
+            href="/kabinet/analizy"
+            icon={<FlaskConical strokeWidth={1.75} />}
+            label="Мои анализы"
+            description="Личный архив бланков"
+          />
+          <ListRow
+            href={postpartum ? `/flagi?etap=${PHASE_PARAM.postpartum}` : '/flagi'}
+            icon={<TriangleAlert strokeWidth={1.75} />}
+            iconTone="urgent"
+            label="Красные флаги"
+            description="Когда звонить 103, не дожидаясь приёма"
+          />
+        </ListGroup>
 
         {!postpartum && x.timeline ? (
           <TimelinePanel
             timeline={x.timeline}
             ownId={x.ownMaternityId}
             frame="card"
-            title="Мойки и ваша дата"
+            title="Санитарные дни и ваша дата"
           />
         ) : null}
 

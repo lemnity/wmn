@@ -38,7 +38,7 @@ export default async function LabDocumentPage(props: {
     <div className="flex flex-col gap-6">
       <ScreenTitle
         title={labKindLabel(doc.kind)}
-        lead={[formatDayLong(doc.takenAt, todayLocalDay()), week, doc.lab].filter(Boolean).join(' · ')}
+        lead={[formatDayLong(doc.takenAt, todayLocalDay()), week, doc.lab].filter(Boolean).join(', ')}
       />
 
       {sp.zagruzheno ? (
@@ -60,7 +60,7 @@ export default async function LabDocumentPage(props: {
       ) : null}
 
       {doc.fileMime === 'image/jpeg' ? (
-        <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-md bg-surface">
+        <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg bg-surface">
           {/* Не next/image: файл приватный, его нельзя пропускать через оптимизатор и кэш. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={fileUrl} alt="Фото бланка" className="max-h-96 w-full object-contain" />
@@ -72,7 +72,7 @@ export default async function LabDocumentPage(props: {
       ) : null}
 
       {doc.note ? (
-        <section className="flex flex-col gap-1 rounded-md bg-surface p-4">
+        <section className="flex flex-col gap-1 rounded-lg bg-surface p-4">
           <h2 className="text-caption font-medium text-ink-muted">Заметка</h2>
           <p className="text-body-sm whitespace-pre-line text-ink">{doc.note}</p>
         </section>
@@ -83,7 +83,7 @@ export default async function LabDocumentPage(props: {
         {values.length ? (
           <ValueList values={values} back={back} quiet={quiet} askAction={askDoctorAction} deleteAction={deleteValueAction} />
         ) : (
-          <p className="rounded-md bg-surface p-4 text-body-sm text-ink-muted">
+          <p className="rounded-lg bg-surface p-4 text-body-sm text-ink-muted">
             Показателей с этого бланка пока нет. Их можно ввести вручную{canRecognize ? ' или распознать с фото' : ''}.
           </p>
         )}

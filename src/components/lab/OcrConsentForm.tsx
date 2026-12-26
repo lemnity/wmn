@@ -19,7 +19,7 @@ export function OcrConsentForm({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="documentId" value={documentId} />
-      <section className="flex flex-col gap-3 rounded-md bg-surface p-4">
+      <section className="flex flex-col gap-3 rounded-lg bg-surface p-4">
         <h2 className="text-body font-semibold text-ink">{LAB_OCR_CONSENT.title}</h2>
         <p className="text-caption text-ink-muted">{LAB_OCR_CONSENT.placeholder}</p>
         <ul className="flex list-disc flex-col gap-2 pl-5 text-body-sm text-ink">

@@ -101,7 +101,7 @@ export default async function LabDynamicsPage(props: { searchParams: Promise<Rec
           <LabChartInteractive series={series} quiet={session.quietMode} linkToDetails />
           <section aria-label="Показатели" className="flex flex-col gap-2">
             <h2 className="px-4 text-body-sm font-semibold text-ink">Показатели</h2>
-            <ul className="overflow-hidden rounded-md bg-surface">
+            <ul className="overflow-hidden rounded-lg bg-surface">
               {series.map((s) => (
                 <SeriesRow key={s.id} series={s} />
               ))}

@@ -25,7 +25,10 @@ function OpenContacts({ contacts }: { contacts: SpecialistContactsView | null })
   if (!tel && !vk && !site) {
     return (
       <ListGroup title="Контакты">
-        <ListRow label="Контакты уточняются" description="Редакция добавит их после звонка специалисту." />
+        <ListRow
+          label="Контакты уточняются"
+          description="Редакция добавит их после звонка специалисту."
+        />
       </ListGroup>
     )
   }
@@ -37,13 +40,29 @@ function OpenContacts({ contacts }: { contacts: SpecialistContactsView | null })
         footer="Договаривайтесь напрямую. Мы не берём комиссию и не участвуем в расчётах."
       >
         {tel && contacts?.phone ? (
-          <ListRow href={tel} icon={<Phone strokeWidth={1.75} />} label="Позвонить" value={contacts.phone} />
+          <ListRow
+            href={tel}
+            icon={<Phone strokeWidth={1.75} />}
+            label="Позвонить"
+            value={contacts.phone}
+          />
         ) : null}
         {vk ? (
-          <ListRow href={vk} external icon={<MessageCircle strokeWidth={1.75} />} label="Написать во ВКонтакте" />
+          <ListRow
+            href={vk}
+            external
+            icon={<MessageCircle strokeWidth={1.75} />}
+            label="Написать во ВКонтакте"
+          />
         ) : null}
         {site ? (
-          <ListRow href={site} external icon={<Globe strokeWidth={1.75} />} label="Сайт" value={new URL(site).hostname} />
+          <ListRow
+            href={site}
+            external
+            icon={<Globe strokeWidth={1.75} />}
+            label="Сайт"
+            value={new URL(site).hostname}
+          />
         ) : null}
       </ListGroup>
       {main ? (
@@ -75,9 +94,9 @@ export function ContactsSection({ gate, contacts, contactsPaid, slug }: Props) {
       <Card className="flex flex-col gap-3" aria-labelledby="contacts-login">
         <p id="contacts-login" className="flex items-center gap-2 text-body font-semibold text-ink">
           <LockKeyhole aria-hidden="true" className="size-5 text-accent" strokeWidth={1.75} />
-          Контакты — после входа
+          Контакты видны после входа
         </p>
-        <p className="text-body-sm text-ink-muted">Войдите по коду на email — это займёт минуту.</p>
+        <p className="text-body-sm text-ink-muted">Войдите по коду на email, это минута.</p>
         <ButtonLink href={loginHref} size="lg" fullWidth>
           Войти
         </ButtonLink>
@@ -88,14 +107,16 @@ export function ContactsSection({ gate, contacts, contactsPaid, slug }: Props) {
   return (
     <section aria-labelledby="paywall-title" className="flex flex-col gap-4">
       <Card padding="lg" className="flex flex-col gap-2">
-        <p className="flex items-center gap-2 text-caption font-medium text-ink-muted">
-          <LockKeyhole aria-hidden="true" className="size-4 text-accent" strokeWidth={1.75} />
-          Телефон и ссылки скрыты
-        </p>
-        <h2 id="paywall-title" className="text-title-sm font-semibold text-ink text-balance">
-          Контакты специалистов — в доступе до родов, {ACCESS_PRICE}
+        <LockKeyhole aria-hidden="true" className="size-6 text-accent" strokeWidth={1.75} />
+        <h2
+          id="paywall-title"
+          className="font-display text-title-sm font-semibold tracking-[-0.01em] text-balance text-ink"
+        >
+          Телефон и ссылки открываются с доступом до родов
         </h2>
-        <p className="text-body-sm text-ink-muted">Один раз — и до конца беременности. Без автосписаний.</p>
+        <p className="text-body-sm text-ink-muted">
+          {ACCESS_PRICE} один раз и до конца беременности. Без автосписаний.
+        </p>
       </Card>
       <ListGroup title="Что входит">
         {ACCESS_PERKS.map((p) => (
@@ -108,12 +129,12 @@ export function ContactsSection({ gate, contacts, contactsPaid, slug }: Props) {
             Войти и открыть доступ
           </ButtonLink>
           <p className="px-1 text-center text-caption text-ink-muted">
-            Если доступ уже оплачен, просто войдите — контакты появятся здесь.
+            Если доступ уже оплачен, просто войдите: контакты появятся здесь.
           </p>
         </div>
       ) : (
         <ButtonLink href="/kabinet/podpiska?from=specialisty" size="lg" fullWidth>
-          Открыть доступ — {ACCESS_PRICE}
+          Открыть доступ за {ACCESS_PRICE}
         </ButtonLink>
       )}
     </section>

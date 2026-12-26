@@ -1,7 +1,8 @@
-import { Lock, MapPin, Trash2, LockKeyhole } from 'lucide-react'
+import { Lock, MapPin, Trash2 } from 'lucide-react'
 import type { Metadata } from 'next'
 
-import { ButtonLink, Card, Curtain, HeroHeader, ListGroup, ListRow } from '@/components/ui'
+import { ScreenTitle } from '@/components/catalog/ScreenTitle'
+import { ButtonLink, Card, ListGroup, ListRow } from '@/components/ui'
 import { getPayloadClient } from '@/data/payload'
 import { getSession } from '@/data/session'
 import { CONSENT_VERSION } from '@/lib/auth/consentVersion'
@@ -39,61 +40,55 @@ export default async function SoglasiyaPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="flex flex-col">
-      <HeroHeader>
-        <div className="flex flex-col items-center gap-2 pt-4 pb-2 text-center">
-          <span
-            aria-hidden="true"
-            className="inline-flex size-16 items-center justify-center rounded-pill bg-surface text-accent shadow-card"
-          >
-            <LockKeyhole className="size-7" strokeWidth={1.75} />
-          </span>
-          <h1 className="text-title font-bold">Ваши данные</h1>
-          <p className="text-body-sm text-on-hero-muted">Храним только нужное и бережно</p>
-        </div>
-      </HeroHeader>
+    <div className="flex flex-col gap-6 lg:max-w-[40rem]">
+      <ScreenTitle title="Ваши данные" lead="Храним только нужное и бережно." />
+      <ListGroup aria-label="Как мы храним данные">
+        <ListRow
+          icon={<Lock strokeWidth={1.75} />}
+          label="Что храним"
+          description="Email, имя, город, этап и дату. Больше ничего не спрашиваем"
+        />
+        <ListRow
+          icon={<MapPin strokeWidth={1.75} />}
+          label="Где"
+          description="На серверах в России"
+        />
+        <ListRow
+          icon={<Trash2 strokeWidth={1.75} />}
+          label="Как удалить"
+          description="Одной кнопкой в профиле, вместе со всеми записями"
+        />
+      </ListGroup>
 
-      <Curtain>
-        <ListGroup aria-label="Как мы храним данные">
-          <ListRow
-            icon={<Lock strokeWidth={1.75} />}
-            label="Что храним"
-            description="Email, имя, город, этап и дату — больше ничего не спрашиваем"
-          />
-          <ListRow icon={<MapPin strokeWidth={1.75} />} label="Где" description="На серверах в России" />
-          <ListRow
-            icon={<Trash2 strokeWidth={1.75} />}
-            label="Как удалить"
-            description="Одной кнопкой в профиле — вместе со всеми записями"
-          />
-        </ListGroup>
+      {session ? (
+        <ConsentForm action={saveConsents} next={next} hasPd={hasPd} hasHealth={hasHealth} />
+      ) : (
+        <ButtonLink href={`/vhod?next=${encodeURIComponent('/soglasiya')}`} size="lg" fullWidth>
+          Войти, чтобы дать согласие
+        </ButtonLink>
+      )}
 
-        {session ? (
-          <ConsentForm action={saveConsents} next={next} hasPd={hasPd} hasHealth={hasHealth} />
-        ) : (
-          <ButtonLink href={`/vhod?next=${encodeURIComponent('/soglasiya')}`} size="lg" fullWidth>
-            Войти, чтобы дать согласие
-          </ButtonLink>
-        )}
-
-        <Card as="section" id="politika" padding="lg" className="flex flex-col gap-2 scroll-mt-20">
-          <h2 className="text-title-sm font-semibold">{PD_CONSENT.title}</h2>
-          {PD_CONSENT.body.map((p) => (
-            <p key={p} className="text-body-sm text-ink-muted">
-              {p}
-            </p>
-          ))}
-        </Card>
-        <Card as="section" id="zdorovie" padding="lg" className="flex flex-col gap-2 scroll-mt-20">
-          <h2 className="text-title-sm font-semibold">{HEALTH_CONSENT.title}</h2>
-          {HEALTH_CONSENT.body.map((p) => (
-            <p key={p} className="text-body-sm text-ink-muted">
-              {p}
-            </p>
-          ))}
-        </Card>
-        <p className="px-4 text-caption text-ink-muted">Редакция документов: {CONSENT_VERSION}</p>
-      </Curtain>
+      <Card as="section" id="politika" padding="lg" className="flex flex-col gap-2 scroll-mt-20">
+        <h2 className="font-display text-title-sm font-semibold tracking-[-0.01em]">
+          {PD_CONSENT.title}
+        </h2>
+        {PD_CONSENT.body.map((p) => (
+          <p key={p} className="text-body-sm text-ink-muted">
+            {p}
+          </p>
+        ))}
+      </Card>
+      <Card as="section" id="zdorovie" padding="lg" className="flex flex-col gap-2 scroll-mt-20">
+        <h2 className="font-display text-title-sm font-semibold tracking-[-0.01em]">
+          {HEALTH_CONSENT.title}
+        </h2>
+        {HEALTH_CONSENT.body.map((p) => (
+          <p key={p} className="text-body-sm text-ink-muted">
+            {p}
+          </p>
+        ))}
+      </Card>
+      <p className="text-caption text-ink-muted">Редакция документов: {CONSENT_VERSION}</p>
     </div>
   )
 }

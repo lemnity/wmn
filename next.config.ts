@@ -9,6 +9,9 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   // Самодостаточная сборка для Docker (.next/standalone/server.js), см. Dockerfile и docs/deploy.md.
   output: 'standalone',
+  // Демо-копия для GitHub Pages живёт под /wmn и собирается в отдельную папку (scripts/pages-demo.mjs).
+  basePath: process.env.NEXT_BASE_PATH || undefined,
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   async headers() {
     return [
       {

@@ -1,12 +1,12 @@
 'use client'
 
-import { ExternalLink, ListChecks } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { useId, useOptimistic, useState, useTransition } from 'react'
 
-import { BentoIcon } from '../ui/Bento'
 import { Checkbox } from '../ui/Checkbox'
 import { cn } from '../ui/cn'
+import { Ring } from '../ui/Ring'
 
 export type TaskItem = { id: string; text: string; note?: string; link?: string; done: boolean }
 
@@ -50,37 +50,39 @@ export function TaskList({
     })
   }
 
-  const count = (
-    <span className="text-caption text-ink-muted tabular-nums" aria-live="polite">
-      {doneCount} из {optimistic.length}
-    </span>
+  const total = optimistic.length
+  const header = (
+    <div className={cn('flex items-center gap-4', !card && 'px-1')}>
+      {/* Кольцо дел дня: описательное, без оценок; меняется по отметке, без анимации появления */}
+      <Ring
+        value={doneCount}
+        total={total}
+        size={card ? 64 : 56}
+        animate={false}
+        label={`Сделано ${doneCount} из ${total}`}
+        className="motion-safe:[&_circle]:transition-[stroke-dasharray] motion-safe:[&_circle]:duration-300"
+      />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h2 id={titleId} className="font-display text-title-sm font-semibold tracking-[-0.01em] text-ink">
+          Дела на сегодня
+        </h2>
+        <p className="text-body-sm text-ink-muted tabular-nums" aria-live="polite">
+          {doneCount === total && total > 0
+            ? 'Всё на сегодня. Отдыхайте.'
+            : `Сделано ${doneCount} из ${total}`}
+        </p>
+      </div>
+    </div>
   )
 
   return (
     <section
       id={card ? undefined : 'tasks'}
       aria-labelledby={titleId}
-      className={cn('flex flex-col', card ? 'gap-4' : 'scroll-mt-20 gap-2')}
+      className={cn('flex flex-col', card ? 'gap-3' : 'scroll-mt-20 gap-3')}
     >
-      {card ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-start justify-between gap-3">
-            <BentoIcon icon={<ListChecks strokeWidth={1.75} />} />
-            {count}
-          </div>
-          <h2 id={titleId} className="text-title-sm font-bold text-ink">
-            Дела на сегодня
-          </h2>
-        </div>
-      ) : (
-        <div className="flex items-baseline justify-between px-4">
-          <h2 id={titleId} className="text-body-sm font-semibold">
-            Дела на сегодня
-          </h2>
-          {count}
-        </div>
-      )}
-      <ul className={card ? '-mx-2' : 'overflow-hidden rounded-md bg-surface'}>
+      {header}
+      <ul className={card ? '-mx-2' : 'overflow-hidden rounded-lg bg-surface'}>
         {optimistic.map((task) => (
           <li
             key={task.id}
@@ -123,9 +125,7 @@ export function TaskList({
       <div aria-live="polite" className={cn('text-caption text-ink-muted empty:hidden', !card && 'px-4')}>
         {failed
           ? 'Не получилось сохранить отметку. Проверьте интернет и попробуйте ещё раз.'
-          : optimistic.length > 0 && doneCount === optimistic.length
-            ? 'Всё на сегодня. Отдыхайте.'
-            : null}
+          : null}
       </div>
     </section>
   )

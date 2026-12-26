@@ -57,7 +57,7 @@ export function matchMaternities(
     }
     if (answers.dueDate && findWashingConflicts(answers.dueDate, periods, m.id).length > 0) {
       score += MATCH_WEIGHTS.washing
-      reasons.push('закрыт на мойку около вашей даты')
+      reasons.push('закрыт на санитарные дни около вашей даты')
     }
 
     scored.push({ id: m.id, name: m.name, score, reasons })

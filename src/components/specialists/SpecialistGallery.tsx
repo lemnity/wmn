@@ -31,7 +31,10 @@ export function SpecialistGallery({
       <GalleryScroller
         label="Специалисты"
         header={
-          <h2 id={id} className="text-body-sm font-semibold text-ink lg:text-title-sm lg:font-bold">
+          <h2
+            id={id}
+            className="font-display text-title-sm font-semibold tracking-[-0.01em] text-ink"
+          >
             {title}
           </h2>
         }
@@ -46,7 +49,10 @@ export function SpecialistGallery({
         }
       >
         {specialists.map((s) => (
-          <li key={s.id} className="w-[9.5rem] shrink-0 snap-start sm:w-[10.5rem] lg:w-[12rem] xl:w-[12.5rem]">
+          <li
+            key={s.id}
+            className="w-[9.5rem] shrink-0 snap-start sm:w-[10.5rem] lg:w-[12rem] xl:w-[12.5rem]"
+          >
             <SpecialistCard specialist={s} sizes="(min-width: 1024px) 200px, 168px" />
           </li>
         ))}

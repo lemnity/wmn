@@ -10,7 +10,7 @@ export const THEME_COOKIE = 'mr-theme'
 export const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 /** Цвет системной панели браузера/PWA — как фон шапки в каждой теме. */
-export const THEME_COLOR = { light: '#F3E2D3', dark: '#3A2A22' } as const
+export const THEME_COLOR = { light: '#E9D7C6', dark: '#31253D' } as const
 
 export function parseThemePref(value: string | null | undefined): ThemePref {
   return value === 'light' || value === 'dark' ? value : 'system'

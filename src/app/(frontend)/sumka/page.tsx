@@ -18,10 +18,10 @@ export default async function BagPage() {
   const items = await listBagItems()
 
   return (
-    <div className="flex flex-col gap-8">
+    <div data-wide className="flex flex-col gap-8">
       <ScreenTitle
         title="Сумка в роддом"
-        lead="Отметки сохраняются на этом телефоне, регистрация не нужна. Список уточните в своём роддоме — у них бывают свои правила."
+        lead="Отметки сохраняются на этом телефоне, регистрация не нужна. Список уточните в своём роддоме: там бывают свои правила."
       />
       {items.length ? (
         <BagChecklist items={items} />

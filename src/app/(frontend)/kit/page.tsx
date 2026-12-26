@@ -23,10 +23,10 @@ function ScreenPreview({ id, title, note, children }: { id: string; title: strin
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4 pt-6">
       <div className="px-1">
-        <p className="text-caption font-medium text-ink-muted">Экран · {note}</p>
-        <h2 id={id} className="text-title font-bold">
+        <h2 id={id} className="font-display text-title font-semibold">
           {title}
         </h2>
+        <p className="text-caption text-ink-muted">Превью экрана: {note}</p>
       </div>
       {/* pt-4 компенсирует -mt-4 у HeroHeader внутри превью */}
       <div className="-mx-gutter overflow-hidden border-y border-line bg-canvas px-gutter pt-4 pb-8">{children}</div>

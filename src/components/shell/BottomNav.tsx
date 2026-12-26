@@ -11,9 +11,13 @@ import { Sheet } from '../ui/Sheet'
 import { bottomNav, isActive, isNavHidden, moreNav } from './nav'
 
 const tabClasses =
-  'flex h-full min-h-tap w-full flex-col items-center justify-center gap-0.5 text-caption font-medium transition-colors duration-200 ease-calm'
+  'flex h-full min-h-tap w-full flex-col items-center justify-center gap-0.5 text-caption transition-colors duration-200 ease-calm'
 
-/** Нижняя навигация: 3 раздела + «Ещё» (лист). 64px + safe-area снизу, подписи обязательны. */
+/**
+ * Нижняя навигация: 3 раздела + «Ещё» (лист). 64px + safe-area снизу, подписи обязательны.
+ * v4: «молоко» с тонкой линией сверху; активная вкладка — лавандовая пилюля под иконкой,
+ * которая мягко раскрывается при переходе (motion-safe), подпись — тёмная лаванда.
+ */
 export function BottomNav({ variant }: { variant: ShellVariant }) {
   const pathname = usePathname() ?? '/'
   const [moreOpen, setMoreOpen] = useState(false)
@@ -38,11 +42,14 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={cn(tabClasses, active ? 'text-accent' : 'text-ink-muted hover:text-ink')}
+                  className={cn(tabClasses, active ? 'font-semibold text-accent-ink' : 'text-ink-muted hover:text-ink')}
                 >
                   <span
                     aria-hidden="true"
-                    className={cn('inline-flex h-7 w-12 items-center justify-center rounded-pill', active && 'bg-accent-soft')}
+                    className={cn(
+                      'inline-flex h-8 w-14 items-center justify-center rounded-pill',
+                      active && 'bg-accent-soft text-accent motion-safe:animate-bar-grow-x',
+                    )}
                   >
                     <Icon className="size-6" strokeWidth={1.75} />
                   </span>
@@ -57,11 +64,14 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
               aria-haspopup="dialog"
               aria-expanded={moreOpen}
               onClick={() => setMoreOpen(true)}
-              className={cn(tabClasses, moreActive || moreOpen ? 'text-accent' : 'text-ink-muted hover:text-ink')}
+              className={cn(tabClasses, moreActive || moreOpen ? 'font-semibold text-accent-ink' : 'text-ink-muted hover:text-ink')}
             >
               <span
                 aria-hidden="true"
-                className={cn('inline-flex h-7 w-12 items-center justify-center rounded-pill', (moreActive || moreOpen) && 'bg-accent-soft')}
+                className={cn(
+                  'inline-flex h-8 w-14 items-center justify-center rounded-pill',
+                  (moreActive || moreOpen) && 'bg-accent-soft text-accent',
+                )}
               >
                 <Menu className="size-6" strokeWidth={1.75} />
               </span>
@@ -85,9 +95,9 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
                         href={item.href}
                         onClick={() => setMoreOpen(false)}
                         aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                        className="flex min-h-tap-lg items-center gap-3 px-4 text-body text-ink hover:bg-surface-sunken"
+                        className="flex min-h-tap-lg items-center gap-3 px-4 text-body text-ink transition-colors duration-200 ease-calm hover:bg-surface-sunken aria-[current=page]:font-semibold"
                       >
-                        <Icon aria-hidden="true" className="size-6 shrink-0 text-accent" strokeWidth={1.75} />
+                        <Icon aria-hidden="true" className="size-[22px] shrink-0 text-accent" strokeWidth={1.75} />
                         <span className="flex-1">{item.label}</span>
                         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-ink-muted" />
                       </Link>

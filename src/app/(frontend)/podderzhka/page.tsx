@@ -24,10 +24,14 @@ function groupByTopic(contacts: SupportContactView[]) {
   const groups = new Map<SupportTopicValue, SupportContactView[]>()
   for (const c of contacts) {
     const topic =
-      SUPPORT_TOPICS.find((t) => t.value !== 'crisis' && c.topics.includes(t.value))?.value ?? 'other'
+      SUPPORT_TOPICS.find((t) => t.value !== 'crisis' && c.topics.includes(t.value))?.value ??
+      'other'
     groups.set(topic, [...(groups.get(topic) ?? []), c])
   }
-  return SUPPORT_TOPICS.filter((t) => groups.has(t.value)).map((t) => ({ ...t, items: groups.get(t.value)! }))
+  return SUPPORT_TOPICS.filter((t) => groups.has(t.value)).map((t) => ({
+    ...t,
+    items: groups.get(t.value)!,
+  }))
 }
 
 /** «Куда обратиться» — screens.md 3.9. Фильтр по темам через ?tema=…, список фильтрует сервер. */
@@ -36,26 +40,30 @@ export default async function SupportPage(props: {
 }) {
   const sp = await props.searchParams
   const topic = isSupportTopic(sp.tema) ? sp.tema : undefined
-  const [crisis, contacts] = await Promise.all([listSupportContacts('crisis'), listSupportContacts(topic)])
+  const [crisis, contacts] = await Promise.all([
+    listSupportContacts('crisis'),
+    listSupportContacts(topic),
+  ])
 
   const crisisIds = new Set(crisis.map((c) => c.id))
   const showCrisisBlock = !topic || topic === 'crisis'
-  const rest = topic === 'crisis' ? [] : contacts.filter((c) => !(showCrisisBlock && crisisIds.has(c.id)))
+  const rest =
+    topic === 'crisis' ? [] : contacts.filter((c) => !(showCrisisBlock && crisisIds.has(c.id)))
   const groups = topic
     ? [{ value: topic, label: SUPPORT_TOPICS.find((t) => t.value === topic)!.label, items: rest }]
     : groupByTopic(rest)
 
   return (
-    <div className="flex flex-col gap-8">
+    <div data-wide className="flex flex-col gap-8">
       <ScreenTitle
         title="Куда обратиться"
-        lead="Тревожно, одиноко или просто тяжело — это повод позвонить. Здесь бесплатные и проверенные контакты."
+        lead="Тревожно, одиноко или просто тяжело? Это повод позвонить. Здесь бесплатные и проверенные контакты."
       />
 
       <TopicChips current={topic} />
 
       {showCrisisBlock ? (
-        <section aria-labelledby="sup-now">
+        <section aria-labelledby="sup-now" className="xl:max-w-[calc(50%-0.75rem)]">
           <SectionTitle id="sup-now">Если очень плохо прямо сейчас</SectionTitle>
           <List aria-label="Если очень плохо прямо сейчас">
             {crisis.map((c) => (
@@ -65,24 +73,26 @@ export default async function SupportPage(props: {
               href="tel:103"
               leading={<Phone strokeWidth={1.75} />}
               title="Скорая — 103"
-              description="Если есть мысли причинить вред себе или ребёнку — звоните сейчас."
+              description="Если есть мысли причинить вред себе или ребёнку, звоните сейчас."
             />
           </List>
         </section>
       ) : null}
 
-      {groups.map((g) =>
-        g.items.length ? (
-          <section key={g.value} aria-labelledby={`sup-${g.value}`}>
-            <SectionTitle id={`sup-${g.value}`}>{g.label}</SectionTitle>
-            <List aria-label={g.label}>
-              {g.items.map((c) => (
-                <SupportRow key={c.id} contact={c} />
-              ))}
-            </List>
-          </section>
-        ) : null,
-      )}
+      <div className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-6">
+        {groups.map((g) =>
+          g.items.length ? (
+            <section key={g.value} aria-labelledby={`sup-${g.value}`}>
+              <SectionTitle id={`sup-${g.value}`}>{g.label}</SectionTitle>
+              <List aria-label={g.label}>
+                {g.items.map((c) => (
+                  <SupportRow key={c.id} contact={c} />
+                ))}
+              </List>
+            </section>
+          ) : null,
+        )}
+      </div>
 
       {topic && topic !== 'crisis' && rest.length === 0 ? (
         <EmptyState
@@ -96,8 +106,8 @@ export default async function SupportPage(props: {
         />
       ) : null}
 
-      <p className="px-1 text-caption text-ink-muted">
-        Контакты проверяет редакция. Если номер не отвечает, сообщите нам — обновим.
+      <p className="text-caption text-ink-muted">
+        Контакты проверяет редакция. Если номер не отвечает, напишите нам, и мы обновим.
       </p>
     </div>
   )

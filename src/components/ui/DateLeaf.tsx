@@ -34,14 +34,14 @@ export function DateLeaf({
     <span
       aria-hidden="true"
       className={cn(
-        'flex w-11 shrink-0 flex-col items-center rounded-sm py-1',
+        'flex w-11 shrink-0 flex-col items-center gap-0.5 rounded-sm py-1.5',
         tone === 'onInverse'
           ? 'bg-on-inverse/10 text-on-inverse-accent'
           : 'bg-accent-soft text-accent-ink',
         className,
       )}
     >
-      <span className="text-title-sm leading-none font-bold tabular-nums">
+      <span className="font-display text-title-sm leading-none font-medium tabular-nums">
         {Number(day.slice(8, 10))}
       </span>
       <span className="text-caption leading-tight">

@@ -18,6 +18,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ListGroup, ListRow } from '@/components/ui/ListGroup'
 import { Notice } from '@/components/ui/Notice'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import { formatDayLong, toLocalDay } from '@/data/dates'
 import { getListingForViewer, type ListingContactView } from '@/data/listings'
 import { getSession, getSessionDoc } from '@/data/session'
@@ -80,7 +81,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
       {justCreated ? (
         <Notice tone="success" title="Объявление на проверке" live>
-          Обычно это занимает до суток. Статус — в «Моих объявлениях».
+          Обычно это занимает до суток. Статус виден в «Моих объявлениях».
         </Notice>
       ) : null}
 
@@ -93,8 +94,8 @@ export default async function ListingPage({ params, searchParams }: Props) {
         <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <header className="flex flex-col gap-2">
             <ListingTypeTag type={l.type} className="self-start" />
-            <h1 className="text-title font-bold text-balance text-ink">{l.title}</h1>
-            {price ? <p className="text-display font-bold text-ink tabular-nums">{price}</p> : null}
+            <h1 className="font-display text-title font-semibold tracking-[-0.02em] text-balance text-ink">{l.title}</h1>
+            {price ? <p className="font-display text-display font-semibold text-ink tabular-nums">{price}</p> : null}
             <p className="text-caption text-ink-muted">
               Размещено:{' '}
               <time dateTime={l.createdAt}>{relativeAge(l.createdAt).toLocaleLowerCase('ru')}</time>
@@ -103,7 +104,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
           {!l.isPublic ? (
             <Notice title={`Статус: ${LISTING_STATUS_LABELS[l.status].toLocaleLowerCase('ru')}`}>
-              Объявление видите только вы. Подробности и причина отклонения — в «Моих объявлениях».
+              Объявление видите только вы. Подробности и причина отклонения в «Моих объявлениях».
             </Notice>
           ) : null}
 
@@ -130,9 +131,9 @@ export default async function ListingPage({ params, searchParams }: Props) {
           </ListGroup>
 
           <div className="flex flex-col gap-2">
-            <p className="px-4 text-caption text-ink-muted lg:px-1">
-              Приложение не принимает оплату: расчёты — напрямую между людьми. Не переводите
-              предоплату незнакомым — лучше встретиться и посмотреть вещь.
+            <p className="text-caption text-ink-muted">
+              Приложение не принимает оплату: расчёты напрямую между людьми. Не переводите
+              предоплату незнакомым, лучше встретиться и посмотреть вещь.
             </p>
             {user && !l.isMine && l.isPublic ? (
               <ReportButton id={l.id} action={reportListing} />
@@ -142,10 +143,10 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
         <div className="flex flex-col gap-5 lg:col-start-1 lg:row-start-2">
           <section aria-labelledby="about" className="flex flex-col gap-2">
-            <h2 id="about" className="px-4 text-body-sm font-semibold text-ink lg:px-1">
-              Описание
-            </h2>
-            <Card className="text-body break-words whitespace-pre-line">{l.body}</Card>
+            <SectionTitle id="about">Описание</SectionTitle>
+            <Card padding="lg" className="max-w-[65ch] text-body break-words whitespace-pre-line">
+              {l.body}
+            </Card>
           </section>
           {l.category === 'strollers' ? <CarSeatNotice /> : null}
         </div>

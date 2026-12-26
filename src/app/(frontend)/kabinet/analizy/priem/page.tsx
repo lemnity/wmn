@@ -27,7 +27,7 @@ export default async function LabAppointmentPage() {
           action={<ButtonLink href="/kabinet/analizy/dobavit" variant="secondary">Ввести показатели</ButtonLink>}
         />
       ) : (
-        <div className="overflow-x-auto rounded-md bg-surface">
+        <div className="overflow-x-auto rounded-lg bg-surface">
           <table className="w-full text-left">
             <caption className="sr-only">Последние значения анализов</caption>
             <thead>
@@ -49,7 +49,7 @@ export default async function LabAppointmentPage() {
                         {[dayShort(p.takenAt), week].filter(Boolean).join(', ')}
                       </span>
                     </th>
-                    <td className="px-2 py-3 text-right text-title font-bold text-ink tabular-nums whitespace-nowrap">
+                    <td className="px-2 py-3 text-right font-display text-title font-semibold text-ink tabular-nums whitespace-nowrap">
                       {formatValue(p)}
                       {s.unit ? <span className="block text-body-sm font-normal text-ink-muted">{s.unit}</span> : null}
                     </td>

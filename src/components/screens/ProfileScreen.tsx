@@ -1,40 +1,36 @@
 import {
   BellRing,
   Building2,
-  CalendarCheck,
-  CalendarDays,
   CalendarHeart,
+  ChevronRight,
   FlaskConical,
   HeartHandshake,
-  ListChecks,
   Luggage,
   Mail,
   MapPin,
-  MessageCircleQuestionMark,
   Moon,
-  NotebookPen,
   Pencil,
   Trash2,
   UserRound,
 } from 'lucide-react'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
 
 import { formatDayLong } from '@/data/dates'
+import { getEggProgress } from '@/lib/eggProgress'
 import type { ProfileView } from '@/data/profile'
 
 import { mockMaternities, type Session } from '../mock'
 import { EmailForm } from '../profile/EmailForm'
 import { LogoutButton } from '../profile/LogoutButton'
-import { EggProgress } from '../egg/EggProgress'
+import { EggFigure } from '../egg/EggFigure'
 import { MaternitySync } from '../profile/MaternitySync'
 import { ShareRow } from '../profile/ShareRow'
 import { ThemeSwitch } from '../profile/ThemeSwitch'
 import { Button, ButtonLink } from '../ui/Button'
-import { Avatar, Curtain, HeroHeader } from '../ui/HeroHeader'
+import { cn } from '../ui/cn'
+import { Curtain, HeroHeader } from '../ui/HeroHeader'
 import { ListGroup, ListRow } from '../ui/ListGroup'
 import { Notice } from '../ui/Notice'
-import { StatTile, StatTiles } from '../ui/StatTile'
 import { plural } from '@/data/labels'
 import { WashingNotice } from '../today/WashingNotice'
 
@@ -94,8 +90,9 @@ function stageLine(view: ProfileView, today?: string): string {
 }
 
 /**
- * Профиль: шапка с аватаром (на ПК — белая карточка с лавандовой «обложкой»), имя с карандашом,
- * пометки «этап · город · роддом», «Яичко» срока, 4 плитки, белая pill «Моя неделя», группы настроек, «Выйти», «Удалить аккаунт».
+ * Профиль (v4): один выразительный блок — имя крупно Unbounded с карандашом, этап, город и роддом
+ * строками, сливовая полоска «Моя неделя» с яичком, строка активности (числа без плиток),
+ * затем группы настроек, оформление, «Выйти», «Удалить аккаунт».
  * Спецификация: docs/design/screens.md, 3.17. В тихом режиме — без недели, счётчиков и эмодзи.
  */
 export function ProfileScreen(props: Props) {
@@ -117,121 +114,107 @@ export function ProfileScreen(props: Props) {
       : `${view.week} из 40`
     : null
 
+  const egg = view.progress
+    ? getEggProgress({
+        phase: view.progress.phase,
+        week: view.progress.week,
+        day: view.progress.day,
+        isPastDue: view.progress.isPastDue,
+        isOver: view.progress.isOver,
+      })
+    : null
+
+  const stats = [
+    { value: view.counts.diary, label: 'Дневник', href: '/kabinet/dnevnik', spoken: plural(view.counts.diary, ['запись', 'записи', 'записей']) + ' в дневнике' },
+    { value: view.counts.tasksDone, label: 'Дела', href: '/', spoken: plural(view.counts.tasksDone, ['дело сделано', 'дела сделано', 'дел сделано']) },
+    { value: view.counts.records, label: 'Мои записи', href: '/kabinet/zapisi', spoken: plural(view.counts.records, ['запись', 'записи', 'записей']) + ' на экскурсии и события' },
+    { value: view.counts.doctorQuestions, label: 'Вопросы врачу', href: '/kabinet/dnevnik?tab=doctor', spoken: plural(view.counts.doctorQuestions, ['вопрос', 'вопроса', 'вопросов']) + ' врачу' },
+  ]
+
   return (
     <div className="flex flex-col">
-      <HeroHeader>
-        {/* ПК: мягкая лавандовая «обложка» с кругами, аватар заходит на неё. На мобиле — бежевая шапка. */}
-        <div
-          aria-hidden="true"
-          className="relative -mx-10 -mt-10 mb-[-3.25rem] hidden h-28 overflow-hidden rounded-t-xl bg-accent-soft lg:block"
-        >
-          <span className="absolute -top-10 -left-6 size-40 rounded-pill bg-accent-tint/70" />
-          <span className="absolute top-6 left-1/3 size-10 rounded-pill bg-surface/60" />
-          <span className="absolute -right-10 -bottom-16 size-48 rounded-pill bg-surface/55" />
-          <span className="absolute top-4 right-1/4 size-6 rounded-pill bg-accent-tint" />
+      <HeroHeader className="pt-6 lg:pt-10">
+        {/* Один выразительный блок: имя крупно Unbounded, кто я — простыми строками, без обложки и аватара */}
+        <div className="flex items-start gap-1">
+          <h1 className="min-w-0 font-display text-display font-semibold tracking-[-0.02em] text-balance break-words lg:text-display-lg">
+            {name}
+          </h1>
+          <Link
+            href="/kabinet/izmenit"
+            aria-label="Изменить имя и этап"
+            title="Изменить имя и этап"
+            className="-mt-0.5 inline-flex size-tap shrink-0 items-center justify-center rounded-pill text-on-hero transition-colors duration-200 ease-calm hover:bg-on-hero/15 lg:mt-1 lg:text-ink-muted lg:hover:bg-accent-soft lg:hover:text-accent"
+          >
+            <Pencil aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          </Link>
         </div>
-        <div className="relative flex flex-col items-center gap-2 pt-2 text-center lg:pt-0">
-          <Avatar initial={name.slice(0, 1).toLocaleUpperCase('ru')} />
-          <div className="flex items-center gap-1 pl-11">
-            <h1 className="text-title font-bold">{name}</h1>
-            <Link
-              href="/kabinet/izmenit"
-              aria-label="Изменить имя и этап"
-              title="Изменить имя и этап"
-              className="inline-flex size-tap shrink-0 items-center justify-center rounded-pill text-on-hero transition-colors duration-200 ease-calm hover:bg-on-hero/15 lg:text-ink-muted lg:hover:bg-accent-soft lg:hover:text-accent"
-            >
-              <Pencil aria-hidden="true" className="size-5" strokeWidth={1.75} />
-            </Link>
-          </div>
-          {/* Кто я: этап, город, роддом — мягкие пометки */}
-          <ul aria-label="Обо мне коротко" className="flex flex-wrap justify-center gap-1.5">
-            {!quiet ? (
-              <ProfileChip icon={<CalendarHeart strokeWidth={1.75} />}>
-                {stageLine(view, today)}
-              </ProfileChip>
-            ) : null}
-            {view.city ? (
-              <ProfileChip icon={<MapPin strokeWidth={1.75} />}>{view.city}</ProfileChip>
-            ) : null}
-            {view.maternity ? (
-              <ProfileChip icon={<Building2 strokeWidth={1.75} />} href={`/roddoma/${view.maternity.slug}`}>
-                {view.maternity.name}
-              </ProfileChip>
-            ) : null}
-          </ul>
+        <div className="mt-2 flex flex-col gap-0.5 text-body-sm text-on-hero-muted lg:text-ink-muted">
+          {!quiet ? <p>{stageLine(view, today)}</p> : null}
+          {view.city || view.maternity ? (
+            <p>
+              {view.city}
+              {view.city && view.maternity ? ', ' : null}
+              {view.maternity ? (
+                <Link
+                  href={`/roddoma/${view.maternity.slug}`}
+                  className="font-medium text-on-hero underline decoration-on-hero/35 underline-offset-4 transition-colors duration-200 ease-calm hover:decoration-on-hero lg:text-accent lg:decoration-accent/35 lg:hover:decoration-accent"
+                >
+                  {view.maternity.name}
+                </Link>
+              ) : null}
+            </p>
+          ) : null}
         </div>
 
-        {!quiet && view.progress ? (
+        {!quiet && view.progress && egg ? (
           <Link
             href="/kabinet/nedelya"
-            aria-label="Открыть мою неделю"
-            className="mt-5 block rounded-md in-[.quiet]:hidden lg:rounded-lg lg:bg-canvas lg:px-5 lg:pt-4 lg:pb-3 lg:transition-colors lg:duration-200 lg:hover:bg-accent-soft"
+            className="group mt-6 flex min-h-tap-lg items-center gap-4 rounded-lg bg-inverse py-3 pr-3 pl-5 text-on-inverse transition-colors duration-200 ease-calm in-[.quiet]:hidden hover:bg-inverse/90 [&:focus-visible]:outline-offset-2"
           >
-            <EggProgress
-              size="compact"
-              phase={view.progress.phase}
-              week={view.progress.week}
-              day={view.progress.day}
-              isPastDue={view.progress.isPastDue}
-              isOver={view.progress.isOver}
-            />
+            <span
+              className={cn(
+                'font-display text-display leading-none font-semibold tabular-nums',
+                view.progress.phase === 'postpartum' ? 'text-on-inverse-secondary' : 'text-path-on-plum',
+              )}
+            >
+              {view.progress.week}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-body-sm font-semibold">
+                {view.progress.phase === 'postpartum' ? 'неделя после родов' : `неделя, ${view.progress.day} день`}
+              </span>
+              <span className="text-caption text-on-inverse-muted">Открыть «Мою неделю»</span>
+            </span>
+            <EggFigure stage={egg.stage} growth={egg.growth} animate={false} className="h-11 w-auto shrink-0" />
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-on-inverse-muted" />
           </Link>
         ) : !quiet && weekLine ? (
-          <p className="mt-2 text-center text-body-sm text-on-hero-muted in-[.quiet]:hidden">
+          <p className="mt-3 text-body-sm text-on-hero-muted in-[.quiet]:hidden">
             Ваша неделя: <span className="font-semibold text-on-hero tabular-nums">{weekLine}</span>
           </p>
         ) : null}
 
         {!quiet ? (
-          <>
-            <StatTiles label="Моя активность">
-              <StatTile
-                icon={NotebookPen}
-                value={view.counts.diary}
-                label="дневник"
-                title="Дневник"
-                unit={plural(view.counts.diary, ['запись', 'записи', 'записей'])}
-                href="/kabinet/dnevnik"
-              />
-              <StatTile
-                icon={ListChecks}
-                iconTone="secondary"
-                value={view.counts.tasksDone}
-                label="задания"
-                title="Задания"
-                unit="сделано"
-                href="/"
-              />
-              <StatTile
-                icon={CalendarCheck}
-                iconTone="secondary"
-                value={view.counts.records}
-                label="записи"
-                title="Мои записи"
-                unit={plural(view.counts.records, ['запись', 'записи', 'записей'])}
-                href="/kabinet/zapisi"
-              />
-              <StatTile
-                icon={MessageCircleQuestionMark}
-                value={view.counts.doctorQuestions}
-                label="врачу"
-                title="Вопросы врачу"
-                unit={plural(view.counts.doctorQuestions, ['вопрос', 'вопроса', 'вопросов'])}
-                href="/kabinet/dnevnik?tab=doctor"
-              />
-            </StatTiles>
-
-            <ButtonLink
-              href="/kabinet/nedelya"
-              variant="inverse"
-              size="lg"
-              fullWidth
-              className="mt-6 in-[.quiet]:hidden"
-              icon={<CalendarDays aria-hidden="true" className="size-5" strokeWidth={2} />}
-            >
-              Моя неделя
-            </ButtonLink>
-          </>
+          <nav aria-label="Моя активность" className="mt-6 in-[.quiet]:hidden">
+            <ul className="-ml-3 grid grid-cols-4">
+              {stats.map((s) => (
+                <li key={s.label} className="min-w-0 not-first:border-l not-first:border-on-hero/15 lg:not-first:border-line">
+                  <Link
+                    href={s.href}
+                    aria-label={`${s.value} ${s.spoken}`}
+                    className="flex min-h-tap-lg flex-col gap-1 rounded-md px-3 py-1 transition-colors duration-200 ease-calm hover:bg-on-hero/10 lg:hover:bg-accent-soft"
+                  >
+                    <span aria-hidden="true" className="font-display text-title font-semibold tabular-nums">
+                      {s.value}
+                    </span>
+                    <span aria-hidden="true" className="text-caption leading-tight text-on-hero-muted lg:text-ink-muted">
+                      {s.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         ) : null}
       </HeroHeader>
 
@@ -252,7 +235,7 @@ export function ProfileScreen(props: Props) {
 
         {needsEmail && updateEmailAction ? <EmailForm action={updateEmailAction} /> : null}
 
-        {/* «Мой роддом закроется на мойку»: только беременность и не тихий режим (data/profile). */}
+        {/* «Мой роддом закроется на санитарные дни»: только беременность и не тихий режим (data/profile). */}
         {!quiet && !postpartum && view.washing ? <WashingNotice washing={view.washing} /> : null}
 
         {quiet ? (
@@ -270,7 +253,7 @@ export function ProfileScreen(props: Props) {
           </ListGroup>
         ) : null}
 
-        <ListGroup aria-label="Настройки">
+        <ListGroup title="Настройки">
           <ListRow
             href="/kabinet/uvedomleniya"
             icon={<BellRing strokeWidth={1.75} />}
@@ -288,7 +271,7 @@ export function ProfileScreen(props: Props) {
           <ListRow
             href="/kabinet/roddom"
             icon={<Building2 strokeWidth={1.75} />}
-            label="Выбранный роддом"
+            label="Мой роддом"
             value={view.maternity?.name ?? 'Не выбран'}
           />
         </ListGroup>
@@ -298,10 +281,10 @@ export function ProfileScreen(props: Props) {
           <h2 id="theme-title" className="px-4 text-body-sm font-semibold text-ink">
             Оформление
           </h2>
-          <div className="flex flex-col gap-2 rounded-lg bg-surface p-3 shadow-card">
+          <div className="flex flex-col gap-2 rounded-lg bg-surface p-3">
             <ThemeSwitch />
             <p className="px-1 text-caption text-ink-muted">
-              Тёмная тема бережёт глаза ночью. «Системная» — как настроено в телефоне.
+              «Системная» — как настроено в телефоне. Тёмная бережёт глаза ночью.
             </p>
           </div>
         </section>
@@ -334,7 +317,7 @@ export function ProfileScreen(props: Props) {
           ) : null}
         </ListGroup>
 
-        <ListGroup aria-label="Полезное">
+        <ListGroup title="Полезное">
           {!postpartum && !quiet ? (
             <ListRow href="/sumka" icon={<Luggage strokeWidth={1.75} />} label="Сумка в роддом" />
           ) : null}
@@ -372,37 +355,5 @@ export function ProfileScreen(props: Props) {
         ) : null}
       </Curtain>
     </div>
-  )
-}
-
-/** Мягкая пометка под именем: на бежевой шапке — полупрозрачная белая, на ПК — бежевая. */
-function ProfileChip({
-  icon,
-  href,
-  children,
-}: {
-  icon: ReactNode
-  href?: string
-  children: ReactNode
-}) {
-  const cls =
-    'inline-flex max-w-full items-center gap-1.5 rounded-pill bg-surface/70 px-3 py-1 text-caption font-medium text-ink lg:bg-canvas [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent'
-  return (
-    <li className="max-w-full">
-      {href ? (
-        <Link
-          href={href}
-          className={`${cls} transition-colors duration-200 ease-calm hover:bg-accent-soft hover:text-accent-ink`}
-        >
-          {icon}
-          <span className="truncate">{children}</span>
-        </Link>
-      ) : (
-        <span className={cls}>
-          {icon}
-          <span className="truncate">{children}</span>
-        </span>
-      )}
-    </li>
   )
 }

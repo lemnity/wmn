@@ -7,10 +7,10 @@ import { normalizeVk, normalizeWebsite, telHref } from '@/lib/specialists/contac
 import { primarySpecialization, specializationLabel } from '@/lib/specialists/specializations'
 
 import { SpecialistPhoto } from './SpecialistCard'
-import { whereLine } from './whereLine'
+import { whereParts } from './whereLine'
 import { SpecIcon } from './specIcons'
 
-/** Круглая кнопка-действие 40px поверх растянутой ссылки карточки. */
+/** Круглая кнопка-действие 44px поверх растянутой ссылки карточки. */
 function ActionButton({
   href,
   label,
@@ -28,7 +28,7 @@ function ActionButton({
       aria-label={label}
       title={label}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="relative z-10 inline-flex size-10 items-center justify-center rounded-pill bg-accent-soft text-accent transition-colors duration-200 ease-calm hover:bg-accent hover:text-on-accent [&_svg]:size-[1.125rem]"
+      className="relative z-10 inline-flex size-11 items-center justify-center rounded-pill bg-accent-soft text-accent transition-colors duration-200 ease-calm hover:bg-accent hover:text-on-accent [&_svg]:size-[1.125rem]"
     >
       {children}
     </a>
@@ -50,10 +50,15 @@ export function SpecialistListCard({
   preferredSpec?: string
 }) {
   const primary = primarySpecialization(specialist.specializations, preferredSpec)
-  const specs = (primary ? [primary, ...specialist.specializations.filter((s) => s !== primary)] : specialist.specializations)
+  const specs = (
+    primary
+      ? [primary, ...specialist.specializations.filter((s) => s !== primary)]
+      : specialist.specializations
+  )
     .map(specializationLabel)
-    .join(' · ')
-  const where = whereLine(specialist)
+    .join(', ')
+  const where = whereParts(specialist)
+  const formatsText = where.formats ? where.formats[0].toUpperCase() + where.formats.slice(1) : ''
   const c = specialist.contacts
   const tel = c?.phone ? telHref(c.phone) : null
   const vk = c?.vk ? normalizeVk(c.vk) : null
@@ -61,7 +66,7 @@ export function SpecialistListCard({
   const hasActions = Boolean(tel || vk || site)
 
   return (
-    <article className="relative flex w-full gap-4 rounded-xl border border-line bg-surface p-4 shadow-card transition-[translate] duration-200 ease-calm hover:-translate-y-0.5 has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-focus motion-reduce:hover:translate-y-0">
+    <article className="relative flex w-full gap-4 rounded-lg bg-surface p-4 ring-1 ring-transparent transition-shadow duration-200 ease-calm hover:ring-line-strong has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-focus">
       <div className="relative shrink-0">
         <SpecialistPhoto
           specialist={specialist}
@@ -71,33 +76,45 @@ export function SpecialistListCard({
           className="h-32 w-28 rounded-[1rem]"
         />
         {specialist.isSponsored ? (
-          <span className="absolute top-1.5 left-1.5 inline-flex items-center rounded-xs bg-surface px-1.5 py-px text-caption font-semibold text-ink shadow-card">
+          <span className="absolute top-1.5 left-1.5 inline-flex items-center rounded-xs bg-surface px-1.5 py-px text-caption font-semibold text-ink">
             Реклама
           </span>
         ) : null}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="text-body leading-snug font-semibold text-ink">
+        <h3 className="text-body leading-snug font-semibold text-balance text-ink">
           <Link
             href={`/specialisty/${specialist.slug}`}
-            className="outline-none after:absolute after:inset-0 after:rounded-xl"
+            className="outline-none after:absolute after:inset-0 after:rounded-lg"
           >
             {specialist.name}
           </Link>
         </h3>
-        <p className="flex items-start gap-1.5 text-caption text-ink-muted">
-          <SpecIcon value={primary} aria-hidden="true" className="mt-px size-4 shrink-0 text-accent" strokeWidth={1.75} />
+        <p className="flex items-start gap-1.5 text-body-sm text-ink-muted">
+          <SpecIcon
+            value={primary}
+            aria-hidden="true"
+            className="mt-px size-4 shrink-0 text-accent"
+            strokeWidth={1.75}
+          />
           <span className="line-clamp-2">{specs}</span>
         </p>
-        {where ? (
+        {where.districts || formatsText ? (
           <p className="flex items-start gap-1.5 text-caption text-ink-muted">
-            <MapPin aria-hidden="true" className="mt-px size-4 shrink-0 text-accent" strokeWidth={1.75} />
-            <span className="line-clamp-2">{where}</span>
+            <MapPin
+              aria-hidden="true"
+              className="mt-px size-4 shrink-0 text-accent"
+              strokeWidth={1.75}
+            />
+            <span className="flex flex-col">
+              {where.districts ? <span className="line-clamp-1">{where.districts}</span> : null}
+              {formatsText ? <span>{formatsText}</span> : null}
+            </span>
           </p>
         ) : null}
         {specialist.priceFrom ? (
-          <p className="text-caption font-semibold text-ink tabular-nums">{specialist.priceFrom}</p>
+          <p className="text-body-sm font-semibold text-ink tabular-nums">{specialist.priceFrom}</p>
         ) : null}
 
         <div className="mt-auto flex items-center gap-2 pt-2">
@@ -109,7 +126,11 @@ export function SpecialistListCard({
                 </ActionButton>
               ) : null}
               {vk ? (
-                <ActionButton href={vk} external label={`Написать во ВКонтакте: ${specialist.name}`}>
+                <ActionButton
+                  href={vk}
+                  external
+                  label={`Написать во ВКонтакте: ${specialist.name}`}
+                >
                   <MessageCircle strokeWidth={1.75} />
                 </ActionButton>
               ) : null}

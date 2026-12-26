@@ -5,7 +5,7 @@ import { addDays, todayLocalDay } from '@/data/dates'
 import { getWashingWarningFor } from '@/data/today'
 import config from '@/payload.config'
 
-// «Мой роддом закроется на мойку» на живой БД: нужны засеянные роддома (`pnpm seed`).
+// «Мой роддом закроется на санитарные дни» на живой БД: нужны засеянные роддома (`pnpm seed`).
 // Мойка создаётся временно и удаляется после теста.
 
 let payload: Payload

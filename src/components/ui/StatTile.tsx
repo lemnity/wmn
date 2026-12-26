@@ -3,10 +3,10 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { cn } from './cn'
-import { IconBadge, type IconBadgeTone } from './IconBadge'
+import type { IconBadgeTone } from './IconBadge'
 
 export type StatTileProps = {
-  /** Линейная иконка lucide в подложке 32px (home.md 3, 5). Эмодзи в интерфейсе не используем. */
+  /** Линейная иконка lucide, 22px, без подложки (v4). Эмодзи в интерфейсе не используем. */
   icon: LucideIcon
   iconTone?: IconBadgeTone
   value: ReactNode
@@ -24,8 +24,9 @@ export type StatTileProps = {
 }
 
 /**
- * Плитка статистики, полугоризонтальная: белая, радиус 12px; иконка слева, справа число
- * с подписью, над ним мелко — название раздела. Ставится сеткой 2×2 на любых экранах.
+ * Плитка статистики v4: «молоко», радиус 16px, иконка слева без подложки, число — Unbounded,
+ * над ним мелко — название раздела. Ставится сеткой 2×2 на любых экранах. Для досчёта
+ * передайте value={<CountUp value={3} />}.
  */
 export function StatTile({
   icon,
@@ -38,53 +39,40 @@ export function StatTile({
   className,
 }: StatTileProps) {
   /*
-   * Полугоризонтальная плитка: иконка 40px слева, справа мелко название раздела,
-   * под ним число с подписью («3 записи»). Стрелка справа (от sm), если плитка — ссылка.
-   * Без title: число и слово-подпись в одну строку.
+   * v4: иконка свободная (22px, без подложки), крупное число — Unbounded, подпись — Onest.
+   * Без тени и подъёма: hover — мягкая лаванда фоном, стрелка справа (от sm), если плитка — ссылка.
    */
+  const Icon = icon
+  const iconColor =
+    iconTone === 'secondary'
+      ? 'text-secondary'
+      : iconTone === 'wash'
+        ? 'text-wash-warning-ink'
+        : iconTone === 'urgent'
+          ? 'text-urgent-ink'
+          : 'text-accent'
   const inner = (
     <>
-      <IconBadge
-        icon={icon}
-        tone={iconTone}
-        size="md"
-        className={cn(
-          'shrink-0 transition-colors duration-200 ease-calm max-sm:size-9',
-          href &&
-            (iconTone ?? 'accent') === 'accent' &&
-            'group-hover:bg-accent group-hover:text-on-accent group-focus-visible:bg-accent group-focus-visible:text-on-accent',
-          href &&
-            iconTone === 'secondary' &&
-            'group-hover:bg-secondary group-hover:text-on-secondary group-focus-visible:bg-secondary group-focus-visible:text-on-secondary',
-        )}
-      />
-      <span className="flex min-w-0 flex-1 flex-col">
-        {title ? (
-          <span className="text-caption leading-tight text-ink-muted">{title}</span>
-        ) : null}
+      <Icon aria-hidden="true" strokeWidth={1.75} className={cn('size-[22px] shrink-0 self-start', iconColor)} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {title ? <span className="text-caption leading-tight text-ink-muted">{title}</span> : null}
         <span className="flex flex-wrap items-baseline gap-x-1.5">
-          <span className="text-title-sm font-semibold leading-tight tabular-nums text-ink">
-            {value}
-          </span>
-          <span className="text-body-sm leading-tight text-ink">
-            {title ? (unit ?? label) : label}
-          </span>
+          <span className="font-display text-title-sm leading-tight font-semibold tabular-nums text-ink">{value}</span>
+          <span className="text-body-sm leading-tight text-ink">{title ? (unit ?? label) : label}</span>
         </span>
       </span>
       {href ? (
         <ChevronRight
           aria-hidden="true"
           strokeWidth={1.75}
-          className="hidden size-4 shrink-0 text-ink-muted transition-[translate,color] duration-200 ease-calm group-hover:translate-x-1 group-hover:text-accent group-focus-visible:translate-x-1 group-focus-visible:text-accent motion-reduce:group-hover:translate-x-0 sm:block"
+          className="hidden size-4 shrink-0 text-ink-muted transition-colors duration-200 ease-calm group-hover:text-accent group-focus-visible:text-accent sm:block"
         />
       ) : null}
     </>
   )
   const classes = cn(
-    'relative flex min-h-16 items-center gap-3 rounded-md border border-transparent bg-surface px-3 py-3 text-left shadow-card',
-    /* Наведение заметное, но мягкое: подъём, глубже тень, лавандовый фон и рамка, иконка заливается акцентом */
-    href &&
-      'group transition-[translate,box-shadow,background-color,border-color] duration-200 ease-calm hover:-translate-y-1 hover:border-accent-tint hover:bg-accent-soft hover:shadow-raised focus-visible:border-accent-tint focus-visible:bg-accent-soft active:translate-y-0 active:shadow-card motion-reduce:hover:translate-y-0',
+    'relative flex min-h-16 items-center gap-3 rounded-md bg-surface px-3.5 py-3 text-left',
+    href && 'group transition-colors duration-200 ease-calm hover:bg-accent-soft focus-visible:bg-accent-soft active:bg-accent-tint',
     className,
   )
   return href ? (

@@ -13,7 +13,7 @@ function dayShort(day: string): string {
   return `${Number(day.slice(8, 10))} ${monthShort(day)}`
 }
 
-/** «19–21 фев» — короткая подпись отрезка мойки прямо на дорожке. */
+/** «19–21 фев» — короткая подпись отрезка санитарных дней прямо на дорожке. */
 function rangeShort(start: string, end: string): string {
   const a = Number(start.slice(8, 10))
   const b = Number(end.slice(8, 10))
@@ -25,13 +25,13 @@ function rangeShort(start: string, end: string): string {
 function laneCaption(lane: TimelineLane): string {
   // Год не пишем: окно таймлайна — ближайшие недели, «19 февраля 2027» только шумит.
   if (lane.washingToday)
-    return `На мойке до ${formatDayLong(lane.washingToday.endsAt, lane.washingToday.endsAt)}`
-  // Даты ближайшей мойки подписаны прямо на дорожке — здесь не дублируем.
+    return `Санитарные дни до ${formatDayLong(lane.washingToday.endsAt, lane.washingToday.endsAt)}`
+  // Даты ближайших санитарных дней подписаны прямо на дорожке — здесь не дублируем.
   return 'Принимает сейчас'
 }
 
 /**
- * Таймлайн моек роддомов (home.md 10.1): дорожка на роддом, мойка — песочный отрезок
+ * Таймлайн санитарных дней роддомов (home.md 10.1): дорожка на роддом, санитарные дни — песочный отрезок
  * (wash-тон, не красный), «сегодня» — сплошная вертикаль, ПДР — пунктир и мягкое окно ±2 недели.
  * Рисунок — HTML по процентам (резиновый от 320px), для диктора — таблица того же содержания.
  * Подписи — текстовыми токенами, цвет несёт только отрезок (dataviz: текст не в цвете серии).
@@ -48,6 +48,8 @@ export function WashTimelineChart({
   className?: string
 }) {
   const { lanes, ticks, todayOffset, due } = timeline
+  // Число на плашке: одно «сегодня» без даты непонятно (какой это день?).
+  const { today } = timeline
   const todayStyle = { left: pct(todayOffset) } as CSSProperties
   const dueStyle = due ? ({ left: pct(due.offset) } as CSSProperties) : undefined
   const bandStyle = due
@@ -89,7 +91,7 @@ export function WashTimelineChart({
           <div className="relative h-5 text-caption text-ink-muted tabular-nums">
             {/* Подпись месяца сразу правее «сегодня» прячем — её перекрыла бы плашка; линия сетки остаётся */}
             {ticks
-              .filter((t) => t.offset - todayOffset > 0.12 || t.offset < todayOffset - 0.06)
+              .filter((t) => t.offset - todayOffset > 0.17 || t.offset < todayOffset - 0.06)
               .filter((t) => !due || Math.abs(t.offset - due.offset) > 0.09)
               .filter((t) => t.offset < 0.95)
               .map((t) => (
@@ -105,7 +107,7 @@ export function WashTimelineChart({
               className="absolute top-0 z-10 -translate-x-px rounded-r-pill bg-ink pr-2 pl-1.5 text-[0.6875rem] leading-5 font-semibold text-canvas"
               style={todayStyle}
             >
-              сегодня
+              сегодня, {dayShort(today)}
             </span>
             {due ? (
               <span
@@ -134,7 +136,7 @@ export function WashTimelineChart({
                     <Link
                       href={`/roddoma/${lane.slug}`}
                       className={cn(
-                        'truncate text-body-sm leading-snug text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink',
+                        'min-w-0 text-body-sm leading-snug text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink',
                         own ? 'font-semibold' : 'font-medium',
                       )}
                     >
@@ -157,17 +159,17 @@ export function WashTimelineChart({
                 </div>
                 <div aria-hidden="true" className="relative h-8">
                   {overlays}
-                  {/* Дорожка: «принимает» — спокойная подложка, мойка — песочный отрезок */}
-                  <span className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-pill bg-surface-sunken" />
+                  {/* Дорожка: «принимает» — спокойная подложка, санитарные дни — песочный отрезок */}
+                  <span className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-pill bg-viz-track" />
                   {lane.segments.map((s) => {
                     // У правого края подпись встаёт слева от отрезка, иначе — справа.
                     const labelLeft = s.offset + s.width > 0.78
                     return (
                       <Fragment key={s.startsAt}>
                         <span
-                          title={`Мойка ${formatDayRange(s.startsAt, s.endsAt)}`}
+                          title={`Санитарные дни ${formatDayRange(s.startsAt, s.endsAt)}`}
                           className={cn(
-                            'absolute top-1/2 z-[5] h-4 min-w-2 origin-left -translate-y-1/2 bg-wash-warning motion-safe:animate-bar-grow-x',
+                            'absolute top-1/2 z-[5] h-4 min-w-2 -translate-y-1/2 bg-wash-warning',
                             s.cutStart ? 'rounded-l-none' : 'rounded-l-[4px]',
                             s.cutEnd ? 'rounded-r-none' : 'rounded-r-[4px]',
                           )}
@@ -180,7 +182,7 @@ export function WashTimelineChart({
                           )}
                           style={{ left: pct(labelLeft ? s.offset : s.offset + s.width) }}
                         >
-                          мойка {rangeShort(s.startsAt, s.endsAt)}
+                          санитарные дни {rangeShort(s.startsAt, s.endsAt)}
                         </span>
                       </Fragment>
                     )
@@ -196,21 +198,21 @@ export function WashTimelineChart({
       <ul aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted">
         <li className="flex items-center gap-1.5">
           <span className="h-2.5 w-4 rounded-[3px] bg-wash-warning" />
-          мойка — роддом не принимает
+          санитарные дни, роддом не принимает
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-pill bg-surface-sunken ring-1 ring-line-strong ring-inset" />
+          <span className="h-2.5 w-4 rounded-pill bg-viz-track ring-1 ring-line-strong ring-inset" />
           принимает как обычно
         </li>
         {due ? (
           <li className="flex items-center gap-1.5">
             <span className="h-2.5 w-4 rounded-[3px] bg-accent/20 ring-1 ring-accent/30 ring-inset" />
-            ваш ПДР ± 2 недели
+            ваш ПДР и две недели вокруг
           </li>
         ) : null}
         <li className="flex items-center gap-1.5">
           <span className="h-3 w-0.5 rounded-pill bg-ink" />
-          сегодня
+          сегодня, {formatDayLong(today)}
         </li>
       </ul>
 
@@ -219,14 +221,14 @@ export function WashTimelineChart({
       <div className="sr-only">
         <table>
           <caption>
-            Мойки роддомов с {formatDayLong(timeline.from)} по {formatDayLong(timeline.to)}
+            Санитарные дни роддомов с {formatDayLong(timeline.from)} по {formatDayLong(timeline.to)}
             {due ? `, ваш ПДР — ${formatDayLong(due.day)}` : ''}
           </caption>
           <thead>
             <tr>
               <th scope="col">Роддом</th>
               <th scope="col">Сегодня</th>
-              <th scope="col">Мойки в эти месяцы</th>
+              <th scope="col">Санитарные дни в эти месяцы</th>
             </tr>
           </thead>
           <tbody>
@@ -238,7 +240,7 @@ export function WashTimelineChart({
                 </th>
                 <td>
                   {lane.washingToday
-                    ? `мойка до ${formatDayLong(lane.washingToday.endsAt)}`
+                    ? `санитарные дни до ${formatDayLong(lane.washingToday.endsAt)}`
                     : 'принимает'}
                 </td>
                 <td>

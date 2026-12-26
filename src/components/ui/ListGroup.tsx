@@ -5,8 +5,9 @@ import type { ReactNode } from 'react'
 import { cn } from './cn'
 
 /**
- * Группа строк как в настройках iOS: белый блок радиусом 12px на сером фоне,
- * тонкие разделители с отступом под иконкой, подпись группы сверху и сноска снизу.
+ * Группа строк v4: блок «молоко» радиусом 20px на «овсе», без тени и рамки,
+ * тонкие разделители с отступом под иконкой, подпись группы сверху (без капса) и сноска снизу.
+ * Иконки строк — свободные, 22px, лаванда; без подложек.
  */
 export function ListGroup({
   title,
@@ -40,7 +41,7 @@ export function ListGroup({
       ) : title ? (
         <h2 className="px-4 text-body-sm font-semibold text-ink">{title}</h2>
       ) : null}
-      <ul className="overflow-hidden rounded-lg bg-surface shadow-xs">{children}</ul>
+      <ul className="overflow-hidden rounded-lg bg-surface">{children}</ul>
       {footer ? <div className="px-4 text-caption text-ink-muted">{footer}</div> : null}
     </section>
   )
@@ -86,7 +87,7 @@ export function ListRow({
   const body = (
     <>
       {icon ? (
-        <span aria-hidden="true" className={cn('inline-flex shrink-0', !wideLeading && '[&_svg]:size-6', iconTones[iconTone])}>
+        <span aria-hidden="true" className={cn('inline-flex shrink-0', !wideLeading && '[&_svg]:size-[22px]', iconTones[iconTone])}>
           {icon}
         </span>
       ) : null}

@@ -32,9 +32,9 @@ export function FlagList({ flags, title }: { flags: RedFlagView[]; title: string
         )}
       </p>
       {flags.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {flags.map((f) => (
-            <li key={f.id}>
+            <li key={f.id} className="flex">
               <RedFlagCard flag={f} />
             </li>
           ))}
@@ -42,7 +42,7 @@ export function FlagList({ flags, title }: { flags: RedFlagView[]; title: string
       ) : (
         <p className="text-body text-ink">
           Список готовится вместе с врачом. Если вам очень плохо, больно, идёт кровь или подтекают
-          воды — звоните 103.
+          воды, звоните 103.
         </p>
       )}
     </section>

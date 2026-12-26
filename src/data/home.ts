@@ -30,6 +30,7 @@ export async function getGuestHomeData(now: Date = new Date()): Promise<GuestHom
     getGuestCounts(),
   ])
   return {
+    today,
     maternities,
     events: events.slice(0, EVENTS_ON_HOME),
     eventsCount: events.length,

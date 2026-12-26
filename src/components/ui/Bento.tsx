@@ -5,8 +5,9 @@ import type { ReactNode } from 'react'
 import { cn } from './cn'
 
 /**
- * Бенто-сетка для ПК (docs/design/desktop.md, референс own.page/barnie): карточки разного размера,
- * радиус 24px, тонкая рамка, много воздуха. Две колонки до xl, четыре — от 1280px.
+ * Бенто-сетка для ПК (docs/design/desktop.md). v4: блоки разного размера и разного фона
+ * (молоко / слива / лаванда / шапка), без теней и одинаковых рамок; feature-блок — радиус 32px,
+ * остальные — 20px. Две колонки до xl, четыре — от 1280px.
  */
 export function BentoGrid({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -33,7 +34,11 @@ export function BentoSection({
 }) {
   return (
     <section className={cn('flex flex-col gap-4', className)}>
-      {title ? <h2 className="px-1 text-title-sm font-semibold text-ink">{title}</h2> : null}
+      {title ? (
+        <h2 className="px-1 font-display text-title-sm font-medium tracking-[-0.01em] text-ink">
+          {title}
+        </h2>
+      ) : null}
       <BentoGrid>{children}</BentoGrid>
     </section>
   )
@@ -54,45 +59,45 @@ const sizes: Record<BentoSize, string> = {
 
 const tones: Record<BentoTone, { card: string; sub: string; iconBox: string; pill: string }> = {
   surface: {
-    card: 'bg-surface text-ink border-line',
+    card: 'bg-surface text-ink border-transparent',
     sub: 'text-ink-muted',
-    iconBox: 'bg-surface border-line',
+    iconBox: '',
     pill: 'bg-accent text-on-accent',
   },
   accent: {
     card: 'bg-accent-soft text-ink border-transparent',
     sub: 'text-ink-muted',
-    iconBox: 'bg-surface/80 border-transparent',
+    iconBox: '',
     pill: 'bg-accent text-on-accent',
   },
   dark: {
     card: 'bg-inverse text-on-inverse border-transparent',
     sub: 'text-on-inverse-muted',
-    iconBox: 'bg-on-inverse/10 border-transparent',
+    iconBox: '',
     pill: 'bg-on-inverse text-inverse',
   },
   lavender: {
     card: 'bg-accent-soft text-ink border-transparent',
     sub: 'text-ink-muted',
-    iconBox: 'bg-surface/80 border-transparent',
+    iconBox: '',
     pill: 'bg-accent text-on-accent',
   },
   blue: {
     card: 'bg-secondary-soft text-ink border-transparent',
     sub: 'text-ink-muted',
-    iconBox: 'bg-surface/80 border-transparent',
+    iconBox: '',
     pill: 'bg-secondary text-on-secondary',
   },
   peach: {
-    card: 'bg-canvas text-ink border-transparent',
+    card: 'bg-hero text-ink border-transparent',
     sub: 'text-ink-muted',
-    iconBox: 'bg-surface/80 border-transparent',
+    iconBox: '',
     pill: 'bg-accent text-on-accent',
   },
   wash: {
     card: 'bg-wash-warning-soft text-wash-warning-ink border-transparent',
     sub: 'text-wash-warning-ink',
-    iconBox: 'bg-surface/80 border-transparent',
+    iconBox: '',
     pill: 'bg-accent text-on-accent',
   },
 }
@@ -106,10 +111,18 @@ const iconTones: Record<BentoIconTone, string> = {
 
 /** Рамка карточки без ссылки: общий вид для BentoCard и BentoPanel. */
 function frameClasses(size: BentoSize, tone: BentoTone) {
-  return cn('relative flex min-h-40 flex-col rounded-xl border p-5 shadow-xs lg:p-6', sizes[size], tones[tone].card)
+  return cn(
+    'relative flex min-h-40 flex-col border p-5 lg:p-6',
+    size === 'feature' ? 'rounded-xl lg:p-8' : 'rounded-lg',
+    sizes[size],
+    tones[tone].card,
+  )
 }
 
-/** «Апп-иконка» 40px в скруглённом квадрате — как у BentoCard, для своих карточек. */
+/**
+ * Иконка карточки, 24px, свободная — без квадратной подложки (v4: «апп-иконки» убраны).
+ * Пропсы прежние; tone влияет только на цвет на сливе.
+ */
 export function BentoIcon({
   icon,
   tone = 'surface',
@@ -123,8 +136,7 @@ export function BentoIcon({
     <span
       aria-hidden="true"
       className={cn(
-        'inline-flex size-10 shrink-0 items-center justify-center rounded-sm border [&_svg]:size-5',
-        tones[tone].iconBox,
+        'inline-flex shrink-0 [&_svg]:size-6',
         tone === 'dark' ? 'text-on-inverse-accent' : iconTones[iconTone],
       )}
     >
@@ -176,7 +188,7 @@ export type BentoCardProps = {
   title: ReactNode
   /** Подпись под заголовком мелко, как домен в референсе. */
   subtitle?: ReactNode
-  /** Линейная иконка lucide — в скруглённом квадрате 40px («апп-иконка» референса). */
+  /** Линейная иконка lucide, 24px, без подложки. */
   icon?: ReactNode
   /** urgent — только «Красные флаги». */
   iconTone?: BentoIconTone
@@ -184,6 +196,14 @@ export type BentoCardProps = {
   tone?: BentoTone
   /** Визуал: справа у широкой карточки, снизу у остальных. */
   media?: ReactNode
+  /** Фон на всю карточку (иллюстрация + подложка под текст). Декоративный: aria-hidden, под контентом. */
+  backdrop?: ReactNode
+  /**
+   * Текст и кнопка — на матовой стеклянной плашке поверх backdrop (отступ 1rem, радиус на ступень меньше).
+   * backdrop-filter делает плашку контейнером для растянутой ссылки, поэтому фон — та же ссылка
+   * (tabIndex -1, скрыта от диктора), а слой контента пропускает клики насквозь.
+   */
+  glass?: boolean
   /** Маленькая pill-кнопка внизу: «Начать», «Войти». */
   action?: string
   /** primary — единственная фиолетовая pill экрана (на dark — светло-фиолетовая, 7.52:1). */
@@ -193,7 +213,7 @@ export type BentoCardProps = {
   className?: string
 }
 
-/** Карточка бенто: вся площадь кликабельна (ссылка с заголовка). Наведение: чуть поднимается и получает тень. */
+/** Карточка бенто: вся площадь кликабельна (ссылка с заголовка). Наведение — проявляется рамка, без подъёма и теней. */
 export function BentoCard({
   href,
   title,
@@ -203,6 +223,8 @@ export function BentoCard({
   size = 'square',
   tone = 'surface',
   media,
+  backdrop,
+  glass = false,
   action,
   actionVariant,
   children,
@@ -213,13 +235,19 @@ export function BentoCard({
   // tel: и mailto: — обычная ссылка без новой вкладки.
   const plainAnchor = !external && !href.startsWith('/')
   const horizontal = Boolean(media) && (size === 'wide' || size === 'full')
+  const onGlass = glass && Boolean(backdrop)
   // Ссылка — растянутый псевдоэлемент на заголовке: диктор читает только заголовок (desktop.md 4).
-  const linkClasses = 'outline-none after:absolute after:inset-0 after:rounded-xl'
+  const linkClasses = cn(
+    'outline-none after:absolute after:inset-0',
+    size === 'feature' ? 'after:rounded-xl' : 'after:rounded-lg',
+  )
   const titleText = (
     <span
       className={cn(
         'leading-snug text-balance',
-        size === 'feature' ? 'text-title-sm font-semibold' : 'text-body font-semibold',
+        size === 'feature'
+          ? 'font-display text-title-sm font-medium tracking-[-0.01em]'
+          : 'text-body font-semibold',
       )}
     >
       {title}
@@ -228,33 +256,74 @@ export function BentoCard({
   return (
     <article
       className={cn(
-        'relative flex min-h-40 rounded-xl border p-5 shadow-xs transition-[translate,box-shadow] duration-200 ease-calm hover:-translate-y-0.5 hover:shadow-card has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus motion-reduce:hover:translate-y-0 lg:p-6',
+        'relative flex min-h-40 border transition-[border-color] duration-200 ease-calm has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus',
+        onGlass ? 'p-3 lg:p-4' : 'p-5 lg:p-6',
+        size === 'feature' ? 'rounded-xl lg:p-8' : 'rounded-lg',
+        tone === 'dark' ? 'hover:border-on-inverse/25' : 'hover:border-line-strong',
         horizontal ? 'flex-row items-center justify-between gap-6' : 'flex-col',
         sizes[size],
         t.card,
+        // isolate: фон с -z-10 рисуется над заливкой карточки, но под текстом и растянутой ссылкой
+        backdrop ? 'isolate' : undefined,
         className,
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-col self-stretch">
-        <div className="flex items-start justify-between gap-3">
-          {icon ? (
-            <span
-              aria-hidden="true"
-              className={cn(
-                'inline-flex size-10 shrink-0 items-center justify-center rounded-sm border [&_svg]:size-5',
-                t.iconBox,
-                tone === 'dark' ? 'text-on-inverse-accent' : iconTones[iconTone],
-              )}
-            >
-              {icon}
-            </span>
-          ) : (
-            <span />
+      {backdrop ? (
+        onGlass && !external && !plainAnchor ? (
+          <Link
+            href={href}
+            tabIndex={-1}
+            aria-hidden="true"
+            className={cn(
+              'absolute inset-0 -z-10 overflow-hidden',
+              size === 'feature' ? 'rounded-xl' : 'rounded-lg',
+            )}
+          >
+            {backdrop}
+          </Link>
+        ) : (
+          <div
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-0 -z-10 overflow-hidden',
+              size === 'feature' ? 'rounded-xl' : 'rounded-lg',
+            )}
+          >
+            {backdrop}
+          </div>
+        )
+      ) : null}
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col self-stretch',
+          onGlass ? 'pointer-events-none' : undefined,
+        )}
+      >
+        {icon || external ? (
+          <div className="flex items-start justify-between gap-3">
+            {icon ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'inline-flex shrink-0 [&_svg]:size-6',
+                  tone === 'dark' ? 'text-on-inverse-accent' : iconTones[iconTone],
+                )}
+              >
+                {icon}
+              </span>
+            ) : (
+              <span />
+            )}
+            {external ? <ArrowUpRight aria-hidden="true" className={cn('size-5', t.sub)} /> : null}
+          </div>
+        ) : null}
+        {children ? <div className={icon || external ? 'mt-4' : undefined}>{children}</div> : null}
+        <div
+          className={cn(
+            'mt-auto flex flex-col gap-1',
+            onGlass ? 'glass pointer-events-auto rounded-md p-4 lg:p-5' : 'pt-4',
           )}
-          {external ? <ArrowUpRight aria-hidden="true" className={cn('size-5', t.sub)} /> : null}
-        </div>
-        {children ? <div className="mt-4">{children}</div> : null}
-        <div className="mt-auto flex flex-col gap-1 pt-4">
+        >
           <h3>
             {external ? (
               <a href={href} target="_blank" rel="noopener noreferrer" className={linkClasses}>

@@ -9,9 +9,9 @@ import { GalleryScroller } from '../specialists/GalleryScroller'
 import { cn } from '../ui/cn'
 import { ListingPhoto, ListingTypeTag } from './ListingParts'
 
-/** Общее наведение карточек доски: подъём, тень и акцентная рамка — заметно, но спокойно. */
+/** Наведение карточек доски v4: без подъёма и тени — только тонкая рамка (art-direction-v4 «Движение»). */
 const hoverCard =
-  'transition-[translate,box-shadow,border-color] duration-200 ease-calm hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-raised motion-reduce:hover:translate-y-0'
+  'ring-1 ring-transparent transition-shadow duration-200 ease-calm hover:ring-line-strong'
 
 /**
  * Строка ленты (screens.md 3.14): фото 4:3 слева, справа тег типа, заголовок, цена, район и
@@ -22,7 +22,7 @@ export function ListingRow({ listing, now }: { listing: ListingListItem; now?: D
   return (
     <article
       className={cn(
-        'relative flex w-full gap-3 rounded-xl border border-line bg-surface p-3 shadow-card has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-focus sm:gap-4',
+        'relative flex w-full gap-3 rounded-lg bg-surface p-3 has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-focus sm:gap-4',
         hoverCard,
       )}
     >
@@ -36,18 +36,17 @@ export function ListingRow({ listing, now }: { listing: ListingListItem; now?: D
         <h3 className="line-clamp-2 text-body-sm leading-snug font-semibold text-ink">
           <Link
             href={`/obyavleniya/${listing.id}`}
-            className="outline-none after:absolute after:inset-0 after:rounded-xl"
+            className="outline-none after:absolute after:inset-0 after:rounded-lg"
           >
             {listing.title}
           </Link>
         </h3>
         {price ? <p className="text-body-sm font-bold text-ink tabular-nums">{price}</p> : null}
-        <p className="mt-auto flex flex-wrap items-center gap-x-2 text-caption text-ink-muted">
+        <p className="mt-auto flex flex-col pt-1 text-caption text-ink-muted">
           <span className="inline-flex items-center gap-1">
-            <MapPin aria-hidden="true" className="size-3.5 text-accent" strokeWidth={1.75} />
+            <MapPin aria-hidden="true" className="size-4 text-accent" strokeWidth={1.75} />
             {listing.district}
           </span>
-          <span aria-hidden="true">·</span>
           <time dateTime={listing.createdAt}>{relativeAge(listing.createdAt, now)}</time>
         </p>
       </div>
@@ -61,10 +60,7 @@ export function ListingTile({ listing, now }: { listing: ListingListItem; now?: 
   return (
     <Link
       href={`/obyavleniya/${listing.id}`}
-      className={cn(
-        'group flex h-full flex-col gap-2 rounded-lg border border-line bg-surface p-2 shadow-card',
-        hoverCard,
-      )}
+      className={cn('group flex h-full flex-col gap-2 rounded-lg bg-surface p-2', hoverCard)}
     >
       <div className="relative">
         <ListingPhoto
@@ -72,7 +68,7 @@ export function ListingTile({ listing, now }: { listing: ListingListItem; now?: 
           sizes="(min-width: 1024px) 220px, 176px"
           className="aspect-[4/3] rounded-md"
         />
-        <ListingTypeTag type={listing.type} className="absolute top-2 left-2 shadow-xs" />
+        <ListingTypeTag type={listing.type} className="absolute top-2 left-2" />
       </div>
       <span className="flex flex-1 flex-col gap-0.5 px-1 pb-1">
         <span className="line-clamp-2 text-body-sm leading-snug font-semibold text-ink">
@@ -81,8 +77,9 @@ export function ListingTile({ listing, now }: { listing: ListingListItem; now?: 
         {price ? (
           <span className="text-body-sm font-bold text-ink tabular-nums">{price}</span>
         ) : null}
-        <span className="mt-auto line-clamp-1 pt-1 text-caption text-ink-muted">
-          {listing.district} · {relativeAge(listing.createdAt, now)}
+        <span className="mt-auto flex flex-col pt-1 text-caption text-ink-muted">
+          <span className="line-clamp-1">{listing.district}</span>
+          <span>{relativeAge(listing.createdAt, now)}</span>
         </span>
       </span>
     </Link>
@@ -107,7 +104,10 @@ export function ListingGallery({
       <GalleryScroller
         label="Свежие объявления"
         header={
-          <h2 id={id} className="text-body-sm font-semibold text-ink lg:text-title-sm lg:font-bold">
+          <h2
+            id={id}
+            className="font-display text-title-sm font-semibold tracking-[-0.01em] text-ink"
+          >
             Объявления
           </h2>
         }

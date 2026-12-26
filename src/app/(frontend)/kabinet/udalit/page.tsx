@@ -22,9 +22,9 @@ export default async function UdalitPage() {
   return (
     <div className="flex flex-col">
       <HeroHeader>
-        <div className="flex flex-col items-center gap-2 pt-4 pb-2 text-center">
-          <h1 className="text-title font-bold">Удалить аккаунт</h1>
-          <p className="text-body-sm text-on-hero-muted">Это нельзя отменить</p>
+        <div className="flex flex-col gap-2 pt-4 pb-2 lg:pt-0">
+          <h1 className="font-display text-title font-semibold tracking-[-0.02em] lg:text-display">Удалить аккаунт</h1>
+          <p className="text-body-sm text-on-hero-muted lg:text-ink-muted">Это нельзя отменить.</p>
         </div>
       </HeroHeader>
       <Curtain>

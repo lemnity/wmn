@@ -17,7 +17,7 @@ export function TopicChips({ current }: { current?: SupportTopicValue }) {
 
   return (
     <div aria-busy={pending || undefined}>
-      <ChipGroup label="Темы">
+      <ChipGroup label="Темы" className="lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         <Chip selected={!current} onClick={() => go()}>
           Все
         </Chip>

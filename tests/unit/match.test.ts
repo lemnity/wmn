@@ -68,7 +68,7 @@ describe('matchMaternities', () => {
     expect(result.find((r) => r.id === '1')).toEqual({
       id: '1',
       score: -2,
-      reasons: ['в вашем районе', 'закрыт на мойку около вашей даты'],
+      reasons: ['в вашем районе', 'закрыт на санитарные дни около вашей даты'],
     })
     expect(result[0]?.id).toBe('3')
   })

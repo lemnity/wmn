@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  activityLevel,
   barPercent,
   buildActivity,
   buildWashTimeline,
   buildWeekStrip,
   currentStreak,
   dueCountdown,
+  dueShare,
   freshestUpdateDays,
+  layoutPathMarks,
+  postpartumPathMarks,
+  pregnancyPathMarks,
   shiftDay,
 } from '@/lib/homeCharts'
 
@@ -157,5 +162,96 @@ describe('freshestUpdateDays', () => {
     expect(freshestUpdateDays(TODAY, ['2026-12-01', '2026-12-24'])).toBe(2)
     expect(freshestUpdateDays(TODAY, ['2026-12-28'])).toBe(0)
     expect(freshestUpdateDays(TODAY, [])).toBeNull()
+  })
+})
+
+describe('activityLevel', () => {
+  it('ступени 0, 1, 2 и 3+ — без «плохо/хорошо»', () => {
+    expect([0, 1, 2, 3, 7, -1].map(activityLevel)).toEqual([0, 1, 2, 3, 3, 0])
+  })
+})
+
+describe('вехи тропинки', () => {
+  const DUE = '2027-04-17'
+
+  it('dueShare: ПДР — 1, за 280 дней до неё — 0', () => {
+    expect(dueShare(DUE, DUE)).toBe(1)
+    expect(dueShare(shiftDay(DUE, -280), DUE)).toBe(0)
+    expect(dueShare(shiftDay(DUE, -140), DUE)).toBeCloseTo(0.5)
+  })
+
+  it('гость: триместры и ПДР, подписи под линией', () => {
+    const marks = pregnancyPathMarks({ progress: 0.5 })
+    expect(marks.map((m) => m.label)).toEqual(['13 нед', '27 нед', 'ПДР'])
+    expect(marks.every((m) => m.placement === 'below')).toBe(true)
+  })
+
+  it('мойка своего роддома и экскурсия встают на путь по дате', () => {
+    const marks = pregnancyPathMarks({
+      progress: 0.6,
+      today: TODAY,
+      dueDay: DUE,
+      ownWash: { startsAt: '2027-01-25', endsAt: '2027-02-07' },
+      excursionDay: '2026-12-30',
+    })
+    const wash = marks.find((m) => m.label === 'санитарные дни')
+    expect(wash?.at).toBeCloseTo(dueShare('2027-01-25', DUE))
+    expect(marks.find((m) => m.label === 'ПДР')?.at).toBe(1)
+    // Экскурсия у самого яичка и рядом с мойкой: снизу занято, сверху яичко — не показываем
+    expect(marks.some((m) => m.label === 'экскурсия')).toBe(false)
+  })
+
+  it('мойка после ПДР и прошедшая мойка на путь не попадают', () => {
+    const late = pregnancyPathMarks({
+      progress: 0.6,
+      today: TODAY,
+      dueDay: DUE,
+      ownWash: { startsAt: '2027-05-10', endsAt: '2027-05-20' },
+    })
+    const past = pregnancyPathMarks({
+      progress: 0.6,
+      today: TODAY,
+      dueDay: DUE,
+      ownWash: { startsAt: '2026-12-01', endsAt: '2026-12-10' },
+    })
+    expect(late.some((m) => m.label === 'санитарные дни')).toBe(false)
+    expect(past.some((m) => m.label === 'санитарные дни')).toBe(false)
+  })
+
+  it('близкие вехи — по разные стороны; важная вытесняет отметку недели', () => {
+    const marks = layoutPathMarks(
+      [
+        { at: 1, label: 'ПДР', priority: 3 },
+        { at: 0.97, label: 'санитарные дни', priority: 2 },
+        { at: 27 / 40, label: '27 нед' },
+        { at: 0.7, label: 'экскурсия', priority: 1 },
+      ],
+      0.3,
+    )
+    expect(marks.find((m) => m.label === 'ПДР')?.placement).toBe('below')
+    expect(marks.find((m) => m.label === 'санитарные дни')?.placement).toBe('above')
+    expect(marks.find((m) => m.label === 'экскурсия')?.placement).toBe('below')
+    // 27 нед рядом с экскурсией снизу — уходит наверх (яичко далеко)
+    expect(marks.find((m) => m.label === '27 нед')?.placement).toBe('above')
+  })
+
+  it('над яичком подпись не ставим — лишняя веха пропадает', () => {
+    const marks = layoutPathMarks(
+      [
+        { at: 0.5, label: 'экскурсия', priority: 1 },
+        { at: 0.52, label: '20 нед' },
+      ],
+      0.5,
+    )
+    expect(marks.map((m) => m.label)).toEqual(['экскурсия'])
+  })
+
+  it('после родов — каждые 10 недель', () => {
+    expect(postpartumPathMarks(0.1).map((m) => m.label)).toEqual([
+      '10 нед',
+      '20 нед',
+      '30 нед',
+      '40 нед',
+    ])
   })
 })

@@ -10,7 +10,7 @@ import { cn } from '../ui/cn'
 import { Notice } from '../ui/Notice'
 
 /**
- * «Мой роддом»: сохраняется в профиле (предупреждение о мойке) и в localStorage
+ * «Мой роддом»: сохраняется в профиле (предупреждение о санитарных днях) и в localStorage
  * `wmn:maternityPhone` — телефон в «Срочно» без интернета (формат savedMaternity.ts).
  */
 export function MaternityPicker({
@@ -45,7 +45,7 @@ export function MaternityPicker({
 
   return (
     <div className="flex flex-col gap-4">
-      <ul role="radiogroup" aria-label="Мой роддом" aria-busy={pending} className="overflow-hidden rounded-md bg-surface">
+      <ul role="radiogroup" aria-label="Мой роддом" aria-busy={pending} className="overflow-hidden rounded-lg bg-surface">
         {maternities.map((m) => {
           const active = selected === m.id
           return (

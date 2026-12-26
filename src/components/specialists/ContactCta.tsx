@@ -1,33 +1,54 @@
 'use client'
 
-import { MessageCircle } from 'lucide-react'
+import { CalendarCheck, MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { ButtonLink } from '../ui/Button'
 import { cn } from '../ui/cn'
 
+type Props = {
+  /** Куда ведёт кнопка. */
+  targetId?: string
+  /**
+   * contact — «Связаться» к контактам; booking — «Записаться» к онлайн-записи
+   * (когда у специалиста есть окна: запись — главное действие карточки).
+   */
+  variant?: 'contact' | 'booking'
+  /** Блоки, при видимости которых кнопка прячется. По умолчанию — только цель. */
+  hideWhenVisible?: string[]
+}
+
 /**
- * Липкая «Связаться» на странице специалиста (только мобила): висит над нижней навигацией
- * и прячется, как только на экране блок контактов (#contacts) — чтобы не было двух
- * одинаковых кнопок рядом с пейволлом и чтобы не перекрывать текст ниже.
- * На ПК не показывается: контакты и так близко.
+ * Липкая кнопка на странице специалиста (только мобила): висит над нижней навигацией
+ * и прячется, как только на экране блок, к которому она ведёт (или он уже выше экрана), —
+ * чтобы не было двух одинаковых кнопок рядом и чтобы не перекрывать текст ниже.
+ * На ПК не показывается: блоки и так близко.
  */
-export function ContactCta({ targetId = 'contacts' }: { targetId?: string }) {
+export function ContactCta({ targetId = 'contacts', variant = 'contact', hideWhenVisible }: Props) {
   const [hidden, setHidden] = useState(false)
+  const watchKey = (hideWhenVisible ?? [targetId]).join(' ')
 
   useEffect(() => {
-    const target = document.getElementById(targetId)
-    if (!target || typeof IntersectionObserver === 'undefined') return
+    if (typeof IntersectionObserver === 'undefined') return
+    const targets = watchKey
+      .split(' ')
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el))
+    if (targets.length === 0) return
+    const seen = new Map<Element, boolean>()
     const io = new IntersectionObserver(
-      ([entry]) => {
-        // Прячем, когда контакты видны или уже прокручены выше экрана.
-        setHidden(Boolean(entry && (entry.isIntersecting || entry.boundingClientRect.top < 0)))
+      (entries) => {
+        // Прячем, когда любой из блоков виден или уже прокручен выше экрана.
+        for (const e of entries) seen.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0)
+        setHidden([...seen.values()].some(Boolean))
       },
       { rootMargin: '0px 0px -10% 0px' },
     )
-    io.observe(target)
+    for (const t of targets) io.observe(t)
     return () => io.disconnect()
-  }, [targetId])
+  }, [watchKey])
+
+  const booking = variant === 'booking'
 
   return (
     <div
@@ -42,10 +63,16 @@ export function ContactCta({ targetId = 'contacts' }: { targetId?: string }) {
         size="lg"
         fullWidth
         tabIndex={hidden ? -1 : undefined}
-        icon={<MessageCircle aria-hidden="true" strokeWidth={1.75} />}
+        icon={
+          booking ? (
+            <CalendarCheck aria-hidden="true" strokeWidth={1.75} />
+          ) : (
+            <MessageCircle aria-hidden="true" strokeWidth={1.75} />
+          )
+        }
         className="shadow-raised"
       >
-        Связаться
+        {booking ? 'Записаться' : 'Связаться'}
       </ButtonLink>
     </div>
   )

@@ -8,7 +8,7 @@ function dayLabel(d: WeekStripDay): string {
   const parts = [
     d.isToday ? 'сегодня' : null,
     d.events ? `${d.events} ${plural(d.events, ['событие', 'события', 'событий'])}` : null,
-    d.washing ? 'мойка в вашем роддоме' : null,
+    d.washing ? 'санитарные дни в вашем роддоме' : null,
     d.isDue ? 'ПДР' : null,
   ].filter(Boolean)
   return `${formatDayLong(d.day)}${parts.length ? `: ${parts.join(', ')}` : ''}`
@@ -16,7 +16,7 @@ function dayLabel(d: WeekStripDay): string {
 
 /**
  * «Неделя впереди» (home.md 10.4): семь дней с сегодняшнего. Под числом — метки разной формы:
- * точка — событие, полоска — мойка своего роддома (wash-тон), кольцо — ПДР. Форма + подпись в
+ * точка — событие, полоска — санитарные дни своего роддома (wash-тон), кольцо — ПДР. Форма + подпись в
  * легенде, не только цвет. Список для диктора: каждый день — строка с текстом.
  */
 export function WeekStrip({ days, className }: { days: WeekStripDay[]; className?: string }) {
@@ -66,7 +66,7 @@ export function WeekStrip({ days, className }: { days: WeekStripDay[]; className
         {hasWashing ? (
           <li className="flex items-center gap-1.5">
             <span className="h-1.5 w-3 rounded-[2px] bg-wash-warning" />
-            мойка в вашем роддоме
+            санитарные дни в вашем роддоме
           </li>
         ) : null}
         {hasDue ? (

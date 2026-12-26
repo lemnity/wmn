@@ -27,7 +27,7 @@ export type ProfileView = {
   progress?: SessionUser['progress']
   quietMode: boolean
   maternity: MaternityRef | null
-  /** «Мой роддом закроется на мойку»: только беременность и не тихий режим. */
+  /** «Мой роддом закроется на санитарные дни»: только беременность и не тихий режим. */
   washing?: WashingWarning | null
   /** Уведомления: push на каком-нибудь устройстве или ежедневное напоминание включены. */
   notifications?: { push: boolean; reminderAt: string | null; email: boolean }

@@ -89,6 +89,8 @@ export type WashTimeline = {
   /** Первый и последний день окна включительно. */
   from: string
   to: string
+  /** Сегодняшний день `YYYY-MM-DD` — подпись линии «сегодня». */
+  today: string
   totalDays: number
   /** Середина сегодняшнего дня, доля 0..1. */
   todayOffset: number
@@ -190,6 +192,7 @@ export function buildWashTimeline(params: {
   return {
     from,
     to,
+    today,
     totalDays: total,
     todayOffset: clampOffset((todayN - f + 0.5) / total),
     lanes: outLanes,
@@ -357,4 +360,103 @@ export function buildWeekStrip(params: {
 export function freshestUpdateDays(today: string, updatedDays: readonly string[]): number | null {
   if (!updatedDays.length) return null
   return Math.max(0, Math.min(...updatedDays.map((d) => dayDiff(d.slice(0, 10), today))))
+}
+
+// ——— «Мои 14 дней»: ступени заливки ———
+
+/** Ступень заливки клетки дела за день: 0 — пусто, 1, 2, 3 — три и больше. Это счёт, не оценка. */
+export function activityLevel(tasks: number): 0 | 1 | 2 | 3 {
+  if (tasks <= 0) return 0
+  if (tasks === 1) return 1
+  if (tasks === 2) return 2
+  return 3
+}
+
+// ——— Вехи «Тропинки» ———
+
+export type PathMark = {
+  /** Положение на пути, 0..1. */
+  at: number
+  label: string
+  placement?: 'above' | 'below'
+}
+
+/**
+ * Примерная ширина подписи в долях пути: 14px Gilroy ≈ 7.5px на знак, рисунок на телефоне ≈ 300px.
+ * Две подписи на одной стороне не должны налезать: центры дальше полусуммы ширин + зазор.
+ */
+const labelShare = (label: string) => label.length * 0.025
+const MARK_PAD = 0.03
+/** Над линией рядом с яичком подпись не ставим — его рисунок стоит там же. */
+const MARKER_CLEAR = 0.1
+
+/**
+ * Раскладка вех: важные (ПДР, мойка своего роддома, экскурсия) — всегда, отметки недель — если
+ * не мешают важным. Подписи — под линией; близкая к предыдущей уходит наверх, если там не яичко.
+ * Не помещается ни снизу, ни сверху — веха с меньшим приоритетом не показывается.
+ */
+export function layoutPathMarks(
+  marks: readonly (PathMark & { priority?: number })[],
+  progress: number,
+): PathMark[] {
+  const ordered = [...marks]
+    .filter((m) => m.at >= 0 && m.at <= 1)
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.at - b.at)
+  const placed: PathMark[] = []
+  for (const m of ordered) {
+    const near = (side: 'above' | 'below') =>
+      placed.some(
+        (p) =>
+          (p.placement ?? 'below') === side &&
+          Math.abs(p.at - m.at) < (labelShare(p.label) + labelShare(m.label)) / 2 + MARK_PAD,
+      )
+    if (!near('below')) placed.push({ at: m.at, label: m.label, placement: 'below' })
+    else if (!near('above') && Math.abs(m.at - progress) >= MARKER_CLEAR)
+      placed.push({ at: m.at, label: m.label, placement: 'above' })
+  }
+  return placed.sort((a, b) => a.at - b.at)
+}
+
+/** Доля пути до ПДР на этот день: 0 — начало 280 дней, 1 — ПДР. */
+export function dueShare(day: string, dueDay: string): number {
+  return (PREGNANCY_DAYS - dayDiff(day.slice(0, 10), dueDay.slice(0, 10))) / PREGNANCY_DAYS
+}
+
+/**
+ * Вехи тропинки до ПДР: триместры (13 и 27 недель), мойка своего роддома (если она впереди и до ПДР
+ * + 2 недели), своя экскурсия и сама ПДР. Без даты — только триместры и ПДР (гостевой рисунок).
+ */
+export function pregnancyPathMarks(params: {
+  progress: number
+  today?: string
+  dueDay?: string | null
+  ownWash?: DayRange | null
+  excursionDay?: string | null
+}): PathMark[] {
+  const { progress, today, dueDay, ownWash, excursionDay } = params
+  const marks: (PathMark & { priority: number })[] = [
+    { at: 13 / 40, label: '13 нед', priority: 0 },
+    { at: 27 / 40, label: '27 нед', priority: 0 },
+    { at: 1, label: 'ПДР', priority: 3 },
+  ]
+  if (dueDay && today) {
+    if (ownWash && ownWash.endsAt.slice(0, 10) >= today) {
+      const start = ownWash.startsAt.slice(0, 10) > today ? ownWash.startsAt : today
+      const at = dueShare(start, dueDay)
+      if (at <= 1) marks.push({ at: Math.max(at, 0), label: 'санитарные дни', priority: 2 })
+    }
+    if (excursionDay && excursionDay.slice(0, 10) >= today) {
+      const at = dueShare(excursionDay, dueDay)
+      if (at <= 1) marks.push({ at: Math.max(at, 0), label: 'экскурсия', priority: 1 })
+    }
+  }
+  return layoutPathMarks(marks, progress)
+}
+
+/** Вехи пути после родов: каждые 10 недель своей шкалы 40 недель. */
+export function postpartumPathMarks(progress: number): PathMark[] {
+  return layoutPathMarks(
+    [10, 20, 30, 40].map((w) => ({ at: w / 40, label: `${w} нед` })),
+    progress,
+  )
 }

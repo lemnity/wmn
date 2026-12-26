@@ -23,7 +23,7 @@ export function DeleteDocumentForm({
     )
   }
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-md bg-surface p-4">
+    <form action={action} className="flex flex-col gap-3 rounded-lg bg-surface p-4">
       <input type="hidden" name="id" value={id} />
       <p className="text-body-sm text-ink">
         Удалить бланк вместе с файлом и показателями с него? Вернуть их не получится.

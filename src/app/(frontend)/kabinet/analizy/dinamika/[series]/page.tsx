@@ -50,9 +50,9 @@ export default async function LabSeriesPage(props: {
           Значение удалено.
         </Notice>
       ) : null}
-      <dl className="grid grid-cols-3 gap-2">
+      <dl className="grid grid-cols-3 px-1">
         {facts.map((f) => (
-          <div key={f.label} className="rounded-md bg-surface px-3 py-2">
+          <div key={f.label} className="flex min-w-0 flex-col gap-0.5 px-3 first:pl-0 not-first:border-l not-first:border-line">
             <dt className="text-caption text-ink-muted">{f.label}</dt>
             <dd className="text-body-sm font-semibold text-ink tabular-nums">{f.value}</dd>
           </div>

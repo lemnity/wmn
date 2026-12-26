@@ -38,7 +38,7 @@ export function ValueList({
   linkToSeries?: boolean
 }) {
   return (
-    <ul className="overflow-hidden rounded-md bg-surface">
+    <ul className="overflow-hidden rounded-lg bg-surface">
       {values.map((v) => {
         const range = formatRange(v.refLow, v.refHigh, v.refText)
         const outside = isOutsideBlankRange(v.value, v.refLow, v.refHigh)
@@ -72,7 +72,7 @@ export function ValueList({
                 range ? `на бланке: ${range}` : 'диапазона на бланке нет',
               ]
                 .filter(Boolean)
-                .join(' · ')}
+                .join(', ')}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {outside ? <Tag>{OUTSIDE_NOTE}</Tag> : null}

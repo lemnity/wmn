@@ -21,7 +21,7 @@ function toMatchAnswers(raw: PodborAnswers): MatchAnswers {
   if (raw.referral === 'no') answers.hasReferral = false
   const m = typeof raw.dueMonth === 'string' ? raw.dueMonth.match(MONTH_RE) : null
   if (m) {
-    // Месяц без дня: берём середину, окно мойки ±14 дней почти покрывает месяц целиком
+    // Месяц без дня: берём середину, окно санитарных дней ±14 дней почти покрывает месяц целиком
     answers.dueDate = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 15))
   }
   return answers
@@ -69,7 +69,7 @@ export async function findMaternities(raw: PodborAnswers): Promise<PodborResult>
     return [
       {
         maternity: view,
-        reasons: r.reasons.filter((x) => !x.startsWith('закрыт на мойку')).map(capitalize),
+        reasons: r.reasons.filter((x) => !x.startsWith('закрыт на санитарные дни')).map(capitalize),
         missing,
         washing,
       },

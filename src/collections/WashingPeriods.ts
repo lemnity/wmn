@@ -9,7 +9,7 @@ import { GROUPS } from './shared/options'
 
 export const WashingPeriods: CollectionConfig = {
   slug: 'washing-periods',
-  labels: { singular: 'Мойка', plural: 'Мойки' },
+  labels: { singular: 'Санитарные дни', plural: 'Санитарные дни' },
   admin: {
     group: GROUPS.maternities,
     defaultColumns: ['maternity', 'startsAt', 'endsAt'],

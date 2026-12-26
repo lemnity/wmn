@@ -2,7 +2,6 @@ import {
   BadgeCheck,
   BriefcaseBusiness,
   ChevronLeft,
-  GraduationCap,
   House,
   MapPin,
   MonitorSmartphone,
@@ -13,24 +12,24 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { AdMark } from '@/components/specialists/AdMark'
+import { BookingCalendar } from '@/components/specialists/BookingCalendar'
 import { ContactCta } from '@/components/specialists/ContactCta'
 import { ContactsSection } from '@/components/specialists/ContactsSection'
 import { SPECIALISTS_DISCLAIMER } from '@/components/specialists/Disclaimer'
 import { whereLine } from '@/components/specialists/whereLine'
 import { SpecialistPhoto } from '@/components/specialists/SpecialistCard'
 import { ButtonLink } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { Curtain, HeroHeader } from '@/components/ui/HeroHeader'
 import { Notice } from '@/components/ui/Notice'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import { formatDayLong } from '@/data/dates'
 import { plural } from '@/data/labels'
 import { getSession, getSessionDoc } from '@/data/session'
+import { getSpecialistSchedule } from '@/data/specialistBookings'
 import { contactsArePaid, getSpecialistBySlug } from '@/data/specialists'
 import type { ContactsGate } from '@/lib/specialists/access'
-import {
-  FORMATS,
-  specializationLabel,
-} from '@/lib/specialists/specializations'
+import { FORMATS, specializationLabel } from '@/lib/specialists/specializations'
+
+import { submitSpecialistBooking } from './actions'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -56,6 +55,9 @@ export default async function SpecialistPage({ params }: Props) {
   const s = await getSpecialistBySlug(slug, user)
   if (!s) notFound()
 
+  const now = new Date()
+  const schedule = await getSpecialistSchedule(s.id, user, now)
+
   const gate: ContactsGate = s.contacts ? 'open' : session ? 'paywall' : 'login'
   const formats = FORMATS.filter((f) => s.formats.includes(f.value)).map((f) => f.label)
 
@@ -72,128 +74,172 @@ export default async function SpecialistPage({ params }: Props) {
     )
 
   return (
-    <div className="flex flex-col">
-      {/* Шапка по референсу: имя крупно слева, портрет справа. Без отзывов и рейтингов. */}
-      <HeroHeader className="pb-16">
-        <nav aria-label="Назад" className="-ml-3 mb-1">
-          <ButtonLink
-            href="/specialisty"
-            variant="ghost"
-            className="text-on-hero hover:bg-on-hero/10 lg:text-ink lg:hover:bg-accent-soft"
-            icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
-          >
-            Все специалисты
-          </ButtonLink>
-        </nav>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-2 pb-2">
-            <h1 className="text-[1.875rem] leading-[1.1] font-bold tracking-[-0.02em] text-balance lg:text-[2.5rem]">
-              {s.name}
-            </h1>
-            <p className="text-body-sm font-medium">
-              {s.specializations.map(specializationLabel).join(' · ')}
+    <div data-wide className="flex flex-col gap-6 lg:gap-8">
+      <nav aria-label="Назад" className="-ml-3">
+        <ButtonLink
+          href="/specialisty"
+          variant="ghost"
+          icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
+        >
+          Все специалисты
+        </ButtonLink>
+      </nav>
+
+      {/* Шапка: портрет и имя. Без отзывов и рейтингов. */}
+      <header className="flex items-start gap-4 sm:gap-6">
+        <SpecialistPhoto
+          specialist={s}
+          sizes="(min-width: 1024px) 208px, 128px"
+          size="portrait"
+          priority
+          className="aspect-[4/5] w-32 shrink-0 rounded-xl lg:w-52"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h1 className="font-display text-title font-semibold tracking-[-0.02em] text-balance text-ink lg:text-display-lg">
+            {s.name}
+          </h1>
+          <p className="text-body-sm font-medium text-ink">
+            {s.specializations.map(specializationLabel).join(', ')}
+          </p>
+          {s.verifiedAt ? (
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-pill bg-accent-soft px-3 py-1 text-caption font-medium text-accent-ink">
+              <BadgeCheck aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              Документы проверены {formatDayLong(s.verifiedAt)}
             </p>
-            {s.verifiedAt ? (
-              <p className="inline-flex w-fit items-center gap-1.5 rounded-pill bg-surface/70 px-2.5 py-1 text-caption font-medium text-ink lg:bg-accent-soft">
-                <BadgeCheck aria-hidden="true" className="size-4 text-accent" strokeWidth={1.75} />
-                Документы проверены {formatDayLong(s.verifiedAt)}
-              </p>
-            ) : null}
-            {s.isSponsored ? <AdMark advertiser={s.adAdvertiser} erid={s.adErid} className="mt-1" /> : null}
-          </div>
-          <SpecialistPhoto
-            specialist={s}
-            sizes="(min-width: 1024px) 208px, 152px"
-            size="portrait"
-            priority
-            className="aspect-[4/5] w-[9.5rem] shrink-0 rounded-[1.75rem] shadow-card lg:w-52"
-          />
+          ) : null}
+          {s.isSponsored ? (
+            <AdMark advertiser={s.adAdvertiser} erid={s.adErid} className="mt-1" />
+          ) : null}
         </div>
-      </HeroHeader>
+      </header>
 
-      <Curtain>
-        {/* Три факта в белой полосе — заходит на шапку */}
-        <dl className="-mt-12 grid grid-cols-3 divide-x divide-line rounded-lg bg-surface py-4 shadow-raised">
-          <Fact icon={<BriefcaseBusiness strokeWidth={1.75} />} label="Опыт" value={experience ?? '—'} />
-          <Fact
-            icon={<MapPin strokeWidth={1.75} />}
-            label="Формат"
-            value={formats.length ? formats.join(', ') : '—'}
-          />
-          <Fact icon={<Wallet strokeWidth={1.75} />} label="Стоимость" value={s.priceFrom || 'По запросу'} />
-        </dl>
+      {/*
+        Две колонки на ПК без привязки к строкам: каждая колонка — свой поток (слева о себе, образование,
+        запись, «Важно»; справа факты, где принимает, контакты), поэтому дыр не бывает. На телефоне обёртки
+        колонок — `contents`, и порядок задают order-*: факты → о себе, образование, запись → контакты → «Важно».
+      */}
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-10 lg:gap-y-8">
+        <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-8">
+          <div className="order-1 flex flex-col gap-8">
+            <dl className="overflow-hidden rounded-lg bg-surface">
+              <Fact
+                icon={<BriefcaseBusiness strokeWidth={1.75} />}
+                label="Опыт"
+                value={experience ?? 'Не указан'}
+              />
+              <Fact
+                icon={<MapPin strokeWidth={1.75} />}
+                label="Формат"
+                value={formats.length ? formats.join(', ') : 'Не указан'}
+              />
+              <Fact
+                icon={<Wallet strokeWidth={1.75} />}
+                label="Стоимость"
+                value={s.priceFrom || 'По запросу'}
+              />
+            </dl>
+            {s.districts.length || formats.length ? (
+              <section aria-labelledby="where" className="flex flex-col gap-3">
+                <SectionTitle id="where" size="sm">
+                  Где принимает
+                </SectionTitle>
+                <ul className="flex flex-wrap gap-2">
+                  {formats.map((f) => (
+                    <Pill key={f} icon={formatIcon(f)}>
+                      {f}
+                    </Pill>
+                  ))}
+                  {s.districts.map((d) => (
+                    <Pill key={d} icon={<MapPin strokeWidth={1.75} />}>
+                      {d}
+                    </Pill>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+          <div className="order-3">
+            <section id="contacts" aria-label="Контакты" className="scroll-mt-24">
+              <ContactsSection
+                gate={gate}
+                contacts={s.contacts}
+                contactsPaid={contactsArePaid()}
+                slug={s.slug}
+              />
+            </section>
+          </div>
+        </div>
+        <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-8">
+          <div className="order-2 flex flex-col gap-8">
+            <section aria-labelledby="about" className="flex flex-col gap-3">
+              <SectionTitle id="about">О себе</SectionTitle>
+              <p className="max-w-[65ch] text-body whitespace-pre-line text-ink">{s.about}</p>
+            </section>
+            {s.education ? (
+              <section aria-labelledby="education" className="flex flex-col gap-3">
+                <SectionTitle id="education">Образование и сертификаты</SectionTitle>
+                <p className="max-w-[65ch] text-body-sm whitespace-pre-line text-ink">
+                  {s.education}
+                </p>
+              </section>
+            ) : null}
+            {/* Запись — под образованием: сначала узнать специалиста, потом выбрать время */}
+            {schedule.length ? (
+              <section id="zapis" aria-labelledby="zapis-title" className="scroll-mt-24">
+                <BookingCalendar
+                  slug={s.slug}
+                  specialistName={s.name}
+                  slots={schedule}
+                  nowIso={now.toISOString()}
+                  showFormat={s.formats.length > 1}
+                  viewer={
+                    user
+                      ? { defaultName: user.name?.trim() ?? '', defaultPhone: user.phone ?? '' }
+                      : null
+                  }
+                  action={submitSpecialistBooking.bind(null, s.slug)}
+                />
+              </section>
+            ) : null}
+          </div>
+          <div className="order-4">
+            <Notice tone="info" title="Важно">
+              {SPECIALISTS_DISCLAIMER}
+              {s.specializations.includes('massage')
+                ? ' Массаж в каталоге только немедицинский, без лечебных показаний.'
+                : ''}
+              {s.specializations.includes('psychologist')
+                ? ' Психолог не ставит диагнозы и не назначает лекарства; если нужна психотерапия, обратитесь к врачу-психотерапевту.'
+                : ''}
+            </Notice>
+          </div>
+        </div>
+      </div>
 
-        {s.districts.length || formats.length ? (
-          <section aria-labelledby="where" className="flex flex-col gap-3">
-            <h2 id="where" className="px-1 text-title-sm font-semibold text-ink">
-              Где принимает
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {formats.map((f) => (
-                <Pill key={f} icon={formatIcon(f)}>
-                  {f}
-                </Pill>
-              ))}
-              {s.districts.map((d) => (
-                <Pill key={d} icon={<MapPin strokeWidth={1.75} />}>
-                  {d}
-                </Pill>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <section aria-labelledby="about" className="flex flex-col gap-3">
-          <h2 id="about" className="px-1 text-title-sm font-semibold text-ink">
-            О себе
-          </h2>
-          <Card className="text-body whitespace-pre-line">{s.about}</Card>
-        </section>
-
-        {s.education ? (
-          <section aria-labelledby="education" className="flex flex-col gap-3">
-            <h2 id="education" className="flex items-center gap-2 px-1 text-title-sm font-semibold text-ink">
-              <GraduationCap aria-hidden="true" className="size-5 text-accent" strokeWidth={1.75} />
-              Образование и сертификаты
-            </h2>
-            <Card className="text-body-sm whitespace-pre-line">{s.education}</Card>
-          </section>
-        ) : null}
-
-        <section id="contacts" aria-label="Контакты" className="scroll-mt-24">
-          <ContactsSection gate={gate} contacts={s.contacts} contactsPaid={contactsArePaid()} slug={s.slug} />
-        </section>
-
-        <Notice tone="info" title="Важно">
-          {SPECIALISTS_DISCLAIMER}
-          {s.specializations.includes('massage') ? ' Массаж в каталоге — только немедицинский, без лечебных показаний.' : ''}
-          {s.specializations.includes('psychologist')
-            ? ' Психолог не ставит диагнозы и не назначает лекарства; если нужна психотерапия — к врачу-психотерапевту.'
-            : ''}
-        </Notice>
-
+      {schedule.length ? (
+        <ContactCta targetId="zapis" variant="booking" hideWhenVisible={['zapis', 'contacts']} />
+      ) : (
         <ContactCta />
-      </Curtain>
-
+      )}
     </div>
   )
 }
 
 function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-1 px-2 text-center">
-      <span aria-hidden="true" className="text-accent [&_svg]:size-5">
+    <div className="relative flex min-h-tap-lg items-center gap-4 px-4 py-3 not-first:before:absolute not-first:before:top-0 not-first:before:right-0 not-first:before:left-14 not-first:before:h-px not-first:before:bg-line">
+      <span aria-hidden="true" className="text-accent [&_svg]:size-[22px]">
         {icon}
       </span>
-      <dt className="order-last text-caption text-ink-muted">{label}</dt>
-      <dd className="line-clamp-2 text-body-sm leading-tight font-semibold text-ink">{value}</dd>
+      <dt className="flex-1 text-body-sm text-ink-muted">{label}</dt>
+      <dd className="max-w-[60%] text-right text-body-sm font-semibold text-ink">{value}</dd>
     </div>
   )
 }
 
 function Pill({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <li className="inline-flex min-h-10 items-center gap-2 rounded-pill bg-surface px-4 text-body-sm font-medium text-ink shadow-xs [&_svg]:size-4 [&_svg]:text-accent">
+    <li className="inline-flex min-h-10 items-center gap-2 rounded-pill bg-surface px-4 text-body-sm font-medium text-ink [&_svg]:size-4 [&_svg]:text-accent">
       {icon}
       {children}
     </li>
