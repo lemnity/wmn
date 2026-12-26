@@ -1,5 +1,4 @@
 import { HeartHandshake, Luggage, Search, TriangleAlert } from 'lucide-react'
-import Link from 'next/link'
 
 import type { EventView } from '@/data/events'
 import { plural } from '@/data/labels'
@@ -158,20 +157,6 @@ export function GuestHome(data: GuestHomeData) {
             description="Психологи, НКО, телефоны доверия"
           />
         </ListGroup>
-
-        <div className="flex flex-col gap-1 px-1">
-          <nav aria-label="Ещё" className="flex flex-wrap gap-x-4">
-            <Link
-              href="/soglasiya"
-              className="inline-flex min-h-tap items-center text-body-sm font-medium text-accent hover:underline hover:underline-offset-4"
-            >
-              Политика конфиденциальности
-            </Link>
-          </nav>
-          <p className="text-caption text-ink-muted">
-            Информация справочная и не заменяет консультацию врача.
-          </p>
-        </div>
       </Curtain>
     </div>
   )

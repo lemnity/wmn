@@ -98,10 +98,6 @@ export default async function CoursePage() {
           </ListGroup>
         </section>
       ) : null}
-
-      <p className="text-caption text-ink-muted">
-        Информация справочная и не заменяет консультацию врача.
-      </p>
     </div>
   )
 }

@@ -150,10 +150,6 @@ export function GuestBento(data: GuestHomeData) {
           </BentoPanel>
         ) : null}
       </BentoGrid>
-
-      <p className="text-caption text-ink-muted">
-        Информация справочная и не заменяет консультацию врача.
-      </p>
     </div>
   )
 }

@@ -32,7 +32,7 @@ const START = [
   '/specialisty',
   '/obyavleniya',
   '/kurs',
-  '/soglasiya',
+  '/soglasiya', '/dokumenty',
   '/vhod',
 ].map((p) => BASE + p)
 

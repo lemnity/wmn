@@ -56,10 +56,6 @@ export default async function FlagsPage(props: {
           description="Психологи, телефоны доверия, НКО"
         />
       </List>
-
-      <p className="text-caption text-ink-muted">
-        Информация справочная и не заменяет консультацию врача.
-      </p>
     </div>
   )
 }

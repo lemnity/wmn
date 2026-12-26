@@ -33,7 +33,6 @@ import { SpecialistGallery } from '../specialists/SpecialistGallery'
 import { BentoCard, BentoGrid, BentoIcon, BentoPanel } from '../ui/Bento'
 import { Notice } from '../ui/Notice'
 import { SectionTitle } from '../ui/SectionTitle'
-import { BentoFooter } from './BentoFooter'
 import { TodayJourney } from './Journey'
 import { TaskList } from './TaskList'
 import { greetingLine, toTaskItems } from './todayShared'
@@ -277,7 +276,6 @@ export function TodayBento({
 
       <HomeLinks label="Разделы" links={links} />
 
-      <BentoFooter />
     </div>
   )
 }
