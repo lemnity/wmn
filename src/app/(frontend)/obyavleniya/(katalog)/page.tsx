@@ -129,7 +129,7 @@ export default async function ListingsPage(props: {
           <ul
             key={listingsHref(filters)}
             aria-label="Объявления"
-            className="grid gap-3 motion-safe:animate-fade-in lg:grid-cols-2 lg:gap-4 lg:[&>li:last-child:nth-child(odd)]:col-span-2"
+            className="grid gap-3 motion-safe:animate-fade-in lg:grid-cols-2 lg:gap-4"
           >
             {list.map((l) => (
               <li key={l.id} className="flex">

@@ -19,6 +19,8 @@
     "test:unit": "vitest run --config ./vitest.config.mts --project unit",
     "typecheck": "tsc --noEmit",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "seed:photos": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/demoPhotos.ts",
+    "seed:photos:remove": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/demoPhotos.ts -- --remove",
     "db:reset": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/reset.ts"
   },
   "dependencies": {

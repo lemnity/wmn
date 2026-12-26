@@ -67,7 +67,7 @@ export default async function CatalogPage(props: {
           <ul
             key={filterKey}
             aria-label="Роддома"
-            className="grid gap-3 motion-safe:animate-fade-in xl:grid-cols-2 xl:gap-4 xl:[&>li:last-child:nth-child(odd)]:col-span-2"
+            className="grid gap-3 motion-safe:animate-fade-in xl:grid-cols-2 xl:gap-4"
           >
             {list.map((m) => (
               <li key={m.id} className="flex min-w-0">

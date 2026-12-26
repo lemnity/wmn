@@ -95,7 +95,7 @@ export default async function SpecialistsPage(props: {
           <ul
             key={specialistsHref(filters)}
             aria-label="Специалисты"
-            className="grid gap-3 motion-safe:animate-fade-in lg:grid-cols-2 lg:gap-4 lg:[&>li:last-child:nth-child(odd)]:col-span-2"
+            className="grid gap-3 motion-safe:animate-fade-in lg:grid-cols-2 lg:gap-4"
           >
             {list.map((s) => (
               <li key={s.id} className="flex">
