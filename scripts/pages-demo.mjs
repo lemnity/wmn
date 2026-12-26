@@ -75,8 +75,16 @@ async function inlineImages(html) {
   const found = [...new Set(html.match(/\/wmn\/_next\/image\?[^"'\s,)]+/g) || [])]
   for (const raw of found) {
     const url = decode(raw)
-    const res = await fetch(ORIGIN + url)
-    if (!res.ok) continue
+    let res = await fetch(ORIGIN + url)
+    // Оптимизатор демо-сборки может отказать (400 на локальные файлы с basePath) — берём исходник из ?url=.
+    if (!res.ok) {
+      const src = new URL(url, ORIGIN).searchParams.get('url')
+      if (src?.startsWith('/')) res = await fetch(ORIGIN + src)
+    }
+    if (!res.ok) {
+      console.log(`  нет картинки ${url} → ${res.status}`)
+      continue
+    }
     const buf = Buffer.from(await res.arrayBuffer())
     const ext = (res.headers.get('content-type') || 'image/webp').split('/')[1].split(';')[0]
     const name = `${BASE}/_img/${createHash('sha1').update(url).digest('hex').slice(0, 16)}.${ext}`
@@ -102,7 +110,8 @@ function enqueue(link) {
   const p = full.split('?')[0]
   if (isAsset(p)) {
     // Иконки Next отдаёт только с параметром (?icon.xxx.svg): запрашиваем так, сохраняем без него.
-    if (!p.startsWith(`${BASE}/_next/image`)) assets.add(full)
+    // _img уже сохранены inlineImages — с сервера их не качаем.
+    if (!p.startsWith(`${BASE}/_next/image`) && !p.startsWith(`${BASE}/_img/`)) assets.add(full)
     return
   }
   if (SKIP.test(p) || pages.has(p) || queue.includes(p)) return
