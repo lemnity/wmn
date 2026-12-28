@@ -44,7 +44,7 @@ const SNOOZE_SECONDS = 3 * 24 * 60 * 60
 
 async function currentUser(): Promise<User> {
   const user = await getSessionDoc()
-  if (!user) redirect('/vhod')
+  if (!user) redirect('/login')
   return user
 }
 

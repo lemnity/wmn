@@ -10,11 +10,12 @@ import { cn } from '../ui/cn'
 import { Sheet } from '../ui/Sheet'
 import { bottomNav, isActive, isNavHidden, moreNav } from './nav'
 
+/** 5 колонок по ~72px на 360px: подпись 12px, без переноса и обрезки («Специалисты» — самая длинная). */
 const tabClasses =
-  'flex h-full min-h-tap w-full flex-col items-center justify-center gap-0.5 text-caption transition-colors duration-200 ease-calm'
+  'flex h-full min-h-tap w-full flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[0.75rem] leading-4 tracking-[-0.01em] transition-colors duration-200 ease-calm'
 
 /**
- * Нижняя навигация: 3 раздела + «Ещё» (лист). 64px + safe-area снизу, подписи обязательны.
+ * Нижняя навигация: 4 раздела + «Ещё» (лист) — 5 колонок. 64px + safe-area снизу, подписи обязательны.
  * v4: «молоко» с тонкой линией сверху; активная вкладка — лавандовая пилюля под иконкой,
  * которая мягко раскрывается при переходе (motion-safe), подпись — тёмная лаванда.
  */
@@ -33,7 +34,7 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
         aria-label="Основная навигация"
         className="fixed inset-x-0 bottom-0 z-30 border-t lg:hidden border-line bg-surface pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="mx-auto grid h-tabbar max-w-[480px] grid-cols-4">
+        <ul className="mx-auto grid h-tabbar max-w-[480px] grid-cols-5">
           {items.map((item) => {
             const active = isActive(pathname, item.href)
             const Icon = item.icon

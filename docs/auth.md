@@ -11,9 +11,9 @@
 | `POST /api/auth/logout` | Отзывает сессию и снимает cookie. С `Accept: application/json` → `{ok:true}`, обычная форма → `303 /` |
 | `GET /api/auth/vk/start?next=` | Редирект на id.vk.com (OAuth 2.1 + PKCE). Без env — `404` |
 | `GET /api/auth/vk/callback` | Возврат с VK ID → сессия → редирект. Без env — `404` |
-| `/vhod?next=` | Экран входа: email → код. Вошедшую сразу отправляет в `next` |
+| `/login?next=` | Экран входа: email → код. Вошедшую сразу отправляет в `next` |
 | `/soglasiya?next=` | Два отдельных согласия; гостье показываются только тексты |
-| `/vhod/soglasiya` | Редирект на `/soglasiya` (так экран назван в screens.md) |
+| `/login/soglasiya` | Редирект на `/soglasiya` (так экран назван в screens.md) |
 | `/kabinet/udalit` | Удаление аккаунта: ввести слово «удалить» → одна кнопка |
 
 `POST` с чужим `Origin` получают `403`. Тела принимаются только как `application/json`.
@@ -85,7 +85,7 @@ SMTP_HOST, SMTP_PORT (465 → TLS), SMTP_USER?, SMTP_PASS?, SMTP_FROM
 
 ## 6. VK ID
 
-- Env: `VK_CLIENT_ID`, `VK_REDIRECT_URI` (`<сайт>/api/auth/vk/callback`, регистрируется в кабинете VK ID). Пусто — кнопка на `/vhod` скрыта, маршруты отвечают 404.
+- Env: `VK_CLIENT_ID`, `VK_REDIRECT_URI` (`<сайт>/api/auth/vk/callback`, регистрируется в кабинете VK ID). Пусто — кнопка на `/login` скрыта, маршруты отвечают 404.
 - `start`: `state` и PKCE `code_verifier` (S256) кладутся во временную cookie `wmn-vk-oauth` (`HttpOnly`, `SameSite=Lax`, `Path=/api/auth/vk`, 10 мин). Затем редирект на `https://id.vk.com/authorize` со `scope=email`.
 - `callback`:
   1. сверяет `state` с cookie;
@@ -97,7 +97,7 @@ SMTP_HOST, SMTP_PORT (465 → TLS), SMTP_USER?, SMTP_PASS?, SMTP_FROM
   - затем **связывание по email**: VK отдаёт подтверждённую почту, ей проставляется `vkId`;
   - иначе создаётся новая пользовательница.
 - **VK не дал email.** Создаётся пользователь с `vkId` и служебным адресом `vk-<id>@vk.invalid`: зона `.invalid` зарезервирована (RFC 2606), письма туда не уходят. `needsRealEmail(user.email)` показывает, что настоящий адрес нужно спросить. После согласий callback ведёт на `/kabinet?nuzhen-email=1`. **Форму «Укажите email» в профиле пока делает агент кабинета.** Подтверждение нового адреса — тем же кодом (`/api/auth/code` + verify). Слияние с существующим аккаунтом на этот email — открытый вопрос.
-- Ошибка на любом шаге ведёт на `/vhod?oshibka=vk` со спокойным текстом. В лог попадает только шаг, без данных.
+- Ошибка на любом шаге ведёт на `/login?oshibka=vk` со спокойным текстом. В лог попадает только шаг, без данных.
 - Реальный VK из тестов недоступен. Обмен кода, разбор ответов, PKCE и подмена `state` покрыты unit-тестами с моком `fetch` (`tests/unit/auth.test.ts`), связывание — интеграционным тестом. Адреса и поля API VK ID нужно перепроверить на живом приложении VK перед запуском.
 
 ## 7. Выход и удаление аккаунта

@@ -24,6 +24,10 @@ import { PlumWaves } from './PlumWaves'
 export const plumAction =
   'inline-flex min-h-tap-lg items-center justify-center gap-2 rounded-pill bg-on-inverse-accent px-6 text-body font-semibold text-inverse transition-colors duration-200 ease-calm hover:bg-on-inverse-accent/90 [&_svg]:size-5'
 
+/** Вторичная кнопка на сливе: контур без заливки — когда главное действие экрана в другом блоке. */
+const plumActionSecondary =
+  'inline-flex min-h-tap-lg items-center justify-center gap-2 rounded-pill border border-on-inverse/25 bg-transparent px-6 text-body font-semibold text-on-inverse transition-colors duration-200 ease-calm hover:bg-on-inverse/10 [&_svg]:size-5'
+
 /** Пример пути для гостя и для вошедшей без даты: яичко на 20-й неделе (иллюстрация, не её срок). */
 const SAMPLE_PROGRESS = 20 / 40
 
@@ -77,10 +81,16 @@ function SampleEgg() {
 export function GuestJourney({
   frame,
   className,
+  action = 'primary',
 }: {
   frame: 'card' | 'bento'
   /** Место в сетке бенто: на гостевой ПК-главной блок занимает колонку рядом с подбором и разделами. */
   className?: string
+  /**
+   * Вид кнопки «Указать дату»: primary — залитая (ПК), secondary — контурная, чтобы не спорить
+   * с «Подобрать роддом» на мобильной гостевой главной.
+   */
+  action?: 'primary' | 'secondary'
 }) {
   const titleId = useId()
   return (
@@ -103,7 +113,10 @@ export function GuestJourney({
         className={frame === 'bento' ? 'mt-auto w-full max-w-[36rem]' : undefined}
       />
       <div className="flex flex-col gap-2">
-        <Link href="/vhod?next=/" className={cn(plumAction, 'self-start')}>
+        <Link
+          href="/login?next=/"
+          className={cn(action === 'primary' ? plumAction : plumActionSecondary, 'self-start')}
+        >
           Указать дату
         </Link>
         <p className="text-caption text-on-inverse-muted">Вход по email или через VK ID</p>

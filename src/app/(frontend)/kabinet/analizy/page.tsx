@@ -43,7 +43,7 @@ export default async function LabArchivePage(props: { searchParams: Promise<Reco
 
   return (
     <div className="flex flex-col gap-6">
-      <ScreenTitle title="Мои анализы" lead={LAB_PRIVACY} />
+      <ScreenTitle back={{ href: '/kabinet', label: 'Профиль' }} title="Мои анализы" lead={LAB_PRIVACY} />
       {sp.udaleno ? (
         <Notice tone="info" live>
           Удалено.

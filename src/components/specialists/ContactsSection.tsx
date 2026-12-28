@@ -87,7 +87,7 @@ function OpenContacts({ contacts }: { contacts: SpecialistContactsView | null })
 export function ContactsSection({ gate, contacts, contactsPaid, slug }: Props) {
   if (gate === 'open') return <OpenContacts contacts={contacts} />
 
-  const loginHref = `/vhod?next=${encodeURIComponent(`/specialisty/${slug}`)}`
+  const loginHref = `/login?next=${encodeURIComponent(`/specialisty/${slug}`)}`
 
   if (!contactsPaid) {
     return (

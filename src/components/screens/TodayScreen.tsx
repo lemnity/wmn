@@ -1,20 +1,15 @@
-import {
-  CalendarCheck,
-  FlaskConical,
-  HeartHandshake,
-  Luggage,
-  MapPin,
-  NotebookPen,
-  TriangleAlert,
-} from 'lucide-react'
+import { ChevronRight, MapPin, TriangleAlert } from 'lucide-react'
+import Link from 'next/link'
+import { useId } from 'react'
 
-import { formatDayLong, formatDayNumeric, todayLocalDay } from '@/data/dates'
+import { formatDayLong, formatDayNumeric, formatDayRange, todayLocalDay } from '@/data/dates'
 import type { EventView } from '@/data/events'
 import { emptyHomeExtras, type HomeExtras } from '@/data/homeStats'
-import { plural } from '@/data/labels'
 import type { ListingListItem } from '@/data/listings'
 import type { SpecialistListItem } from '@/data/specialists'
 import type { TodayView } from '@/data/today'
+import { homeDays, maternityStatus, type HomeDayItem } from '@/lib/home'
+import { monthShort, weekdayOf, type WeekStripDay } from '@/lib/homeCharts'
 
 import {
   mockBreastfeedingChat,
@@ -24,16 +19,18 @@ import {
   type Session,
 } from '../mock'
 import { PHASE_PARAM } from '../flags/phaseParam'
-import { ActivityPanel, DaysPanel, relativeDay, TimelinePanel } from '../home/HomeCards'
+import { eventPrice } from '../events/format'
+import { WeekStrip } from '../home/WeekStrip'
 import { ListingGallery } from '../listings/ListingCards'
 import { MaternitySync } from '../profile/MaternitySync'
-import { UrgentButton } from '../shell/UrgentButton'
 import { SpecialistGallery } from '../specialists/SpecialistGallery'
 import { BreastfeedingChat } from '../today/BreastfeedingChat'
+import { relativeDay } from '../today/HomeEvents'
 import { TodayJourney } from '../today/Journey'
 import { TaskList } from '../today/TaskList'
 import { greetingLine, toTaskItems } from '../today/todayShared'
 import { WashingNotice } from '../today/WashingNotice'
+import { cn } from '../ui/cn'
 import { Avatar, Curtain, HeroHeader } from '../ui/HeroHeader'
 import { ListGroup, ListRow } from '../ui/ListGroup'
 import { Notice } from '../ui/Notice'
@@ -116,9 +113,113 @@ export function tipSource(tip: NonNullable<TodayView['tip']>): string | undefine
 }
 
 /**
- * «Сегодня» на телефоне и планшете (art-direction-v4): приветствие, один сливовый блок с «тропинкой»
- * и яичком, дальше — дела с кольцом, «Мои 14 дней», ближайшие дни лентой, подсказка, «Моё» строками,
- * таймлайн санитарных дней. Серверный компонент с клиентскими островами. ПК-версия — TodayBento.
+ * «Ближайшие дни»: полоса недели и одна лента по датам — события рядом и свои записи
+ * (мероприятия, экскурсии, приёмы специалистов) вперемешку по времени. Свои отмечены «вы записаны».
+ * Строки, не карточки; пунктир той же «тропинки», что и в EventRibbon.
+ */
+function DaysSection({
+  items,
+  week,
+  today,
+}: {
+  items: HomeDayItem[]
+  week: WeekStripDay[]
+  today: string
+}) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <SectionTitle id={id} action={{ href: '/sobytiya', label: 'Афиша' }}>
+        Ближайшие дни
+      </SectionTitle>
+      {week.length ? <WeekStrip days={week} /> : null}
+      {items.length ? (
+        <ol className="flex flex-col">
+          {items.map((it, i) => {
+            const rel = relativeDay(today, it.day)
+            const time = it.startsAt.slice(11, 16)
+            const tail = it.mine
+              ? 'вы записаны'
+              : it.price !== undefined
+                ? eventPrice(it.price).toLowerCase()
+                : null
+            return (
+              <li key={it.key} className="grid grid-cols-[3rem_1fr] gap-x-3">
+                <span aria-hidden="true" className="flex flex-col pt-3 leading-none">
+                  <span className="font-display text-title-sm font-semibold text-ink tabular-nums">
+                    {Number(it.day.slice(8, 10))}
+                  </span>
+                  <span className="mt-1 text-caption text-ink-muted">
+                    {monthShort(it.day)}, {weekdayOf(it.day)}
+                  </span>
+                </span>
+                <Link
+                  href={it.href}
+                  className={cn(
+                    'group relative flex min-h-tap-lg flex-col justify-center rounded-r-md border-l-2 border-dashed border-path-track py-3 pr-2 pl-5 transition-colors duration-200 ease-calm hover:bg-surface-sunken',
+                    i === items.length - 1 && 'border-l-transparent',
+                  )}
+                >
+                  {/* Точка дня на линии: своя запись — кольцо акцента, событие — точка тропинки */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute top-[1.15rem] -left-[7px] size-3 rounded-pill border-2',
+                      it.mine ? 'border-accent bg-canvas' : 'border-canvas bg-path',
+                    )}
+                  />
+                  <span className="text-body-sm font-semibold text-balance text-ink group-hover:underline group-hover:underline-offset-4">
+                    {it.title}
+                  </span>
+                  <span
+                    className={cn(
+                      'text-caption tabular-nums',
+                      it.mine ? 'font-medium text-accent' : 'text-ink-muted',
+                    )}
+                  >
+                    <span className="sr-only">{formatDayLong(it.day)}, </span>
+                    {`${rel[0].toUpperCase()}${rel.slice(1)} в ${time}`}
+                    {tail ? `, ${tail}` : ''}
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ol>
+      ) : (
+        <p className="text-body-sm text-ink-muted">
+          В ближайшие две недели событий рядом нет. Новые даты появятся в афише.
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** «Красные флаги» одной строкой рядом с делами: красный допустим только здесь и у «Срочно». */
+function RedFlagsLink({ postpartum }: { postpartum: boolean }) {
+  return (
+    <Link
+      href={postpartum ? `/flagi?etap=${PHASE_PARAM.postpartum}` : '/flagi'}
+      className="group -mt-4 flex min-h-tap items-center gap-3 rounded-lg bg-surface px-4 py-2 transition-colors duration-200 ease-calm hover:bg-surface-sunken"
+    >
+      <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-urgent-ink" strokeWidth={1.75} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-body-sm font-semibold text-urgent-ink">Красные флаги</span>
+        <span className="text-caption text-ink-muted">Когда звонить 103, не дожидаясь приёма</span>
+      </span>
+      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
+    </Link>
+  )
+}
+
+/**
+ * «Сегодня» на телефоне и планшете (art-direction-v4). Сверху вниз: приветствие и сливовый блок
+ * недели; одна плашка о санитарных днях (только если они на её дату); дела на сегодня и строка
+ * «Красные флаги»; «Ближайшие дни» — одна лента событий и своих записей; подсказка дня;
+ * «Мой роддом» одной строкой (статус согласован с плашкой); специалисты и объявления.
+ * Без дублей меню: дневник, записи, анализы, сумка — в навигации; «Срочно» — всегда в шапке;
+ * «Мои 14 дней» — на «Моей неделе», график санитарных дней — в разделе роддомов.
+ * Серверный компонент с клиентскими островами. ПК-версия — TodayBento.
  * Тихий режим сюда не попадает: для него QuietHome (rules.md 1.6).
  */
 export function TodayScreen(props: Props) {
@@ -137,7 +238,8 @@ export function TodayScreen(props: Props) {
   const tasks = toTaskItems(view)
   const name = view.name.trim()
   const ownLane = x.timeline?.lanes.find((l) => l.id === x.ownMaternityId)
-  const { diary, doctorQuestions, records } = view.counts
+  const washing = postpartum ? null : view.washing
+  const days = homeDays(events, x.records)
 
   return (
     <div className="flex flex-col">
@@ -154,7 +256,6 @@ export function TodayScreen(props: Props) {
           frame="card"
           snoozed={snoozed}
           actions={actions}
-         
         />
       </HeroHeader>
 
@@ -165,23 +266,16 @@ export function TodayScreen(props: Props) {
           </Notice>
         ) : null}
 
+        {washing ? <WashingNotice washing={washing} scheduleLink /> : null}
+
         {postpartum && view.breastfeedingChatUrl ? (
           <BreastfeedingChat url={view.breastfeedingChatUrl} />
         ) : null}
 
-        {!postpartum && view.washing ? <WashingNotice washing={view.washing} /> : null}
-
         {tasks.length ? <TaskList tasks={tasks} onToggle={actions?.toggleTask} /> : null}
+        <RedFlagsLink postpartum={postpartum} />
 
-        <ActivityPanel activity={x.activity} frame="card" />
-
-        <DaysPanel
-          events={events}
-          week={x.week}
-          today={x.today}
-          frame="plain"
-          title="Ближайшие дни"
-        />
+        <DaysSection items={days} week={x.week} today={x.today} />
 
         {view.tip ? (
           <section aria-labelledby="tip-title" className="flex flex-col gap-2 rounded-lg bg-hero p-5">
@@ -195,84 +289,32 @@ export function TodayScreen(props: Props) {
           </section>
         ) : null}
 
-        <ListGroup title="Моё">
-          <ListRow
-            href="/kabinet/dnevnik"
-            icon={<NotebookPen strokeWidth={1.75} />}
-            label="Дневник"
-            description={
-              diary || doctorQuestions
-                ? `${diary} ${plural(diary, ['запись', 'записи', 'записей'])}, ${doctorQuestions} ${plural(doctorQuestions, ['вопрос', 'вопроса', 'вопросов'])} врачу`
-                : 'Как вы сегодня? Первая запись займёт минуту'
-            }
-          />
-          <ListRow
-            href={x.nextRecord?.href ?? '/kabinet/zapisi'}
-            icon={<CalendarCheck strokeWidth={1.75} />}
-            label={x.nextRecord ? x.nextRecord.title : 'Мои записи'}
-            description={
-              x.nextRecord
-                ? `${relativeDay(x.today, x.nextRecord.day)}, ${formatDayLong(x.nextRecord.day, x.nextRecord.day)} в ${x.nextRecord.startsAt.slice(11, 16)}`
-                : records
-                  ? `${records} ${plural(records, ['запись', 'записи', 'записей'])}, ближайших нет`
-                  : 'Экскурсии в роддом и мероприятия'
-            }
-          />
-          {postpartum ? (
+        {!postpartum ? (
+          <ListGroup title="Мой роддом">
             <ListRow
-              href="/podderzhka"
-              icon={<HeartHandshake strokeWidth={1.75} />}
-              label="Психолог, сон, выплаты"
-              description="Куда обратиться, если тяжело или есть вопросы"
+              href={view.maternity ? `/roddoma/${view.maternity.slug}` : '/kabinet/roddom'}
+              icon={<MapPin strokeWidth={1.75} />}
+              label={view.maternity ? view.maternity.name : 'Выбрать роддом'}
+              description={
+                view.maternity
+                  ? maternityStatus({
+                      washingToday: ownLane?.washingToday ?? null,
+                      nextWashing: ownLane?.nextWashing ?? null,
+                      nearDue: washing?.periods ?? [],
+                      known: Boolean(ownLane),
+                      formatRange: formatDayRange,
+                      formatDay: (d) => formatDayLong(d, d),
+                    })
+                  : 'Подскажем, если он закроется на санитарные дни'
+              }
             />
-          ) : (
-            <>
-              <ListRow
-                href={view.maternity ? `/roddoma/${view.maternity.slug}` : '/kabinet/roddom'}
-                icon={<MapPin strokeWidth={1.75} />}
-                label={view.maternity ? view.maternity.name : 'Выбрать роддом'}
-                description={
-                  ownLane?.washingToday
-                    ? `Санитарные дни до ${formatDayLong(ownLane.washingToday.endsAt, ownLane.washingToday.endsAt)}`
-                    : ownLane
-                      ? 'Мой роддом, сегодня принимает'
-                      : view.maternity
-                        ? 'Мой роддом'
-                        : 'Подскажем, если он закроется на санитарные дни'
-                }
-              />
-              <ListRow href="/sumka" icon={<Luggage strokeWidth={1.75} />} label="Сумка в роддом" />
-            </>
-          )}
-          <ListRow
-            href="/kabinet/analizy"
-            icon={<FlaskConical strokeWidth={1.75} />}
-            label="Мои анализы"
-            description="Личный архив бланков"
-          />
-          <ListRow
-            href={postpartum ? `/flagi?etap=${PHASE_PARAM.postpartum}` : '/flagi'}
-            icon={<TriangleAlert strokeWidth={1.75} />}
-            iconTone="urgent"
-            label="Красные флаги"
-            description="Когда звонить 103, не дожидаясь приёма"
-          />
-        </ListGroup>
-
-        {!postpartum && x.timeline ? (
-          <TimelinePanel
-            timeline={x.timeline}
-            ownId={x.ownMaternityId}
-            frame="card"
-            title="Санитарные дни и ваша дата"
-          />
+          </ListGroup>
         ) : null}
 
         <SpecialistGallery specialists={specialists} />
 
         <ListingGallery listings={listings} />
 
-        <UrgentButton size="block" />
         {!isMock && view.maternity?.phone ? (
           <MaternitySync
             phone={view.maternity.phone}

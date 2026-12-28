@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
 // Сквозной сценарий записи на экскурсию на уже запущенном dev-сервере (:3000) и засеянной БД.
-// Вход — через REST Payload: страница /vhod проверяется отдельно, здесь важна сама запись.
+// Вход — через REST Payload: страница /login проверяется отдельно, здесь важна сама запись.
 
 const ANNA = { email: 'anna@example.local', password: process.env.SEED_PASSWORD ?? '' }
 
@@ -37,11 +37,11 @@ test.describe('Запись на экскурсию', () => {
     // Гость открывает карточку и жмёт «Записаться»: попадает на вход с возвратом к записи
     await page.goto(`/roddoma/${slug}`)
     await page.getByRole('link', { name: 'Записаться на экскурсию' }).click()
-    await expect(page).toHaveURL(new RegExp(`/vhod\\?next=${encodeURIComponent(`/roddoma/${slug}/ekskursiya`)}`))
+    await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(`/roddoma/${slug}/ekskursiya`)}`))
 
     // Прямой заход на форму без сессии тоже уводит на вход
     await page.goto(`/roddoma/${slug}/ekskursiya`)
-    await expect(page).toHaveURL(/\/vhod\?next=/)
+    await expect(page).toHaveURL(/\/login\?next=/)
 
     // Вход через REST: cookie payload-token попадает в контекст браузера
     const userId = await login(page.request)

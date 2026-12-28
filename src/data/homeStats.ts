@@ -21,6 +21,7 @@ import { listPublishedListings } from './listings'
 import { listMaternities } from './maternities'
 import { getPayloadClient } from './payload'
 import type { SessionUser } from './session'
+import { listMySpecialistBookings } from './specialistBookings'
 import { listSpecialists } from './specialists'
 import type { TodayView } from './today'
 import type { MaternityView } from './types'
@@ -36,7 +37,13 @@ export type HomeExtras = {
   week: WeekStripDay[]
   /** ПДР и путь до неё — только беременность с датой и согласием. */
   due: { day: string; countdown: DueCountdown } | null
+  /** Ближайшая запись на мероприятие или экскурсию (ПК «Ближайшая запись», веха на «тропинке»). */
   nextRecord: NextRecord | null
+  /**
+   * Все будущие свои записи по времени: мероприятия, экскурсии, приёмы специалистов.
+   * Мобильная «Сегодня» вплетает их в ленту «Ближайшие дни».
+   */
+  records: NextRecord[]
 }
 
 /** Пустые графики без БД: превью в /kit и запасной вариант, если данных нет. */
@@ -49,6 +56,7 @@ export function emptyHomeExtras(today: string): HomeExtras {
     week: buildWeekStrip({ today, eventDays: [] }),
     due: null,
     nextRecord: null,
+    records: [],
   }
 }
 
@@ -65,9 +73,9 @@ export async function getHomeExtras(
 ): Promise<HomeExtras> {
   const today = todayLocalDay(now)
   const pregnancy = view.phase === 'pregnancy'
-  const [activityInput, nextRecord, maternities] = await Promise.all([
+  const [activityInput, records, maternities] = await Promise.all([
     getActivityInput(user, now),
-    getNextRecord(user),
+    getUpcomingRecords(user, now),
     pregnancy ? listMaternities({}) : Promise.resolve([] as MaternityView[]),
   ])
   const dueDay =
@@ -76,10 +84,11 @@ export async function getHomeExtras(
       : null
   const ownId = session.preferredMaternityId ? String(session.preferredMaternityId) : null
   const own = ownId ? maternities.find((m) => m.id === ownId) : undefined
-  // Своё мероприятие уже есть в общем списке — добавляем только экскурсию, без двойной точки.
+  const nextRecord = records.find((r) => r.kind !== 'specialist') ?? null
+  // Своё мероприятие уже есть в общем списке — добавляем экскурсии и приёмы, без двойной точки.
   const eventDays = [
     ...upcoming.map((e) => e.day),
-    ...(nextRecord?.kind === 'excursion' ? [nextRecord.day] : []),
+    ...records.filter((r) => r.kind !== 'event').map((r) => r.day),
   ]
 
   return {
@@ -97,6 +106,7 @@ export async function getHomeExtras(
     }),
     due: dueDay ? { day: dueDay, countdown: dueCountdown(today, dueDay) } : null,
     nextRecord,
+    records,
   }
 }
 
@@ -155,7 +165,7 @@ export async function getActivityInput(user: User, now: Date = new Date()): Prom
 }
 
 export type NextRecord = {
-  kind: 'event' | 'excursion'
+  kind: 'event' | 'excursion' | 'specialist'
   title: string
   /** ISO c +05:00. */
   startsAt: string
@@ -164,11 +174,18 @@ export type NextRecord = {
   href: string
 }
 
-/** Ближайшая своя запись: мероприятие или экскурсия (не отклонённая). Нет — null. */
-export async function getNextRecord(user: User): Promise<NextRecord | null> {
-  const [events, excursions] = await Promise.all([
+/**
+ * Будущие свои записи по времени: мероприятия, экскурсии (не отклонённые) и приёмы специалистов
+ * (новые и подтверждённые). Ошибка одного источника не роняет главную — он просто пуст.
+ */
+export async function getUpcomingRecords(
+  user: User,
+  now: Date = new Date(),
+): Promise<NextRecord[]> {
+  const [events, excursions, bookings] = await Promise.all([
     listMyEventRegistrations(user).catch(() => []),
     listMyExcursionRequests(user).catch(() => []),
+    listMySpecialistBookings(user, now).catch(() => []),
   ])
   const list: NextRecord[] = [
     ...events
@@ -189,9 +206,24 @@ export async function getNextRecord(user: User): Promise<NextRecord | null> {
         day: (x.slotAt as string).slice(0, 10),
         href: '/kabinet/zapisi',
       })),
+    ...bookings
+      .filter((b) => !b.isPast && b.slotAt && (b.status === 'new' || b.status === 'confirmed'))
+      .map((b) => ({
+        kind: 'specialist' as const,
+        title: `Приём: ${b.specialistName}`,
+        startsAt: b.slotAt as string,
+        day: (b.slotAt as string).slice(0, 10),
+        href: '/kabinet/zapisi',
+      })),
   ]
   list.sort((a, b) => a.startsAt.localeCompare(b.startsAt))
-  return list[0] ?? null
+  return list
+}
+
+/** Ближайшая своя запись на мероприятие или экскурсию. Нет — null. */
+export async function getNextRecord(user: User): Promise<NextRecord | null> {
+  const list = await getUpcomingRecords(user)
+  return list.find((r) => r.kind !== 'specialist') ?? null
 }
 
 export type GuestCounts = {

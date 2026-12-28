@@ -26,7 +26,7 @@ export default async function DiaryEntryPage(props: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col gap-5">
-      <ScreenTitle title={formatDayLong(entry.date, today)} lead={week} />
+      <ScreenTitle back={{ href: '/kabinet/dnevnik', label: 'Дневник' }} title={formatDayLong(entry.date, today)} lead={week} />
       <DiaryForm
         values={{ id: entry.id, date: entry.date, body: entry.body, mood: entry.mood, askDoctor: entry.askDoctor }}
         today={today}

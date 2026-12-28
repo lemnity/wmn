@@ -67,7 +67,7 @@ export default async function ListingsPage(props: {
   ]) as Record<ListingType | 'all', number>
   const newHref = session
     ? '/obyavleniya/new'
-    : `/vhod?next=${encodeURIComponent('/obyavleniya/new')}`
+    : `/login?next=${encodeURIComponent('/obyavleniya/new')}`
 
   return (
     <div data-wide className="flex flex-col gap-6 lg:gap-8">

@@ -21,7 +21,7 @@ export default async function EditProfilePage() {
   const withStage = consent && !session.quietMode
   return (
     <div className="flex flex-col gap-5">
-      <ScreenTitle title={withStage ? 'Имя и этап' : 'Имя и город'} />
+      <ScreenTitle back={{ href: '/kabinet', label: 'Профиль' }} title={withStage ? 'Имя и этап' : 'Имя и город'} />
       {!consent && !session.quietMode ? (
         <Notice
           tone="info"

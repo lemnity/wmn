@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * Карточка мероприятия — screens.md 3.13. Открыта всем; запись — только вошедшим (гость уходит
- * на /vhod и возвращается сюда же). Бесплатное — запись сразу; платное — цена и плашка
+ * на /login и возвращается сюда же). Бесплатное — запись сразу; платное — цена и плашка
  * «скоро откроется» (оплата появится в конце проекта).
  */
 export default async function EventPage({ params, searchParams }: Props) {
@@ -197,7 +197,7 @@ function RegistrationBlock({
   if (!loggedIn) {
     return (
       <div className="flex flex-col gap-2">
-        <ButtonLink href={`/vhod?next=${encodeURIComponent(next)}`} size="lg" fullWidth>
+        <ButtonLink href={`/login?next=${encodeURIComponent(next)}`} size="lg" fullWidth>
           Войти и записаться
         </ButtonLink>
         <p className="px-4 text-center text-caption text-ink-muted">

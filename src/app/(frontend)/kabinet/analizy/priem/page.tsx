@@ -19,7 +19,7 @@ export default async function LabAppointmentPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <ScreenTitle title="Для приёма" lead="Последние значения каждого показателя. Можно показать врачу." />
+      <ScreenTitle back={{ href: '/kabinet/analizy', label: 'Мои анализы' }} title="Для приёма" lead="Последние значения каждого показателя. Можно показать врачу." />
       {series.length === 0 ? (
         <EmptyState
           title="Пока нет значений"

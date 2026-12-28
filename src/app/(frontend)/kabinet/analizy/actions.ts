@@ -30,7 +30,7 @@ export type LabFormState = { error?: string }
 
 async function currentUser(next: string): Promise<User> {
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent(next)}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent(next)}`)
   if (!(await hasHealthConsent(user.id))) redirect(`/soglasiya?next=${encodeURIComponent(next)}`)
   return user
 }

@@ -18,7 +18,7 @@ export type RegisterState = { status: 'idle' } | { status: 'error'; message: str
 export async function registerForEvent(slug: string, _prev: RegisterState): Promise<RegisterState> {
   if (!SLUG_RE.test(slug)) redirect('/sobytiya')
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent(`/sobytiya/${slug}`)}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/sobytiya/${slug}`)}`)
   if (user.quietMode) redirect('/')
 
   const payload = await getPayloadClient()

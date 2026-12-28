@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 /** Создание объявления — screens.md 3.14. Только вошедшая; гость — на вход. Тихий режим — на главную. */
 export default async function NewListingPage() {
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/obyavleniya/new')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/obyavleniya/new')}`)
   if (user.quietMode) redirect('/')
   const activeSell = await countActiveSell(user)
 

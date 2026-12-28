@@ -1,32 +1,36 @@
-import { LogIn, MessageCircle } from 'lucide-react'
+import { LogIn, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 
 import type { ShellVariant } from '../mock'
 import { Logo } from './Logo'
 import { UrgentButton } from './UrgentButton'
 
-const headerLink =
-  'inline-flex min-h-tap items-center gap-1.5 rounded-pill px-3 text-body-sm font-semibold text-on-hero transition-colors duration-200 ease-calm hover:bg-on-hero/15'
+/** Действие шапки: иконка с подписью под ней (как во вкладках) — строкой не помещается на 360–390px. */
+const headerAction =
+  'inline-flex min-h-12 min-w-tap shrink-0 flex-col items-center justify-center gap-0.5 rounded-md px-1.5 text-[0.75rem] leading-4 font-semibold text-on-hero transition-colors duration-200 ease-calm hover:bg-on-hero/15'
 
 /**
  * Липкая бежевая шапка (bg-hero, продолжается в HeroHeader экрана): логотип слева, справа — одно контекстное действие и всегда — «Срочно».
- * Гость: «Войти» (иконка с подписью для диктора — иначе на 360–390px не помещается рядом с логотипом и «Срочно»). Вошедшая и тихий режим: ИИ-помощник (иконка с подписью для диктора).
+ * Гость: «Войти» — иконка с видимой подписью (одна иконка без подписи не читалась как вход).
+ * Вошедшая и тихий режим: «ИИ-чат» — «искры» (Sparkles) с подписью, а не облачко: облачко читается как «сообщения».
  * Высота 64px + safe-area сверху; от неё отсчитывается верх обычного Sheet.
  */
 export function AppHeader({ variant }: { variant: ShellVariant }) {
   return (
-    <header className="sticky top-0 z-30 bg-hero lg:hidden pt-[env(safe-area-inset-top)] text-on-hero">
+    <header data-shell className="sticky top-0 z-30 bg-hero lg:hidden pt-[env(safe-area-inset-top)] text-on-hero">
       <div className="mx-auto flex h-16 max-w-[480px] items-center gap-2 px-gutter">
         <div className="min-w-0 flex-1">
           <Logo />
         </div>
         {variant === 'guest' ? (
-          <Link href="/vhod" aria-label="Войти" title="Войти" className={`${headerLink} size-tap justify-center px-0`}>
-            <LogIn aria-hidden="true" className="size-6" strokeWidth={1.75} />
+          <Link href="/login" className={headerAction}>
+            <LogIn aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            Войти
           </Link>
         ) : (
-          <Link href="/chat" aria-label="ИИ-помощник" title="ИИ-помощник" className={`${headerLink} size-tap justify-center px-0`}>
-            <MessageCircle aria-hidden="true" className="size-6" strokeWidth={1.75} />
+          <Link href="/chat" className={headerAction}>
+            <Sparkles aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            ИИ-чат
           </Link>
         )}
         {/* На бежевой шапке красная пилюля читается сама (5.18:1). На тёмной и графитовой шапке

@@ -58,3 +58,87 @@ export function homeMaternities<T extends { name: string; washingNow?: unknown }
   const washing = list.filter((m) => m.washingNow).sort(byName)
   return [...open, ...washing].slice(0, limit)
 }
+
+/** Строка ленты «Ближайшие дни» на мобильной «Сегодня»: событие афиши или своя запись. */
+export type HomeDayItem = {
+  key: string
+  /** `YYYY-MM-DD`. */
+  day: string
+  /** ISO c +05:00 — для порядка и времени в подписи. */
+  startsAt: string
+  title: string
+  href: string
+  /** Своя запись (мероприятие, экскурсия, приём специалиста). */
+  mine: boolean
+  /** Цена события афиши; у своих записей нет. */
+  price?: number
+}
+
+/** Сколько своих записей вплетаем в ленту — остальное в «Мои записи». */
+export const HOME_RECORDS_LIMIT = 3
+
+/**
+ * Одна лента «Ближайшие дни»: события рядом и свои записи по времени. Если на событие уже есть
+ * запись (та же ссылка), строка одна — с отметкой «вы записаны». Своих записей — не больше трёх.
+ */
+export function homeDays(
+  events: readonly { id: string; slug: string; title: string; day: string; startsAt: string; price: number }[],
+  records: readonly { kind: string; title: string; day: string; startsAt: string; href: string }[],
+  limit: number = HOME_RECORDS_LIMIT,
+): HomeDayItem[] {
+  const mine = records.slice(0, limit)
+  const mineHrefs = new Set(mine.filter((r) => r.kind === 'event').map((r) => r.href))
+  const items: HomeDayItem[] = [
+    ...events
+      .filter((e) => !mineHrefs.has(`/sobytiya/${e.slug}`))
+      .map((e) => ({
+        key: `e-${e.id}`,
+        day: e.day,
+        startsAt: e.startsAt,
+        title: e.title,
+        href: `/sobytiya/${e.slug}`,
+        mine: false,
+        price: e.price,
+      })),
+    ...mine.map((r, i) => ({
+      key: `r-${r.kind}-${i}-${r.startsAt}`,
+      day: r.day,
+      startsAt: r.startsAt,
+      title: r.title,
+      href: r.href,
+      mine: true,
+    })),
+  ]
+  return items.sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+}
+
+type DayRangeLike = { startsAt: string; endsAt: string }
+
+/**
+ * Статус строки «Мой роддом» без противоречий с плашкой о санитарных днях: если санитарные дни
+ * попадают на её дату, «сегодня принимает» пишем только вместе с ними.
+ * `formatRange`/`formatDay` передаёт вызывающий (форматирование дат — в data/dates).
+ */
+export function maternityStatus(opts: {
+  /** Санитарные дни идут сегодня. */
+  washingToday: DayRangeLike | null
+  /** Ближайшие санитарные дни, ещё не начались. */
+  nextWashing: DayRangeLike | null
+  /** Санитарные дни рядом с её ПДР (то же, что в плашке). */
+  nearDue: readonly DayRangeLike[]
+  /** Известно, принимает ли сегодня (есть дорожка таймлайна). */
+  known: boolean
+  formatRange: (start: string, end: string) => string
+  formatDay: (day: string) => string
+}): string {
+  const { washingToday, nextWashing, nearDue, known, formatRange, formatDay } = opts
+  if (washingToday) return `Сейчас санитарные дни, до ${formatDay(washingToday.endsAt)}`
+  if (nearDue.length) {
+    const ranges = nearDue.map((p) => formatRange(p.startsAt, p.endsAt)).join(', ')
+    return `${known ? 'Сегодня принимает. ' : ''}Санитарные дни ${ranges}, рядом с вашей датой`
+  }
+  if (!known) return 'Мой роддом'
+  return nextWashing
+    ? `Сегодня принимает. Санитарные дни с ${formatDay(nextWashing.startsAt)}`
+    : 'Сегодня принимает'
+}

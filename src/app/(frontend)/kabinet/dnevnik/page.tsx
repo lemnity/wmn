@@ -40,6 +40,7 @@ export default async function DiaryPage(props: { searchParams: Promise<Record<st
   return (
     <div className="flex flex-col gap-5">
       <ScreenTitle
+        back={{ href: '/kabinet', label: 'Профиль' }}
         title={quiet ? 'Архив' : 'Дневник'}
         lead="Видите только вы. Текст хранится в зашифрованном виде."
       />

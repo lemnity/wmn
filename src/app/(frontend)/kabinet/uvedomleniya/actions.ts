@@ -21,7 +21,7 @@ const ERRORS: Record<string, string> = {
 
 export async function setReminderAction(reminderAt: string | null): Promise<NotificationActionResult> {
   const user = await getSessionDoc()
-  if (!user) redirect('/vhod?next=%2Fkabinet%2Fuvedomleniya')
+  if (!user) redirect('/login?next=%2Fkabinet%2Fuvedomleniya')
   try {
     const res = await setDailyReminder(user, reminderAt)
     if (!res.ok) return { ok: false, error: ERRORS[res.error] ?? 'Не получилось сохранить.' }
@@ -34,7 +34,7 @@ export async function setReminderAction(reminderAt: string | null): Promise<Noti
 
 export async function setEmailFallbackAction(enabled: boolean): Promise<NotificationActionResult> {
   const user = await getSessionDoc()
-  if (!user) redirect('/vhod?next=%2Fkabinet%2Fuvedomleniya')
+  if (!user) redirect('/login?next=%2Fkabinet%2Fuvedomleniya')
   if (enabled && user.quietMode) return { ok: false, error: ERRORS.quiet }
   try {
     await setEmailFallback(user, Boolean(enabled))

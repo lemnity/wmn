@@ -32,8 +32,8 @@ const START = [
   '/specialisty',
   '/obyavleniya',
   '/kurs',
-  '/soglasiya', '/dokumenty',
-  '/vhod',
+  '/soglasiya', '/dokumenty', '/privet',
+  '/login',
 ].map((p) => BASE + p)
 
 /** Разделы, которых в демо нет: им нужен сервер или сессия. */

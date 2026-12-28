@@ -14,7 +14,7 @@ export type DeleteFormState = { error: string | null }
 /** Удаление аккаунта одной кнопкой (rules.md 2.5): все личные записи, пользователь, выход. */
 export async function deleteAccountAction(_prev: DeleteFormState, formData: FormData): Promise<DeleteFormState> {
   const user = await getSessionDoc()
-  if (!user) redirect('/vhod?next=%2Fkabinet%2Fudalit')
+  if (!user) redirect('/login?next=%2Fkabinet%2Fudalit')
 
   const word = String(formData.get('confirm') ?? '').trim().toLowerCase()
   if (word !== CONFIRM_WORD) return { error: `Чтобы подтвердить, введите слово «${CONFIRM_WORD}».` }

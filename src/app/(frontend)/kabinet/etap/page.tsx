@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 
 import { ScreenTitle } from '@/components/catalog/ScreenTitle'
 import { BirthDateForm } from '@/components/today/BirthDateForm'
+import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { todayLocalDay } from '@/data/dates'
 
@@ -22,6 +23,10 @@ export default async function StagePage() {
       <Card padding="lg">
         <BirthDateForm action={switchToPostpartumAction} today={todayLocalDay()} />
       </Card>
+      {/* Экран открывается из напоминания PastDuePrompt — выход без выбора обязателен. */}
+      <ButtonLink href="/" variant="ghost" size="lg" fullWidth>
+        Пока нет, вернуться
+      </ButtonLink>
     </div>
   )
 }

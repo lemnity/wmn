@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams
   const flow = decodeVkFlow(readCookie(request.headers, VK_FLOW_COOKIE))
   const clearFlow = vkFlowCookie('', 0)
-  const fail = () => redirectTo('/vhod?oshibka=vk', [clearFlow])
+  const fail = () => redirectTo('/login?oshibka=vk', [clearFlow])
 
   const code = params.get('code')
   const state = params.get('state')

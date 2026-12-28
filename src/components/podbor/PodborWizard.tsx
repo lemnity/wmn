@@ -8,7 +8,7 @@ import { DISTRICTS } from '@/data/labels'
 
 import { MakeMineButton } from '../catalog/MakeMineButton'
 import { formatRange } from '../mock'
-import { Button } from '../ui/Button'
+import { Button, ButtonLink } from '../ui/Button'
 import { cn } from '../ui/cn'
 import { Notice } from '../ui/Notice'
 import { RadioGroup, type RadioOption } from '../ui/RadioGroup'
@@ -336,10 +336,17 @@ export function PodborWizard({
             Назад
           </Button>
         ) : (
-          <p className="font-display text-title-sm font-semibold tracking-[-0.01em] text-ink">
-            Подбор роддома
-          </p>
+          // Первый шаг: нижнего меню здесь нет, поэтому выход из подбора — явной ссылкой (не тупик).
+          <ButtonLink
+            href="/roddoma"
+            variant="ghost"
+            className="-ml-4"
+            icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
+          >
+            Роддома
+          </ButtonLink>
         )}
+        <p className="ml-auto font-display text-body-sm font-semibold text-ink-muted">Подбор роддома</p>
       </div>
 
       <Stepper steps={steps.map((s) => s.short)} current={index} className="mt-3" />

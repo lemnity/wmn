@@ -127,7 +127,7 @@ export function BookingCalendar({
   }
 
   const choice = selectedSlot ? `${formatDayLong(day, today)} в ${selectedSlot.time}` : null
-  const loginHref = `/vhod?next=${encodeURIComponent(`/specialisty/${slug}#zapis`)}`
+  const loginHref = `/login?next=${encodeURIComponent(`/specialisty/${slug}#zapis`)}`
 
   if (state.status === 'ok') {
     return (

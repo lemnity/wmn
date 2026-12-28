@@ -22,7 +22,7 @@ export async function reportListing(_prev: ReportState, formData: FormData): Pro
   const id = String(formData.get('id') ?? '')
   if (!ID_RE.test(id)) return { status: 'error', message: 'Объявление не найдено.' }
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent(`/obyavleniya/${id}`)}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/obyavleniya/${id}`)}`)
   if (user.quietMode) redirect('/')
 
   const reason = String(formData.get('reason') ?? '')
@@ -74,7 +74,7 @@ export async function closeListing(_prev: CancelState, formData: FormData): Prom
   const id = String(formData.get('id') ?? '')
   if (!ID_RE.test(id)) return { status: 'error', message: 'Объявление не найдено.' }
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/obyavleniya/moi')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/obyavleniya/moi')}`)
 
   const payload = await getPayloadClient()
   try {

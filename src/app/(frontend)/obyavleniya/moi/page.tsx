@@ -37,7 +37,7 @@ const STATUS_VIEW: Record<ListingStatus, { tone: BadgeTone; icon: ReactNode }> =
 /** «Мои объявления»: статусы «На проверке / Опубликовано / Отклонено (с причиной) / Снято» и «Снять». */
 export default async function MyListingsPage() {
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/obyavleniya/moi')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/obyavleniya/moi')}`)
   if (user.quietMode) redirect('/')
 
   const mine = await listMyListings(user)

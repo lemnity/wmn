@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
   // Демо-копия для GitHub Pages живёт под /wmn и собирается в отдельную папку (scripts/pages-demo.mjs).
   basePath: process.env.NEXT_BASE_PATH || undefined,
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Вход переехал с /vhod на /login (решение заказчика 28.12.2026): старые ссылки из писем и закладок ведём туда же.
+  async redirects() {
+    return [
+      { source: '/vhod', destination: '/login', permanent: true },
+      { source: '/vhod/:path*', destination: '/login/:path*', permanent: true },
+    ]
+  },
   async headers() {
     return [
       {

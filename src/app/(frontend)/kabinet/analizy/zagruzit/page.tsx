@@ -13,7 +13,7 @@ export default async function LabUploadPage() {
   await requireHealthConsent('/kabinet/analizy/zagruzit')
   return (
     <div className="flex flex-col gap-5">
-      <ScreenTitle title="Загрузить бланк" lead="Файл увидите только вы. Он хранится в зашифрованном виде." />
+      <ScreenTitle back={{ href: '/kabinet/analizy', label: 'Мои анализы' }} title="Загрузить бланк" lead="Файл увидите только вы. Он хранится в зашифрованном виде." />
       <Notice tone="info">{LAB_OCR_CONSENT.tip.replace('для распознавания', 'для архива')}</Notice>
       <UploadForm today={todayLocalDay()} />
     </div>

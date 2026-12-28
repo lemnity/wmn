@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bottomNav, isNavHidden, moreNav, sidebarNav } from '@/components/shell/nav'
+import { bottomNav, isActive, isNavHidden, moreNav, sidebarNav } from '@/components/shell/nav'
 import { variantForSession } from '@/components/shell/variant'
 
 const base = { quietMode: false, stage: 'pregnant' as const }
@@ -15,7 +15,7 @@ describe('variantForSession', () => {
 describe('isNavHidden', () => {
   it.each([
     '/podbor',
-    '/vhod',
+    '/login',
     '/kabinet/dnevnik/novaya',
     '/roddoma/roddom-1-primer/ekskursiya',
   ])('скрывает на %s', (p) => expect(isNavHidden(p)).toBe(true))
@@ -42,7 +42,7 @@ describe('мероприятия в навигации', () => {
 describe('sidebarNav (ПК)', () => {
   const variants = ['guest', 'pregnancy', 'postpartum', 'quiet'] as const
   /** В шапке колонки — «Красные флаги», в подвале — вход/профиль/оплата. */
-  const outside = new Set(['/vhod', '/flagi', '/kabinet', '/kabinet/podpiska'])
+  const outside = new Set(['/login', '/flagi', '/kabinet', '/kabinet/podpiska'])
   const hrefs = (v: (typeof variants)[number]) =>
     sidebarNav[v].flatMap((s) => s.items.map((i) => i.href.split('?')[0]!))
 
@@ -60,4 +60,35 @@ describe('sidebarNav (ПК)', () => {
       expect(mobile.filter((h) => !desktop.has(h))).toEqual([])
     })
   }
+})
+
+describe('bottomNav (мобила): 4 вкладки + «Ещё»', () => {
+  const tabs = (v: keyof typeof bottomNav) => bottomNav[v].map((i) => i.label)
+  it('гость', () => expect(tabs('guest')).toEqual(['Главная', 'Роддома', 'События', 'Специалисты']))
+  it('беременность', () => expect(tabs('pregnancy')).toEqual(['Сегодня', 'Неделя', 'Дневник', 'Роддома']))
+  it('после родов', () => expect(tabs('postpartum')).toEqual(['Сегодня', 'Неделя', 'Дневник', 'Поддержка']))
+  it('тихий режим', () => expect(tabs('quiet')).toEqual(['Главная', 'Поддержка', 'Дневник', 'Психологи']))
+
+  for (const v of ['guest', 'pregnancy', 'postpartum', 'quiet'] as const) {
+    it(`${v}: вкладки не повторяются в «Ещё»`, () => {
+      const inTabs = new Set(bottomNav[v].map((i) => i.href))
+      const inMore = moreNav[v].flatMap((s) => s.items.map((i) => i.href))
+      expect(inMore.filter((h) => inTabs.has(h))).toEqual([])
+    })
+  }
+
+  it('у беременности «Подбор роддома» в «Ещё»', () => {
+    expect(moreNav.pregnancy.flatMap((s) => s.items.map((i) => i.href))).toContain('/podbor')
+  })
+
+  it('тихий режим: без недель, событий, объявлений и подбора', () => {
+    const all = [...bottomNav.quiet, ...moreNav.quiet.flatMap((s) => s.items)].map((i) => i.href)
+    for (const h of ['/kabinet/nedelya', '/sobytiya', '/obyavleniya', '/podbor']) expect(all).not.toContain(h)
+  })
+})
+
+describe('isActive', () => {
+  it('пункт с параметрами активен на своём пути', () =>
+    expect(isActive('/specialisty', '/specialisty?spec=psychologist')).toBe(true))
+  it('главная — только на «/»', () => expect(isActive('/roddoma', '/')).toBe(false))
 })

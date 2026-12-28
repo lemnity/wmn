@@ -41,7 +41,7 @@ export default async function SoglasiyaPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6 lg:max-w-[40rem]">
-      <ScreenTitle title="Ваши данные" lead="Храним только нужное и бережно." />
+      <ScreenTitle back={{ href: '/dokumenty', label: 'Документы' }} title="Ваши данные" lead="Храним только нужное и бережно." />
       <ListGroup aria-label="Как мы храним данные">
         <ListRow
           icon={<Lock strokeWidth={1.75} />}
@@ -63,7 +63,7 @@ export default async function SoglasiyaPage({ searchParams }: Props) {
       {session ? (
         <ConsentForm action={saveConsents} next={next} hasPd={hasPd} hasHealth={hasHealth} />
       ) : (
-        <ButtonLink href={`/vhod?next=${encodeURIComponent('/soglasiya')}`} size="lg" fullWidth>
+        <ButtonLink href={`/login?next=${encodeURIComponent('/soglasiya')}`} size="lg" fullWidth>
           Войти, чтобы дать согласие
         </ButtonLink>
       )}

@@ -1,4 +1,4 @@
-import { BellOff, BookLock, CalendarX2, FileX2, Megaphone, ShieldCheck } from 'lucide-react'
+import { BellOff, BookLock, ChevronLeft, CalendarX2, FileX2, Megaphone, ShieldCheck } from 'lucide-react'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
@@ -17,12 +17,22 @@ export const metadata: Metadata = {
 /** Удаление аккаунта — screens.md 3.17 («Удалить аккаунт и все данные»), rules.md 2.5. */
 export default async function UdalitPage() {
   const session = await getSession()
-  if (!session) redirect('/vhod?next=%2Fkabinet%2Fudalit')
+  if (!session) redirect('/login?next=%2Fkabinet%2Fudalit')
 
   return (
     <div className="flex flex-col">
       <HeroHeader>
-        <div className="flex flex-col gap-2 pt-4 pb-2 lg:pt-0">
+        <nav aria-label="Назад" className="-ml-3 mb-2">
+          <ButtonLink
+            href="/kabinet"
+            variant="ghost"
+            className="text-on-hero hover:bg-on-hero/10 lg:text-accent lg:hover:bg-accent-soft"
+            icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
+          >
+            Профиль
+          </ButtonLink>
+        </nav>
+        <div className="flex flex-col gap-2 pb-2">
           <h1 className="font-display text-title font-semibold tracking-[-0.02em] lg:text-display">Удалить аккаунт</h1>
           <p className="text-body-sm text-on-hero-muted lg:text-ink-muted">Это нельзя отменить.</p>
         </div>

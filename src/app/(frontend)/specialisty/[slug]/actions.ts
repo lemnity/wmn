@@ -35,7 +35,7 @@ export async function submitSpecialistBooking(
   if (!SLUG_RE.test(slug)) redirect('/specialisty')
   const page = `/specialisty/${slug}`
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent(`${page}#zapis`)}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent(`${page}#zapis`)}`)
 
   const slotRaw = str(formData, 'slot')
   const name = str(formData, 'name').slice(0, 80)

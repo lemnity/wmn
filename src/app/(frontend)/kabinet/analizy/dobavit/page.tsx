@@ -20,6 +20,7 @@ export default async function LabAddPage(props: { searchParams: Promise<Record<s
   return (
     <div className="flex flex-col gap-5">
       <ScreenTitle
+        back={{ href: '/kabinet/analizy', label: 'Мои анализы' }}
         title="Ввести показатели"
         lead={doc ? `${labKindLabel(doc.kind)}, ${formatDayLong(doc.takenAt, today)}` : 'Перепишите цифры с бланка. Диапазон — как напечатан, если он есть.'}
       />

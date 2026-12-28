@@ -91,7 +91,7 @@ export function MaternityDetail({
     ? maternity.address
     : `${maternity.city}, ${maternity.address}`
   const routeHref = `https://yandex.ru/maps/?text=${encodeURIComponent(fullAddress)}`
-  const signUpHref = `/vhod?next=${encodeURIComponent(`/roddoma/${maternity.slug}/ekskursiya`)}`
+  const signUpHref = `/login?next=${encodeURIComponent(`/roddoma/${maternity.slug}/ekskursiya`)}`
   const [first, ...more] = excursions
   const services = detail
     ? Array.from(new Set([...maternity.services, ...ALL_SERVICES]))

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { homeMaternities, nearbyEvents } from '@/lib/home'
+import { homeDays, homeMaternities, maternityStatus, nearbyEvents } from '@/lib/home'
 
 type Ev = {
   id: string
@@ -90,5 +90,80 @@ describe('homeMaternities', () => {
   it('если принимающих мало — добирает роддомами на мойке', () => {
     const list = [m('Б', true), m('А')]
     expect(homeMaternities(list).map((x) => x.name)).toEqual(['А', 'Б'])
+  })
+})
+
+describe('homeDays', () => {
+  const event = (id: string, day: string, time = '11:00') => ({
+    id,
+    slug: `s-${id}`,
+    title: `Событие ${id}`,
+    day,
+    startsAt: `${day}T${time}:00+05:00`,
+    price: 0,
+  })
+  const rec = (kind: string, day: string, href = '/kabinet/zapisi', time = '10:00') => ({
+    kind,
+    title: `Запись ${kind}`,
+    day,
+    startsAt: `${day}T${time}:00+05:00`,
+    href,
+  })
+
+  it('смешивает события и свои записи по времени', () => {
+    const list = homeDays(
+      [event('a', '2026-12-29'), event('b', '2027-01-03')],
+      [rec('excursion', '2026-12-30'), rec('specialist', '2026-12-28')],
+    )
+    expect(list.map((i) => [i.day, i.mine])).toEqual([
+      ['2026-12-28', true],
+      ['2026-12-29', false],
+      ['2026-12-30', true],
+      ['2027-01-03', false],
+    ])
+  })
+
+  it('событие, на которое уже записана, показывает одной строкой — своей', () => {
+    const list = homeDays([event('a', '2026-12-29')], [rec('event', '2026-12-29', '/sobytiya/s-a')])
+    expect(list).toHaveLength(1)
+    expect(list[0].mine).toBe(true)
+  })
+
+  it('своих записей не больше трёх', () => {
+    const recs = ['01', '02', '03', '04'].map((d) => rec('specialist', `2027-01-${d}`))
+    expect(homeDays([], recs).filter((i) => i.mine)).toHaveLength(3)
+  })
+})
+
+describe('maternityStatus', () => {
+  const base = {
+    washingToday: null,
+    nextWashing: null,
+    nearDue: [],
+    known: true,
+    formatRange: (a: string, b: string) => `${a}..${b}`,
+    formatDay: (d: string) => d,
+  }
+
+  it('без санитарных дней — просто «сегодня принимает»', () => {
+    expect(maternityStatus(base)).toBe('Сегодня принимает')
+  })
+
+  it('санитарные дни на её дату не прячет за «сегодня принимает»', () => {
+    const s = maternityStatus({
+      ...base,
+      nearDue: [{ startsAt: '2027-04-12', endsAt: '2027-04-25' }],
+    })
+    expect(s).toBe('Сегодня принимает. Санитарные дни 2027-04-12..2027-04-25, рядом с вашей датой')
+  })
+
+  it('идут санитарные дни — так и пишет', () => {
+    expect(
+      maternityStatus({ ...base, washingToday: { startsAt: '2026-12-20', endsAt: '2027-01-05' } }),
+    ).toBe('Сейчас санитарные дни, до 2027-01-05')
+  })
+
+  it('без данных таймлайна не обещает, что принимает', () => {
+    expect(maternityStatus({ ...base, known: false })).toBe('Мой роддом')
   })
 })

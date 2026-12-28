@@ -10,7 +10,7 @@ import type { User } from '@/payload-types'
  */
 export async function requireUser(next: string): Promise<{ session: SessionUser; user: User }> {
   const [session, user] = await Promise.all([getSession(), getSessionDoc()])
-  if (!session || !user) redirect(`/vhod?next=${encodeURIComponent(next)}`)
+  if (!session || !user) redirect(`/login?next=${encodeURIComponent(next)}`)
   return { session, user }
 }
 

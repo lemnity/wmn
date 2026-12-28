@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default async function ExcursionBookingPage({ params }: Props) {
   const { slug } = await params
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent(`/roddoma/${slug}/ekskursiya`)}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/roddoma/${slug}/ekskursiya`)}`)
 
   const booking = await getExcursionBooking(slug, user)
   if (!booking) notFound()

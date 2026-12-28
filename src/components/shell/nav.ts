@@ -6,10 +6,10 @@ import {
   HeartHandshake,
   House,
   Luggage,
-  MessageCircle,
   Newspaper,
   NotebookPen,
   Search,
+  Sparkles,
   Sun,
   Ticket,
   TriangleAlert,
@@ -28,30 +28,39 @@ export type NavItem = {
 }
 
 /**
- * Нижняя навигация: 4 вкладки (art-direction 4), последняя — «Ещё» (открывает лист, а не страницу).
- * Гость: всё, что открыто без регистрации. Вошедшая: ежедневные экраны. Тихий режим: без недели и роддомов в табах.
+ * Нижняя навигация: 4 раздела + «Ещё» (лист, а не страница) — всего 5 колонок.
+ * Логика одна для всех вариантов: сначала «домой», затем то, чем пользуются каждый день, потом каталог.
+ *  — гость: Главная · Роддома · События · Специалисты — всё, что открыто без регистрации;
+ *  — беременность: Сегодня · Неделя · Дневник · Роддома;
+ *  — после родов: Сегодня · Неделя · Дневник · Поддержка (роддома уходят в «Ещё»);
+ *  — тихий режим: только то, что разрешено (rules.md 1.6): без недель, событий и объявлений.
+ * Пункты вкладок в листе «Ещё» не повторяются.
  */
 export const bottomNav: Record<ShellVariant, NavItem[]> = {
   guest: [
     { href: '/', label: 'Главная', icon: House },
     { href: '/roddoma', label: 'Роддома', icon: Building2 },
     { href: '/sobytiya', label: 'События', icon: Ticket },
+    { href: '/specialisty', label: 'Специалисты', icon: UsersRound },
   ],
   pregnancy: [
     { href: '/', label: 'Сегодня', icon: Sun },
-    { href: '/roddoma', label: 'Роддома', icon: Building2 },
     { href: '/kabinet/nedelya', label: 'Неделя', icon: CalendarDays },
+    { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
+    { href: '/roddoma', label: 'Роддома', icon: Building2 },
   ],
-  /** После родов: роддома, санитарные дни, экскурсии и подбор уходят в «Ещё»; вперёд — поддержка и чат кормящих. */
   postpartum: [
     { href: '/', label: 'Сегодня', icon: Sun },
     { href: '/kabinet/nedelya', label: 'Неделя', icon: CalendarDays },
+    { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
     { href: '/podderzhka', label: 'Поддержка', icon: HeartHandshake },
   ],
   quiet: [
     { href: '/', label: 'Главная', icon: House },
     { href: '/podderzhka', label: 'Поддержка', icon: HeartHandshake },
     { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
+    // Тихий режим: из каталога только психологи (страница сама сужает список).
+    { href: '/specialisty?spec=psychologist', label: 'Психологи', icon: UsersRound },
   ],
 }
 
@@ -62,7 +71,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
   guest: [
     {
       items: [
-        { href: '/vhod', label: 'Войти или зарегистрироваться', icon: LogIn },
+        { href: '/login', label: 'Войти или зарегистрироваться', icon: LogIn },
       ],
     },
     {
@@ -75,9 +84,8 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
     {
       title: 'Подготовка',
       items: [
-        { href: '/podbor', label: 'Подбор роддома', icon: Building2 },
+        { href: '/podbor', label: 'Подбор роддома', icon: Search },
         { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
-        { href: '/specialisty', label: 'Помогающие специалисты', icon: UsersRound },
         { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
         { href: '/obyavleniya', label: 'Доска объявлений', icon: Newspaper },
       ],
@@ -87,9 +95,8 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
     {
       title: 'Моё',
       items: [
-        { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
         { href: '/kabinet/zapisi', label: 'Мои записи', icon: Ticket },
-        { href: '/chat', label: 'Спросить ИИ-помощника', icon: MessageCircle },
+        { href: '/chat', label: 'Спросить ИИ-помощника', icon: Sparkles },
         { href: '/kabinet', label: 'Профиль и настройки', icon: CircleUser },
         { href: '/kabinet/podpiska', label: 'Доступ и оплата', icon: Wallet },
       ],
@@ -104,6 +111,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
     {
       title: 'Подготовка',
       items: [
+        { href: '/podbor', label: 'Подбор роддома', icon: Search },
         { href: '/sobytiya', label: 'События', icon: CalendarDays },
         { href: '/kurs', label: 'Видеокурс и подкасты', icon: Clapperboard },
         { href: '/sumka', label: 'Сумка в роддом', icon: Luggage },
@@ -116,8 +124,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
     {
       title: 'Моё',
       items: [
-        { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
-        { href: '/chat', label: 'Спросить ИИ-помощника', icon: MessageCircle },
+        { href: '/chat', label: 'Спросить ИИ-помощника', icon: Sparkles },
         { href: '/kabinet', label: 'Профиль и настройки', icon: CircleUser },
         { href: '/kabinet/podpiska', label: 'Доступ и оплата', icon: Wallet },
       ],
@@ -142,9 +149,7 @@ export const moreNav: Record<ShellVariant, MoreSection[]> = {
   quiet: [
     {
       items: [
-        { href: '/chat', label: 'Поговорить с ИИ-помощником', icon: MessageCircle },
-        // Тихий режим: из каталога только психологи (страница сама сужает список).
-        { href: '/specialisty?spec=psychologist', label: 'Психологи', icon: UsersRound },
+        { href: '/chat', label: 'Поговорить с ИИ-помощником', icon: Sparkles },
         { href: '/roddoma', label: 'Роддома и контакты', icon: Building2 },
         { href: '/flagi', label: 'Красные флаги', icon: TriangleAlert },
         { href: '/kabinet', label: 'Профиль и тихий режим', icon: CircleUser },
@@ -195,7 +200,7 @@ export const sidebarNav: Record<ShellVariant, MoreSection[]> = {
         { href: '/', label: 'Сегодня', icon: Sun },
         { href: '/kabinet/nedelya', label: 'Моя неделя', icon: CalendarDays },
         { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
-        { href: '/chat', label: 'ИИ-помощник', icon: MessageCircle },
+        { href: '/chat', label: 'ИИ-помощник', icon: Sparkles },
       ],
     },
     {
@@ -229,7 +234,7 @@ export const sidebarNav: Record<ShellVariant, MoreSection[]> = {
         { href: '/', label: 'Сегодня', icon: Sun },
         { href: '/kabinet/nedelya', label: 'Моя неделя', icon: CalendarDays },
         { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
-        { href: '/chat', label: 'ИИ-помощник', icon: MessageCircle },
+        { href: '/chat', label: 'ИИ-помощник', icon: Sparkles },
       ],
     },
     {
@@ -255,7 +260,7 @@ export const sidebarNav: Record<ShellVariant, MoreSection[]> = {
         { href: '/', label: 'Главная', icon: House },
         { href: '/podderzhka', label: 'Куда обратиться', icon: HeartHandshake },
         { href: '/kabinet/dnevnik', label: 'Дневник', icon: NotebookPen },
-        { href: '/chat', label: 'Поговорить с ИИ-помощником', icon: MessageCircle },
+        { href: '/chat', label: 'Поговорить с ИИ-помощником', icon: Sparkles },
         { href: '/specialisty?spec=psychologist', label: 'Психологи', icon: UsersRound },
         { href: '/roddoma', label: 'Роддома и контакты', icon: Building2 },
       ],
@@ -264,12 +269,14 @@ export const sidebarNav: Record<ShellVariant, MoreSection[]> = {
 }
 
 export function isActive(pathname: string, href: string): boolean {
-  if (href === '/') return pathname === '/'
-  return pathname === href || pathname.startsWith(`${href}/`)
+  // Пункт с параметрами (/specialisty?spec=psychologist) активен на своём пути.
+  const path = href.split('?')[0] || '/'
+  if (path === '/') return pathname === '/'
+  return pathname === path || pathname.startsWith(`${path}/`)
 }
 
 /** Пошаговые сценарии без нижней навигации (screens.md, 2.2): внизу у них липкая кнопка шага. */
-export const navHiddenOn = ['/podbor', '/vhod', '/soglasiya', '/obyavleniya/new', '/kabinet/dnevnik/novaya', '/chat', '/specialisty/zayavka']
+export const navHiddenOn = ['/privet', '/podbor', '/login', '/soglasiya', '/obyavleniya/new', '/kabinet/dnevnik/novaya', '/chat', '/specialisty/zayavka']
 
 /** Пошаговые сценарии с динамическим сегментом: запись на экскурсию /roddoma/<slug>/ekskursiya. */
 const navHiddenPatterns = [/^\/roddoma\/[^/]+\/ekskursiya(\/|$)/]

@@ -1,17 +1,39 @@
+import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { ButtonLink } from '../ui/Button'
 import { cn } from '../ui/cn'
+
+export type ScreenBack = { href: string; label: string }
+
+/** Единая кнопка «Назад» вида «‹ Профиль»: ghost-ссылка, зона нажатия 44px, иконка вровень с заголовком. */
+export function BackLink({ href, label, className }: ScreenBack & { className?: string }) {
+  return (
+    <nav aria-label="Назад" className={cn('-ml-4 self-start', className)}>
+      <ButtonLink
+        href={href}
+        variant="ghost"
+        icon={<ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />}
+      >
+        {label}
+      </ButtonLink>
+    </nav>
+  )
+}
 
 /**
  * Заголовок экрана v4: Gilroy (font-display), по левому краю, пояснение одной фразой.
  * Надзаголовков нет: проп `eyebrow` оставлен ради совместимости и выводится ПОСЛЕ заголовка
  * как короткая подпись (например, «Проверено врачом»), а не над ним.
+ * `back` — ссылка «‹ Раздел» над заголовком: путь назад, который работает и при прямом входе
+ * (не history.back).
  */
 export function ScreenTitle({
   title,
   lead,
   eyebrow,
   aside,
+  back,
   className,
 }: {
   title: ReactNode
@@ -20,13 +42,16 @@ export function ScreenTitle({
   eyebrow?: ReactNode
   /** Элемент справа от заголовка на ПК (кнопка, кольцо). На мобиле — под пояснением. */
   aside?: ReactNode
+  /** Куда ведёт «Назад» и подпись раздела: { href: '/kabinet', label: 'Профиль' }. */
+  back?: ScreenBack
   className?: string
 }) {
-  return (
+  const header = (
     <header
       className={cn(
-        'flex flex-col gap-3 pt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:pt-0',
-        className,
+        'flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:pt-0',
+        back ? 'pt-2' : 'pt-4',
+        !back && className,
       )}
     >
       <div className="flex min-w-0 flex-col gap-2">
@@ -38,6 +63,14 @@ export function ScreenTitle({
       </div>
       {aside ? <div className="shrink-0">{aside}</div> : null}
     </header>
+  )
+  if (!back) return header
+  // С «Назад» верхний отступ даёт сама ссылка: заголовок не уезжает вниз.
+  return (
+    <div className={cn('flex flex-col', className)}>
+      <BackLink {...back} />
+      {header}
+    </div>
   )
 }
 

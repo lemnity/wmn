@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { EggFigure } from '@/components/egg/EggFigure'
+import { ActivityPanel } from '@/components/home/HomeCards'
 import { ButtonLink } from '@/components/ui/Button'
 import { cn } from '@/components/ui/cn'
 import { CountUp } from '@/components/ui/CountUp'
@@ -12,9 +13,11 @@ import { Path } from '@/components/ui/Path'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { daysBetween, formatDayNumeric, todayLocalDay } from '@/data/dates'
 import { listMyExcursionRequests } from '@/data/excursions'
+import { getActivityInput } from '@/data/homeStats'
 import { plural } from '@/data/labels'
 import { getWashingWarningFor, getWeekContent, WEEK_LIMITS } from '@/data/today'
 import { eggCaption, elapsedFromWeekDay, getEggProgress } from '@/lib/eggProgress'
+import { buildActivity } from '@/lib/homeCharts'
 
 import { requireHealthConsent } from '../guard'
 
@@ -30,7 +33,7 @@ const navPill =
  * «Моя неделя» (screens.md 3.11, art-direction-v4.md): сливовый блок с «Тропинкой» — путь до ПДР
  * (после родов — 40 недель) с яичком/птенчиком в точке недели и вехами (триместры, санитарные дни своего
  * роддома, экскурсия, ПДР). Единственный оркестрованный момент: линия прорисовывается, число досчитывает.
- * Ниже — текст недели, дела недели строками, вопросы к приёму.
+ * Ниже — текст недели, дела недели строками, «Мои 14 дней» (на текущей неделе), вопросы к приёму.
  * Тихий режим: экрана нет (rules.md 1.6) — уводим на главную.
  */
 export default async function WeekPage(props: {
@@ -67,11 +70,14 @@ export default async function WeekPage(props: {
   const today = todayLocalDay()
   const dueDay = !postpartum && session.dueDate ? session.dueDate.slice(0, 10) : null
 
-  const [content, washing, requests] = await Promise.all([
+  const [content, washing, requests, activityInput] = await Promise.all([
     getWeekContent(phase, week),
     postpartum ? Promise.resolve(null) : getWashingWarningFor(session),
     postpartum ? Promise.resolve([]) : listMyExcursionRequests(user),
+    // «Мои 14 дней» — про сегодняшние две недели, на чужой неделе не показываем
+    isCurrent ? getActivityInput(user).catch(() => null) : Promise.resolve(null),
   ])
+  const activity = activityInput ? buildActivity({ today, ...activityInput }) : null
 
   // Вехи: свои санитарные дни (рядом с ПДР) и ближайшая будущая экскурсия, если есть
   const events: WeekPathEvent[] = []
@@ -228,6 +234,9 @@ export default async function WeekPage(props: {
               items={content.checklist}
             />
           ) : null}
+
+          {/* Перенесено с главной: отметки дел и записи дневника за две недели, без оценок */}
+          {activity ? <ActivityPanel activity={activity} frame="card" /> : null}
 
           <ListGroup title="К следующему приёму">
             <ListRow

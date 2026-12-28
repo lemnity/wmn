@@ -124,7 +124,7 @@
 
 Пропсы: `variant: ShellVariant`, `user?: { name: string } | null`, `className?`.
 
-Источник пунктов — `nav.ts` без правок: сначала `bottomNav[variant]` без заголовка, затем секции `moreNav[variant]` со своими заголовками. Пункт `/vhod` из `moreNav.guest` пропускаем: вход в подвале.
+Источник пунктов — `nav.ts` без правок: сначала `bottomNav[variant]` без заголовка, затем секции `moreNav[variant]` со своими заголовками. Пункт `/login` из `moreNav.guest` пропускаем: вход в подвале.
 
 ```tsx
 <aside className="hidden lg:sticky lg:top-12 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:flex-col lg:gap-6 lg:self-start lg:overflow-y-auto
@@ -165,7 +165,7 @@
 | Пункт | `flex min-h-tap items-center gap-3 rounded-pill px-3 text-body-sm font-medium text-ink transition-colors duration-200 ease-calm hover:bg-surface` |
 | Иконка пункта | `size-5 shrink-0 text-accent`, `strokeWidth={1.75}`; у `/flagi` — `text-urgent-ink` |
 | Активный (`aria-current="page"`) | `bg-surface font-semibold text-accent shadow-xs ring-1 ring-line` |
-| Подвал, гость | `ButtonLink variant="secondary" fullWidth icon={LogIn}` «Войти» → `/vhod` |
+| Подвал, гость | `ButtonLink variant="secondary" fullWidth icon={LogIn}` «Войти» → `/login` |
 | Подвал, вошла / тихий | строка: аватар `size-8 rounded-pill bg-accent-soft text-accent font-bold` + имя `text-body-sm font-semibold` → `/kabinet`; справа `IconButton` `MessageCircle` «ИИ-помощник» → `/chat` |
 
 | Вариант | Обещание | Круг с логотипом |

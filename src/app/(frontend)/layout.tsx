@@ -6,6 +6,7 @@ import './styles.css'
 import { AppHeader } from '@/components/shell/AppHeader'
 import { BottomNav } from '@/components/shell/BottomNav'
 import { SiteFooter } from '@/components/shell/SiteFooter'
+import { FooterGate } from '@/components/shell/FooterGate'
 import { DesktopSidebar } from '@/components/shell/DesktopSidebar'
 import { THEME_SCRIPT } from '@/lib/theme'
 import { variantForSession } from '@/components/shell/variant'
@@ -39,10 +40,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#E9D7C6' },
-    { media: '(prefers-color-scheme: dark)', color: '#31253D' },
-  ],
+  // По умолчанию светлая тема; тёмную скрипт темы (src/lib/theme.ts) подставит сам, если её выбрали в профиле.
+  themeColor: '#E9D7C6',
 }
 
 /**
@@ -96,7 +95,10 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
             className="relative z-10 mx-auto w-full max-w-[480px] px-gutter pt-4 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+2rem)] focus:outline-none lg:mx-0 lg:max-w-[46rem] lg:px-12 lg:pt-10 lg:pb-6 xl:px-16 xl:pt-12 lg:has-[[data-wide]]:max-w-none"
           >
             {children}
-            <SiteFooter />
+            {/* На пошаговых экранах без нижнего меню подвала нет (FooterGate → isNavHidden). */}
+            <FooterGate>
+              <SiteFooter />
+            </FooterGate>
           </main>
         </div>
         {/* BottomNav сам скрывается на пошаговых сценариях (/podbor и др., см. shell/nav.ts → navHiddenOn). */}

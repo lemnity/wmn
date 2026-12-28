@@ -28,7 +28,7 @@ export async function submitExcursionRequest(
 ): Promise<BookingState> {
   if (!SLUG_RE.test(slug)) redirect('/roddoma')
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent(`/roddoma/${slug}/ekskursiya`)}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/roddoma/${slug}/ekskursiya`)}`)
 
   const values: BookingValues = {
     excursion: str(formData, 'excursion'),

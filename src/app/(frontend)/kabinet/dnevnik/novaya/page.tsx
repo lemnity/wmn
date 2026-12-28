@@ -15,7 +15,7 @@ export default async function NewDiaryEntryPage(props: {
   const today = todayLocalDay()
   return (
     <div className="flex flex-col gap-5">
-      <ScreenTitle title="Новая запись" />
+      <ScreenTitle back={{ href: '/kabinet/dnevnik', label: 'Дневник' }} title="Новая запись" />
       <DiaryForm
         values={{ date: today, body: '', mood: null, askDoctor: sp.vopros === '1' }}
         today={today}

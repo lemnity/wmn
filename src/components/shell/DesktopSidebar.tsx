@@ -39,7 +39,7 @@ export function DesktopSidebar({
   // Сайдбар закреплён на всю высоту окна (fixed): при прокрутке не сдвигается ни на пиксель.
   // Ширина — токен --spacing-sidebar, такой же отступ у контента в layout.tsx.
   return (
-    <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-[var(--spacing-sidebar)] lg:flex-col lg:border-r lg:border-line lg:bg-canvas lg:px-6 lg:pt-8 lg:pb-6 xl:px-8 xl:pt-10">
+    <aside data-shell className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-[var(--spacing-sidebar)] lg:flex-col lg:border-r lg:border-line lg:bg-canvas lg:px-6 lg:pt-8 lg:pb-6 xl:px-8 xl:pt-10">
       {/* 1. Шапка — статичная и компактная: знак с названием в строку, «Срочно» и флаги рядом */}
       <div className="flex shrink-0 flex-col gap-4 pb-4">
         <Link
@@ -97,7 +97,7 @@ export function DesktopSidebar({
       <div className="shrink-0 border-t border-line pt-3">
         {userName === null ? (
           <ButtonLink
-            href="/vhod"
+            href="/login"
             variant="secondary"
             fullWidth
             icon={<LogIn strokeWidth={1.75} />}

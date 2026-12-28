@@ -15,7 +15,7 @@ const VIEWS_KEY = 'wmn:pageViews'
 /** Даже когда можно показать, ждём немного: человек успевает осмотреться на экране. */
 const SHOW_DELAY_MS = 8_000
 /** На экстренных экранах ничего не отвлекает; на «Уведомлениях» своя инструкция в тексте экрана. */
-const HIDDEN_ON = ['/srochno', '/flagi', '/kabinet/uvedomleniya', '/vhod']
+const HIDDEN_ON = ['/srochno', '/flagi', '/kabinet/uvedomleniya', '/login']
 
 /**
  * Событие «покажи подсказку сейчас»: экран уведомлений шлёт его, когда человек включает push

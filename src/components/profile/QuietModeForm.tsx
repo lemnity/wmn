@@ -1,9 +1,7 @@
 'use client'
 
 import { useFormStatus } from 'react-dom'
-import { useRouter } from 'next/navigation'
-
-import { Button } from '../ui/Button'
+import { Button, ButtonLink } from '../ui/Button'
 
 function Submit() {
   const { pending } = useFormStatus()
@@ -16,13 +14,13 @@ function Submit() {
 
 /** Одно нажатие: «Включить тихий режим» (secondary) и «Не сейчас» (ghost). Без подтверждений. */
 export function QuietModeForm({ action }: { action: () => Promise<void> }) {
-  const router = useRouter()
   return (
     <form action={action} className="flex flex-col gap-2">
       <Submit />
-      <Button variant="ghost" size="lg" fullWidth onClick={() => router.back()}>
+      {/* Ссылка, а не history.back: при прямом входе на экран «назад» некуда. */}
+      <ButtonLink href="/kabinet" variant="ghost" size="lg" fullWidth>
         Не сейчас
-      </Button>
+      </ButtonLink>
     </form>
   )
 }

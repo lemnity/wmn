@@ -173,7 +173,7 @@ function ContactBlock({
           <LockKeyhole aria-hidden="true" className="size-4 text-accent" strokeWidth={2} />
           Контакт автора виден после входа
         </p>
-        <ButtonLink href={`/vhod?next=${encodeURIComponent(next)}`} size="lg" fullWidth>
+        <ButtonLink href={`/login?next=${encodeURIComponent(next)}`} size="lg" fullWidth>
           Войти
         </ButtonLink>
       </div>

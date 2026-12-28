@@ -8,7 +8,6 @@ import type { MaternityView } from '@/data/types'
 import type { WashTimeline } from '@/lib/homeCharts'
 
 import { DaysPanel, TimelinePanel } from '../home/HomeCards'
-import { HomeFacts, type HomeFact } from '../home/HomeFacts'
 import { ListingGallery } from '../listings/ListingCards'
 import { SpecialistGallery } from '../specialists/SpecialistGallery'
 import { ButtonLink } from '../ui/Button'
@@ -28,39 +27,13 @@ export type GuestHomeData = {
   specialists: SpecialistListItem[]
   /** Свежие опубликованные объявления для ленты; пусто — блока нет. */
   listings: ListingListItem[]
-  /** Всего опубликованных объявлений и специалистов — для строки фактов. */
+  /** Всего опубликованных объявлений и специалистов — для ПК (GuestBento → HomeDirectory). */
   listingsCount: number
   specialistsCount: number
   /** Сколько дней назад роддома обновляли данные (самая свежая правка); null — нет данных. */
   freshDays: number | null
   /** Таймлайн санитарных дней на ближайшие 3 месяца (home.md 10.1). */
   timeline: WashTimeline
-}
-
-/** Живые факты для строки под заголовком: только из БД, нулевые HomeFacts скрывает. */
-export function guestFacts(d: GuestHomeData): HomeFact[] {
-  return [
-    {
-      value: d.maternities.length,
-      label: plural(d.maternities.length, ['роддом', 'роддома', 'роддомов']),
-      href: '/roddoma',
-    },
-    {
-      value: d.eventsCount,
-      label: plural(d.eventsCount, ['событие', 'события', 'событий']),
-      href: '/sobytiya',
-    },
-    {
-      value: d.listingsCount,
-      label: plural(d.listingsCount, ['объявление', 'объявления', 'объявлений']),
-      href: '/obyavleniya',
-    },
-    {
-      value: d.specialistsCount,
-      label: plural(d.specialistsCount, ['специалист', 'специалиста', 'специалистов']),
-      href: '/specialisty',
-    },
-  ]
 }
 
 /** «Данные роддомов обновлены сегодня / вчера / 5 дней назад». */
@@ -82,13 +55,16 @@ export const GUEST_LEAD =
 export const PODBOR_NOTE = 'Пять вопросов, без регистрации. Учтём санитарные дни.'
 
 /**
- * Главная для гостя на телефоне (art-direction-v4): крупный заголовок Gilroy и подбор роддома, сливовый
- * блок «Ваш путь по неделям» с тропинкой, живые факты, кто принимает сегодня (таймлайн санитарных дней),
- * лента ближайших событий, ленты специалистов и объявлений, безопасность строками.
+ * Главная для гостя на телефоне (art-direction-v4). Порядок — от главного действия к приглашению войти:
+ * 1) заголовок и «Подобрать роддом» — единственная залитая кнопка экрана;
+ * 2) кто принимает сегодня (таймлайн санитарных дней) и свежесть данных роддомов;
+ * 3) ближайшие события; 4) безопасность и подготовка; 5) специалисты и объявления;
+ * 6) «Ваш путь по неделям» — в конце, с контурной кнопкой, чтобы не спорить с подбором.
  * Данные — из БД (src/data/home.ts). ПК-версия — GuestBento.
  */
 export function GuestHome(data: GuestHomeData) {
   const { events, eventsCount, bagCount, specialists, listings, timeline, today } = data
+  const note = freshNote(data.freshDays)
 
   return (
     <div className="flex flex-col">
@@ -109,16 +85,14 @@ export function GuestHome(data: GuestHomeData) {
           Подобрать роддом
         </ButtonLink>
         <p className="mt-2 text-center text-caption text-on-hero-muted">{PODBOR_NOTE}</p>
-        <div className="mt-8">
-          <GuestJourney frame="card" />
-        </div>
       </HeroHeader>
 
       <Curtain className="gap-8">
-        <HomeFacts facts={guestFacts(data)} note={freshNote(data.freshDays)} />
-
-        {/* Таймлайн санитарных дней вместо списка роддомов: кто принимает сейчас и кто закроется */}
-        <TimelinePanel timeline={timeline} frame="card" />
+        {/* Таймлайн санитарных дней: кто принимает сейчас и кто закроется; под ним — свежесть данных */}
+        <div className="flex flex-col gap-3">
+          <TimelinePanel timeline={timeline} frame="card" />
+          {note ? <p className="text-caption text-ink-muted">{note}</p> : null}
+        </div>
 
         <DaysPanel
           events={events}
@@ -127,10 +101,6 @@ export function GuestHome(data: GuestHomeData) {
           frame="plain"
           title="Ближайшие события"
         />
-
-        <SpecialistGallery specialists={specialists} />
-
-        <ListingGallery listings={listings} />
 
         {/* Заголовок — как у соседних блоков (Gilroy, без отступа), а не мелкая подпись группы настроек */}
         <section aria-labelledby="guest-safety" className="flex flex-col gap-2">
@@ -166,6 +136,13 @@ export function GuestHome(data: GuestHomeData) {
             />
           </ListGroup>
         </section>
+
+        <SpecialistGallery specialists={specialists} />
+
+        <ListingGallery listings={listings} />
+
+        {/* Приглашение войти: кнопка контурная — главное действие экрана остаётся за подбором */}
+        <GuestJourney frame="card" action="secondary" />
       </Curtain>
     </div>
   )

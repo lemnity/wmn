@@ -13,6 +13,7 @@ export default async function MyMaternityPage() {
   return (
     <div className="flex flex-col gap-5">
       <ScreenTitle
+        back={{ href: '/kabinet', label: 'Профиль' }}
         title="Мой роддом"
         lead="Его телефон появится в «Срочно», а на «Сегодня» предупредим, если санитарные дни выпадут на вашу дату."
       />

@@ -22,7 +22,7 @@ const linkClass =
 
 export function SiteFooter() {
   return (
-    <footer className="mt-8 flex flex-col gap-5 rounded-xl bg-surface/70 p-5 text-caption text-ink-muted lg:mt-6 lg:gap-6 lg:p-6">
+    <footer data-shell className="mt-8 flex flex-col gap-5 rounded-xl bg-surface/70 p-5 text-caption text-ink-muted lg:mt-6 lg:gap-6 lg:p-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center gap-3">

@@ -5,7 +5,7 @@
  * Копия лежит в docs/design/tokens.css и должна совпадать байт в байт (cmp).
  *
  * Тема: data-theme="light|dark" на <html> ставит скрипт до отрисовки (src/lib/theme.ts):
- * выбор из профиля («Светлая / Тёмная / Как в системе», cookie mr-theme) или системная настройка.
+ * выбор из профиля («Светлая / Тёмная / Системная», cookie mr-theme); без выбора — светлая.
  * Вариант dark: у Tailwind идёт от этого атрибута, а не от prefers-color-scheme.
  *
  * Контраст в комментариях — WCAG 2.x, посчитан скриптом (текст ≥ 4.5, крупный текст/иконки/границы ≥ 3).
@@ -205,6 +205,8 @@
   --animate-wave-slow: wave-drift 26s linear infinite;
   --animate-wave-mid: wave-drift 18s linear infinite reverse;
   --animate-wave-fast: wave-drift 13s linear infinite;
+  /* Приветствие /privet: плитка со знаком мягко «парит» (только motion-safe) */
+  --animate-float: float 7s ease-in-out infinite;
 
   @keyframes egg-enter {
     from {
@@ -266,6 +268,10 @@
   @keyframes wave-drift {
     from { translate: 0 0; }
     to { translate: -50% 0; }
+  }
+  @keyframes float {
+    0%, 100% { translate: 0 0; rotate: -8deg; }
+    50% { translate: 0 -10px; rotate: -5deg; }
   }
   @keyframes sheet-up {
     from { translate: 0 100%; }
@@ -629,4 +635,10 @@ select:not([multiple]):not([size]) {
 
 [data-theme="dark"] select:not([multiple]):not([size]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C4B5C3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Приветствие /privet (components/welcome/WelcomeScreen): пока оно на странице, оболочку не показываем —
+   экран лежит внутри <main> со своим слоем и иначе оказался бы под шапкой и сайдбаром. */
+body:has([data-welcome]) [data-shell] {
+  display: none;
 }

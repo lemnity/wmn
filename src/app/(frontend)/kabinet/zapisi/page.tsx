@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 /** Мои записи — screens.md 3.23: экскурсии, специалисты и мероприятия, ближайшие сверху. */
 export default async function MyRequestsPage() {
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/kabinet/zapisi')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/kabinet/zapisi')}`)
 
   const [items, bookings, events] = await Promise.all([
     listMyExcursionRequests(user),
@@ -34,7 +34,7 @@ export default async function MyRequestsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ScreenTitle title="Мои записи" lead="Экскурсии, приёмы у специалистов и события, на которые вы записались. Ближайшие сверху." />
+      <ScreenTitle back={{ href: '/kabinet', label: 'Профиль' }} title="Мои записи" lead="Экскурсии, приёмы у специалистов и события, на которые вы записались. Ближайшие сверху." />
       {items.length ? (
         <section aria-labelledby="zapisi-excursions" className="flex flex-col gap-2">
           <h2 id="zapisi-excursions" className="px-4 text-body-sm font-semibold text-ink">

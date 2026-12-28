@@ -14,7 +14,7 @@ export type CancelState = { status: 'idle' } | { status: 'error'; message: strin
  */
 export async function cancelExcursionRequest(_prev: CancelState, formData: FormData): Promise<CancelState> {
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/kabinet/zapisi')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/kabinet/zapisi')}`)
 
   const id = formData.get('id')
   if (typeof id !== 'string' || !/^\d+$/.test(id)) return { status: 'error', message: 'Заявка не найдена.' }
@@ -42,7 +42,7 @@ export async function cancelExcursionRequest(_prev: CancelState, formData: FormD
  */
 export async function cancelEventRegistration(_prev: CancelState, formData: FormData): Promise<CancelState> {
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/kabinet/zapisi')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/kabinet/zapisi')}`)
 
   const id = formData.get('id')
   if (typeof id !== 'string' || !/^\d+$/.test(id)) return { status: 'error', message: 'Запись не найдена.' }
@@ -72,7 +72,7 @@ export async function cancelEventRegistration(_prev: CancelState, formData: Form
  */
 export async function cancelSpecialistBooking(_prev: CancelState, formData: FormData): Promise<CancelState> {
   const user = await getSessionDoc()
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/kabinet/zapisi')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/kabinet/zapisi')}`)
 
   const id = formData.get('id')
   if (typeof id !== 'string' || !/^\d+$/.test(id)) return { status: 'error', message: 'Запись не найдена.' }

@@ -77,7 +77,7 @@
 
 ## 5. Экраны и маршруты
 
-`/kabinet/analizy` (архив), `/zagruzit`, `/[id]` (карточка), `/[id]/raspoznat`, `/dobavit[?doc=id]`, `/dinamika`, `/dinamika/[indicator|unit]`, `/priem`. Без сессии → `/vhod?next=…`, без согласия на данные о здоровье → `/soglasiya?next=…`. В тихом режиме раздел доступен из профиля, недели в подписях скрыты. Server actions — `src/app/(frontend)/kabinet/analizy/actions.ts`, компоненты — `src/components/lab`.
+`/kabinet/analizy` (архив), `/zagruzit`, `/[id]` (карточка), `/[id]/raspoznat`, `/dobavit[?doc=id]`, `/dinamika`, `/dinamika/[indicator|unit]`, `/priem`. Без сессии → `/login?next=…`, без согласия на данные о здоровье → `/soglasiya?next=…`. В тихом режиме раздел доступен из профиля, недели в подписях скрыты. Server actions — `src/app/(frontend)/kabinet/analizy/actions.ts`, компоненты — `src/components/lab`.
 
 «Спросить врача» создаёт запись дневника с `askDoctor` и текстом вида «Ферритин 12 нг/мл (14.02, 25 неделя) — спросить врача» (в тихом режиме без недели).
 

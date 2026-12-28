@@ -215,7 +215,7 @@
     <h2 id="week-title" className="text-title-sm font-bold text-ink">Ваша неделя</h2>
   </div>
   <p className="text-body text-ink-muted">…</p>
-  <ButtonLink href="/vhod?next=/" variant="secondary" fullWidth>Войти по email или VK ID</ButtonLink>
+  <ButtonLink href="/login?next=/" variant="secondary" fullWidth>Войти по email или VK ID</ButtonLink>
 </section>
 
 // ShortcutTile (новый компонент, src/components/ui/ShortcutTile.tsx)
@@ -413,7 +413,7 @@ xl, 4 колонки (ячейка ≈175px, gap 40px на 1440)
 | # | Карточка | size | tone | icon | Содержимое | Куда |
 |---|---|---|---|---|---|---|
 | 1 | Подобрать роддом за минуту | W | accent | `Search` | meta «Без регистрации · 5 вопросов»; `action` primary «Начать» | `/podbor` |
-| 2 | Ваша неделя | W | dark | `CalendarDays` | «Укажите дату — покажем дела на сегодня и предупредим, если ваш роддом закроется на санитарные дни. Дневник бесплатный.»; `action` secondary «Войти» | `/vhod?next=/` |
+| 2 | Ваша неделя | W | dark | `CalendarDays` | «Укажите дату — покажем дела на сегодня и предупредим, если ваш роддом закроется на санитарные дни. Дневник бесплатный.»; `action` secondary «Войти» | `/login?next=/` |
 | 3 | Роддома | F | surface | `Building2` | meta «3 в каталоге · обновлено 24.12»; `media` — фото первого роддома 16:9 `rounded-md` (нет фото — `bg-hero` со знаком); список до 3 строк: название + «Принимает» или метка санитарных дней (`Badge tone="wash"`); ссылка «Все 3 ›» в правом верхнем углу | `/roddoma` |
 | 4 | Красные флаги | S | surface | `TriangleAlert`, urgent | «Когда звонить 103, не дожидаясь приёма» | `/flagi` |
 | 5 | Афиша | S | surface | `CalendarHeart` | meta «ближайшее 14 января» (нет событий — «скоро новые даты») | `/sobytiya` |
@@ -624,7 +624,7 @@ xl, 4 колонки (ячейка ≈175px, gap 40px на 1440)
 `src/components/today/Journey.tsx`:
 
 - `GuestJourney` — гостю: «Ваш путь по неделям», тропинка-иллюстрация (яичко на 20-й неделе, вехи 13 нед,
-  27 нед, ПДР; диктору — «Пример пути…»), кнопка «Указать дату» → `/vhod?next=/`.
+  27 нед, ПДР; диктору — «Пример пути…»), кнопка «Указать дату» → `/login?next=/`.
 - `TodayJourney` — вошедшей: номер недели (`CountUp`), тропинка с яичком/птенчиком в текущей точке
   (позиция — `getEggProgress().position`), вехи — `pregnancyPathMarks` / `postpartumPathMarks`
   (`src/lib/homeCharts.ts`): триместры, ближайшие санитарные дни своего роддома, своя экскурсия, ПДР; под тропинкой

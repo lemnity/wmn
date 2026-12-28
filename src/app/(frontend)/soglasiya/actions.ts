@@ -13,7 +13,7 @@ export type ConsentFormState = { error: string | null }
 export async function saveConsents(_prev: ConsentFormState, formData: FormData): Promise<ConsentFormState> {
   const user = await getSessionDoc()
   const next = safeNext(formData.get('next'))
-  if (!user) redirect(`/vhod?next=${encodeURIComponent('/soglasiya')}`)
+  if (!user) redirect(`/login?next=${encodeURIComponent('/soglasiya')}`)
 
   const wanted: ConsentType[] = []
   if (formData.get('pd') === 'on') wanted.push('pd')

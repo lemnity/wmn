@@ -32,11 +32,11 @@ function subscribe(onChange: () => void) {
 
 /**
  * Переключатель темы в профиле. Значение читается из cookie (useSyncExternalStore: на сервере —
- * «Системная»), при выборе пишет cookie и сразу применяет тему скриптом из <head>
+ * «Светлая», как по умолчанию), при выборе пишет cookie и сразу применяет тему скриптом из <head>
  * (window.__mrApplyTheme), без перезагрузки страницы.
  */
 export function ThemeSwitch() {
-  const pref = useSyncExternalStore<ThemePref>(subscribe, readPref, () => 'system')
+  const pref = useSyncExternalStore<ThemePref>(subscribe, readPref, () => 'light')
 
   return (
     <SegmentedControl<ThemePref>
