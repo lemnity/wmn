@@ -11,13 +11,24 @@
  *   node scripts/pages-demo.mjs
  *
  * Кабинет, API и админка не попадают (вход — только экран формы): обход идёт без сессии и пропускает их.
+ *
+ * Вторая копия — «вход как Анна» (https://lemnity.github.io/wmn/anna/): та же сборка с basePath /wmn/anna
+ * и NEXT_PUBLIC_DEMO_USER=anna, обход идёт под сессией anna@example.local (пароль — SEED_PASSWORD из .env,
+ * в логи не попадает) и захватывает кабинет. Кладётся в pages-dist/anna ПОСЛЕ гостевой копии:
+ *   DEMO_BASE=/wmn/anna DEMO_ORIGIN=http://localhost:3101 DEMO_OUT=pages-dist/anna DEMO_USER=anna@example.local \
+ *     node scripts/pages-demo.mjs
+ * Формы и действия там не работают — только просмотр экранов вошедшей.
  */
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const ORIGIN = process.env.DEMO_ORIGIN || 'http://localhost:3100'
-const BASE = '/wmn'
+const BASE = process.env.DEMO_BASE || '/wmn'
+/** Email демо-пользователя: обход под его сессией, вместе с кабинетом. Без него — гостевая копия. */
+const DEMO_USER = process.env.DEMO_USER || ''
+const esc = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const BASE_RE = esc(BASE)
 const OUT = path.resolve(process.env.DEMO_OUT || 'pages-dist')
 
 const START = [
@@ -34,10 +45,21 @@ const START = [
   '/kurs',
   '/soglasiya', '/dokumenty', '/privet',
   '/login',
+  ...(DEMO_USER
+    ? ['/kabinet', '/kabinet/nedelya', '/kabinet/dnevnik', '/kabinet/zapisi', '/kabinet/roddom', '/kabinet/analizy',
+       '/kabinet/analizy/priem', '/kabinet/uvedomleniya', '/kabinet/podpiska', '/kabinet/tihiy-rezhim']
+    : []),
 ].map((p) => BASE + p)
 
 /** Разделы, которых в демо нет: им нужен сервер или сессия. */
-const SKIP = /^\/wmn\/(api|admin|kabinet|kit)(\/|$)|\/new$|\/moi$/
+// Под демо-пользователем кабинет снимаем, но не формы изменения и удаления (там только действия).
+const SKIP = DEMO_USER
+  ? new RegExp(`^${BASE_RE}/(api|admin|kit|login|kabinet/(udalit|izmenit|etap))(/|$)|/new$|/novaya$|/dobavit$|/zagruzit$`)
+  : new RegExp(`^${BASE_RE}/(api|admin|kabinet|kit)(/|$)|/new$|/moi$`)
+
+/** Cookie сессии демо-пользователя (заполняется входом перед обходом). */
+let COOKIE = ''
+const get = (url, init = {}) => fetch(url, { ...init, headers: { ...(init.headers || {}), ...(COOKIE ? { cookie: COOKIE } : {}) } })
 
 const pages = new Set()
 const assets = new Set()
@@ -65,21 +87,21 @@ async function save(file, data) {
   await writeFile(file, data)
 }
 
-/** Ссылки без basePath (обычные <a href="/…">, <img src="/…">) — дописываем /wmn. */
+/** Ссылки без basePath (обычные <a href="/…">, <img src="/…">) — дописываем basePath. Ссылки на /wmn… не трогаем. */
 function withBase(html) {
   return html.replace(/((?:href|src|action|content|poster)=")\/(?!\/|wmn\/|wmn")/g, `$1${BASE}/`)
 }
 
 /** next/image (/_next/image?url=…) на Pages не работает: скачиваем картинку и ставим прямой путь. */
 async function inlineImages(html) {
-  const found = [...new Set(html.match(/\/wmn\/_next\/image\?[^"'\s,)]+/g) || [])]
+  const found = [...new Set(html.match(new RegExp(`${BASE_RE}/_next/image\\?[^"'\\s,)]+`, 'g')) || [])]
   for (const raw of found) {
     const url = decode(raw)
-    let res = await fetch(ORIGIN + url)
+    let res = await get(ORIGIN + url)
     // Оптимизатор демо-сборки может отказать (400 на локальные файлы с basePath) — берём исходник из ?url=.
     if (!res.ok) {
       const src = new URL(url, ORIGIN).searchParams.get('url')
-      if (src?.startsWith('/')) res = await fetch(ORIGIN + src)
+      if (src?.startsWith('/')) res = await get(ORIGIN + src)
     }
     if (!res.ok) {
       console.log(`  нет картинки ${url} → ${res.status}`)
@@ -100,7 +122,7 @@ function collect(html) {
   for (const m of html.matchAll(/src[sS]et="([^"]+)"/g))
     for (const part of decode(m[1]).split(',')) out.push(part.trim().split(' ')[0])
   // Чанки и стили, которые рантайм Next подгружает сам, — из встроенных скриптов.
-  for (const m of html.matchAll(/\/wmn\/_next\/static\/[^"'\\\s)]+/g)) out.push(m[0])
+  for (const m of html.matchAll(new RegExp(`${BASE_RE}/_next/static/[^"'\\\\\\s)]+`, 'g'))) out.push(m[0])
   return out
 }
 
@@ -120,7 +142,7 @@ function enqueue(link) {
 
 async function crawlPage(p) {
   pages.add(p)
-  const res = await fetch(ORIGIN + p, { redirect: 'manual' })
+  const res = await get(ORIGIN + p, { redirect: 'manual' })
   if (res.status !== 200) return console.log(`  пропуск ${p} → ${res.status}`)
   let html = withBase(await res.text())
   html = await inlineImages(html)
@@ -130,9 +152,9 @@ async function crawlPage(p) {
 }
 
 async function crawlAsset(p) {
-  const res = await fetch(ORIGIN + p)
+  const res = await get(ORIGIN + p)
   // Иконки из src/app с basePath next start не отдаёт — берём исходник (icon.svg, apple-icon.png).
-  const icon = p.match(/^\/wmn\/((?:apple-)?icon)-[a-z0-9]+\.(svg|png)/)
+  const icon = p.match(new RegExp(`^${BASE_RE}/((?:apple-)?icon)-[a-z0-9]+\\.(svg|png)`))
   if (!res.ok && icon) {
     const file = assetFile(p)
     await mkdir(path.dirname(file), { recursive: true })
@@ -158,6 +180,20 @@ async function crawlAsset(p) {
 
 await rm(OUT, { recursive: true, force: true })
 await mkdir(OUT, { recursive: true })
+
+if (DEMO_USER) {
+  const password = process.env.SEED_PASSWORD
+  if (!password) throw new Error('DEMO_USER задан, а SEED_PASSWORD нет (возьмите из .env)')
+  const res = await fetch(`${ORIGIN}${BASE}/api/users/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: DEMO_USER, password }),
+  })
+  const token = (res.headers.getSetCookie?.() || []).map((c) => c.split(';')[0]).find((c) => c.startsWith('payload-token='))
+  if (!res.ok || !token) throw new Error(`Вход демо-пользователя не удался: ${res.status}`)
+  COOKIE = token
+  console.log(`Вход: ${DEMO_USER} — ок`)
+}
 
 console.log(`Обход ${ORIGIN}${BASE}/ → ${OUT}`)
 while (queue.length) await crawlPage(queue.shift())

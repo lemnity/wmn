@@ -300,8 +300,8 @@ export function KitShowcase() {
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <Swatch className="bg-oat" name="Овёс" hex="#EFE4D8" note="фон экрана" />
           <Swatch className="bg-milk" name="Молоко" hex="#FBF7F2" note="группы, листы, поля" />
-          <Swatch className="bg-plum" name="Слива" hex="#3B2D4A" note="тёмный акцентный блок" />
-          <Swatch className="bg-accent" name="Лаванда" hex="#6B4F98" note="действие; белый 6.57" />
+          <Swatch className="bg-plum" name="Тёмно-синий" hex="#1F2E5A" note="тёмный акцентный блок" />
+          <Swatch className="bg-accent" name="Синий" hex="#2853C0" note="действие; белый 6.80" />
           <Swatch className="bg-peach" name="Персик" hex="#F2C3A4" note="тропинка на сливе 7.90" />
           <Swatch className="bg-sage" name="Шалфей" hex="#7FA08A" note="сделано (декор)" />
           <Swatch className="bg-ink" name="Текст" hex="#2E2330" note="14.07 на молоке" />
@@ -636,6 +636,63 @@ export function KitShowcase() {
         <div className="rounded-lg bg-surface p-4">
           <EggProgress week={30} day={2} size="compact" />
         </div>
+      </Section>
+
+      <Section
+        id="kit-egg"
+        title="Этапы яичка"
+        description="Стадии по сроку (src/lib/eggProgress.ts). Целое яйцо растёт с 70% до 100% к 36 неделе; после родов птенчик растёт ступенями."
+      >
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {(
+            [
+              { stage: 'whole', scale: 0.7, title: 'Целое, маленькое', when: '1 неделя' },
+              { stage: 'whole', scale: 0.85, title: 'Целое, растёт', when: '≈ 18 неделя' },
+              { stage: 'whole', scale: 1, title: 'Целое, во весь рост', when: 'до 35+6' },
+              { stage: 'hairline', scale: 1, title: 'Первая трещинка', when: '36+0 … 37+6' },
+              { stage: 'cracked', scale: 1, title: 'Сетка трещин', when: '38+0 … 39+6' },
+              { stage: 'hatching', scale: 1, title: 'Вылупляется', when: '40+0 и после ПДР' },
+              {
+                stage: 'chick',
+                growth: 0,
+                scale: 1,
+                title: 'Птенчик',
+                when: 'после родов, 1–13 нед',
+              },
+              {
+                stage: 'chick',
+                growth: 1,
+                scale: 1,
+                title: 'Птенчик подрос',
+                when: 'после родов, 14–27 нед',
+              },
+              {
+                stage: 'chick',
+                growth: 2,
+                scale: 1,
+                title: 'Птенчик большой',
+                when: 'после родов, 28–40 нед',
+              },
+            ] as const
+          ).map((e, i) => (
+            <li
+              key={i}
+              className="flex flex-col items-center gap-2 rounded-lg bg-surface p-4 text-center"
+            >
+              <span className="grid h-24 place-items-end">
+                <span style={{ scale: e.scale }} className="block origin-bottom">
+                  <EggFigure
+                    stage={e.stage}
+                    growth={'growth' in e ? e.growth : 0}
+                    className="h-20 w-auto"
+                  />
+                </span>
+              </span>
+              <span className="text-body-sm font-semibold text-ink">{e.title}</span>
+              <span className="text-caption text-ink-muted">{e.when}</span>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section id="kit-flags" title="Красные флаги">

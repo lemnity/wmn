@@ -51,6 +51,7 @@ node_modules/
 
 # Демо для GitHub Pages (scripts/pages-demo.mjs)
 /.next-demo/
+/.next-demo-anna/
 /pages-dist/
 
 # Демо-портреты специалистов (сгенерированы, не реальные люди) — pnpm seed:photos

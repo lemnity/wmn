@@ -27,6 +27,7 @@ const eslintConfig = [
     ignores: [
       '.next/',
       '.next-demo/',
+      '.next-demo-anna/',
       'pages-dist/',
       'src/payload-types.ts',
       'src/payload-generated-schema.ts',

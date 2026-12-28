@@ -15,8 +15,7 @@ import { getSession, type SessionUser } from '@/data/session'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 
-/** Статичная демо-копия для GitHub Pages (scripts/pages-demo.mjs): плашка «Демо», без SW и установки. */
-const STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_DEMO === '1'
+import { DEMO_GUEST_HREF, DEMO_USER_NAME, STATIC_DEMO } from '@/lib/demo'
 
 /** Gilroy (веб-лицензия заказчика) — весь интерфейс: текст 400/500, заголовки и крупные числа 600/700. */
 const gilroy = localFont({
@@ -61,9 +60,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
   const session = await getShellSession()
   const variant = variantForSession(session)
-  const htmlClass = [gilroy.variable, variant === 'quiet' ? 'quiet' : '']
-    .filter(Boolean)
-    .join(' ')
+  const htmlClass = [gilroy.variable, variant === 'quiet' ? 'quiet' : ''].filter(Boolean).join(' ')
 
   return (
     <html lang="ru" className={htmlClass} suppressHydrationWarning>
@@ -85,7 +82,16 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         </a>
         {STATIC_DEMO ? (
           <p className="relative z-[70] bg-inverse px-4 py-2 text-center text-caption text-on-inverse">
-            Демо-версия для просмотра: вход, запись и формы здесь не работают. Данные — примеры.
+            {DEMO_USER_NAME ? (
+              <>
+                Демо: вы вошли как {DEMO_USER_NAME}. Формы здесь не сохраняются, данные — примеры.{' '}
+                <a href={DEMO_GUEST_HREF} className="font-semibold underline underline-offset-4">
+                  Выйти из демо
+                </a>
+              </>
+            ) : (
+              'Демо-версия для просмотра: запись и формы здесь не работают. Данные — примеры.'
+            )}
           </p>
         ) : null}
         <AppHeader variant={variant} />

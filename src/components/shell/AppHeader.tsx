@@ -1,4 +1,4 @@
-import { LogIn, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import Link from 'next/link'
 
 import type { ShellVariant } from '../mock'
@@ -11,23 +11,22 @@ const headerAction =
 
 /**
  * Липкая бежевая шапка (bg-hero, продолжается в HeroHeader экрана): логотип слева, справа — одно контекстное действие и всегда — «Срочно».
- * Гость: «Войти» — иконка с видимой подписью (одна иконка без подписи не читалась как вход).
+ * Гость: только «Срочно» — вход в листе «Ещё» и на приветствии (шапка не перегружена).
  * Вошедшая и тихий режим: «ИИ-чат» — «искры» (Sparkles) с подписью, а не облачко: облачко читается как «сообщения».
  * Высота 64px + safe-area сверху; от неё отсчитывается верх обычного Sheet.
  */
 export function AppHeader({ variant }: { variant: ShellVariant }) {
   return (
-    <header data-shell className="sticky top-0 z-30 bg-hero lg:hidden pt-[env(safe-area-inset-top)] text-on-hero">
+    <header
+      data-shell
+      className="sticky top-0 z-30 bg-hero lg:hidden pt-[env(safe-area-inset-top)] text-on-hero"
+    >
       <div className="mx-auto flex h-16 max-w-[480px] items-center gap-2 px-gutter">
         <div className="min-w-0 flex-1">
           <Logo />
         </div>
-        {variant === 'guest' ? (
-          <Link href="/login" className={headerAction}>
-            <LogIn aria-hidden="true" className="size-5" strokeWidth={1.75} />
-            Войти
-          </Link>
-        ) : (
+        {/* Гостю в шапке только «Срочно»: вход — в «Ещё» («Войти или зарегистрироваться») и «Начать» на приветствии */}
+        {variant === 'guest' ? null : (
           <Link href="/chat" className={headerAction}>
             <Sparkles aria-hidden="true" className="size-5" strokeWidth={1.75} />
             ИИ-чат
