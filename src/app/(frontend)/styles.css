@@ -637,8 +637,18 @@ select:not([multiple]):not([size]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C4B5C3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
-/* Приветствие /privet (components/welcome/WelcomeScreen): пока оно на странице, оболочку не показываем —
-   экран лежит внутри <main> со своим слоем и иначе оказался бы под шапкой и сайдбаром. */
-body:has([data-welcome]) [data-shell] {
+/* Приветствие (components/welcome/WelcomeScreen, src/lib/welcome.ts). Экран лежит внутри <main> со своим слоем,
+   поэтому оболочку (шапка, сайдбар, нижнее меню, подвал — [data-shell]) прячем, пока он виден.
+   gate — поверх главной гостя: после «Посмотреть без входа» на <html> встаёт data-welcomed и экран исчезает;
+   page — отдельный адрес /privet, виден всегда. */
+html[data-welcomed] [data-welcome='gate'] {
+  display: none;
+}
+html:not([data-welcomed]):has([data-welcome='gate']),
+html:has([data-welcome='page']) {
+  overflow: hidden;
+}
+html:not([data-welcomed]) body:has([data-welcome='gate']) [data-shell],
+body:has([data-welcome='page']) [data-shell] {
   display: none;
 }

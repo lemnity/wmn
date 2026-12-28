@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/shell/SiteFooter'
 import { FooterGate } from '@/components/shell/FooterGate'
 import { DesktopSidebar } from '@/components/shell/DesktopSidebar'
 import { THEME_SCRIPT } from '@/lib/theme'
+import { WELCOME_SCRIPT } from '@/lib/welcome'
 import { variantForSession } from '@/components/shell/variant'
 import { getSession, type SessionUser } from '@/data/session'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
@@ -72,6 +73,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           next/script beforeInteractive в App Router выполняется позже первой отрисовки — было бы мигание.
         */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Приветствие гостя, уже закрытое в этом сеансе, прячем до отрисовки (src/lib/welcome.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: WELCOME_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-canvas text-ink antialiased">
         <a

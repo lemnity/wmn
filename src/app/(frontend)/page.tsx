@@ -6,6 +6,7 @@ import { GuestHome } from '@/components/today/GuestHome'
 import { QuietBento } from '@/components/today/QuietBento'
 import { QuietHome } from '@/components/today/QuietHome'
 import { TodayBento } from '@/components/today/TodayBento'
+import { WelcomeScreen } from '@/components/welcome/WelcomeScreen'
 import { listBagItems, listSupportContacts } from '@/data/content'
 import { todayLocalDay } from '@/data/dates'
 import { listUpcomingEvents } from '@/data/events'
@@ -31,8 +32,10 @@ export default async function HomePage(props: {
   if (!session || !user) {
     const data = await getGuestHomeData()
     // Мобила и планшет — GuestHome; ПК (lg+) — бенто-сетка (docs/design/desktop.md).
+    // Приветствие — стартовый экран гостя: поверх главной, пока не нажали «Посмотреть без входа» (src/lib/welcome.ts).
     return (
       <>
+        <WelcomeScreen mode="gate" />
         <div className="lg:hidden">
           <GuestHome {...data} />
         </div>

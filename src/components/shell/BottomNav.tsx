@@ -31,6 +31,7 @@ export function BottomNav({ variant }: { variant: ShellVariant }) {
   return (
     <>
       <nav
+        data-shell
         aria-label="Основная навигация"
         className="fixed inset-x-0 bottom-0 z-30 border-t lg:hidden border-line bg-surface pb-[env(safe-area-inset-bottom)]"
       >

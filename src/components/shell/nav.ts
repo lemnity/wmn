@@ -276,7 +276,7 @@ export function isActive(pathname: string, href: string): boolean {
 }
 
 /** Пошаговые сценарии без нижней навигации (screens.md, 2.2): внизу у них липкая кнопка шага. */
-export const navHiddenOn = ['/privet', '/podbor', '/login', '/soglasiya', '/obyavleniya/new', '/kabinet/dnevnik/novaya', '/chat', '/specialisty/zayavka']
+export const navHiddenOn = ['/podbor', '/login', '/soglasiya', '/obyavleniya/new', '/kabinet/dnevnik/novaya', '/chat', '/specialisty/zayavka']
 
 /** Пошаговые сценарии с динамическим сегментом: запись на экскурсию /roddoma/<slug>/ekskursiya. */
 const navHiddenPatterns = [/^\/roddoma\/[^/]+\/ekskursiya(\/|$)/]

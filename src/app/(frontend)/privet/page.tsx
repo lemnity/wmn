@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 export default async function WelcomePage() {
   const session = await getSession().catch(() => null)
   if (session) redirect('/')
-  return <WelcomeScreen />
+  return <WelcomeScreen mode="page" />
 }

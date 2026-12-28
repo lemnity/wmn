@@ -1,21 +1,27 @@
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 
-import { GUEST_PARAM, WELCOME_LOGIN_HREF } from '@/lib/welcome'
+import { WELCOME_LOGIN_HREF } from '@/lib/welcome'
 
 import { BrandMark } from '../shell/Logo'
 import { UrgentButton } from '../shell/UrgentButton'
+import { WelcomeDismiss } from './WelcomeDismiss'
 
 /**
- * Приветственный экран (/privet): слива во весь экран, «парящая» плитка со знаком в мягких кольцах,
+ * Приветственный экран — стартовый для гостя (src/lib/welcome.ts). mode="gate" — поверх главной,
+ * прячется после «Посмотреть без входа» до конца сеанса; mode="page" — отдельный адрес /privet.
+ * Слива во весь экран, «парящая» плитка со знаком в мягких кольцах,
  * заголовок и одна главная кнопка «Начать» → вход → кабинет. «Срочно» есть и здесь (правило продукта:
  * всегда на виду). Экран лежит внутри <main> (свой слой z-10), поэтому оболочку — шапку, сайдбар, подвал
- * с [data-shell] — прячет правило body:has([data-welcome]) в styles.css; нижнее меню скрыто через navHiddenOn.
+ * и нижнее меню с [data-shell] — прячут правила «Приветствие» в styles.css.
  * Цвета — пары inverse/on-inverse, поэтому экран одинаково читается в светлой и тёмной теме.
  */
-export function WelcomeScreen() {
+export function WelcomeScreen({ mode }: { mode: 'gate' | 'page' }) {
   return (
-    <div data-welcome className="fixed inset-0 z-[65] overflow-y-auto bg-inverse text-on-inverse">
+    <div
+      data-welcome={mode}
+      className="fixed inset-0 z-[65] overflow-y-auto bg-inverse text-on-inverse"
+    >
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)] lg:max-w-[34rem] lg:justify-center lg:py-12">
         <header className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2.5">
@@ -70,13 +76,10 @@ export function WelcomeScreen() {
           <p className="text-center text-caption text-on-inverse-muted">
             Вход по email или через VK ID
           </p>
-          {/* Обычная ссылка, не next/link: отметку «без входа» ставит proxy на полном запросе (клиентский переход её теряет) */}
-          <a
-            href={`/?${GUEST_PARAM}=1`}
+          <WelcomeDismiss
+            mode={mode}
             className="mt-2 inline-flex min-h-tap items-center self-center px-3 text-body-sm font-medium text-on-inverse underline-offset-4 hover:underline"
-          >
-            Посмотреть без входа
-          </a>
+          />
         </div>
       </div>
     </div>

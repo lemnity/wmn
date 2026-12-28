@@ -28,3 +28,11 @@ describe('тема оформления', () => {
     expect(THEME_SCRIPT).not.toContain(":'system'}")
   })
 })
+
+describe('приветствие гостя', () => {
+  it('скрипт до отрисовки читает отметку сеанса и ставит data-welcomed', async () => {
+    const { WELCOME_SCRIPT, WELCOME_STORAGE_KEY, WELCOMED_ATTR } = await import('@/lib/welcome')
+    expect(WELCOME_SCRIPT).toContain(`sessionStorage.getItem('${WELCOME_STORAGE_KEY}')`)
+    expect(WELCOME_SCRIPT).toContain(`setAttribute('${WELCOMED_ATTR}'`)
+  })
+})
