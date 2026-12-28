@@ -25,7 +25,8 @@ export async function seedTestUser(): Promise<void> {
   // Create fresh test user
   await payload.create({
     collection: 'users',
-    data: testUser,
+    // В админку пускают только персонал, редакторов и админов (Users.access.admin).
+    data: { ...testUser, role: 'admin', stage: 'pregnant' },
   })
 }
 
