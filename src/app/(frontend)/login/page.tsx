@@ -7,8 +7,6 @@ import Link from 'next/link'
 import { BrandMark } from '@/components/shell/Logo'
 import { UrgentButton } from '@/components/shell/UrgentButton'
 import { HeartHero } from '@/components/welcome/HeartHero'
-import { buttonClasses, ButtonLink } from '@/components/ui'
-import { DEMO_USER_HREF, STATIC_DEMO } from '@/lib/demo'
 import { getSession } from '@/data/session'
 import { DEFAULT_NEXT, safeNext } from '@/lib/auth/safeNext'
 import { getVkConfig } from '@/lib/auth/vkId'
@@ -100,38 +98,12 @@ export default async function VhodPage({ searchParams }: Props) {
             {/* Телефон: синий фон, форма — светлая «шторка» снизу во всю ширину (поля и чекбокс на светлом
                 читаются лучше, чем на синем). ПК: шторка растворяется в светлой колонке. */}
             <div className="relative z-10 -mx-5 mt-auto flex flex-col gap-6 rounded-t-[2rem] bg-surface px-5 pt-7 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-[0_-20px_48px_-20px_rgb(0_0_0/0.35)] max-lg:motion-safe:animate-sheet-up sm:-mx-8 lg:shadow-none sm:px-8 lg:mx-0 lg:my-auto lg:rounded-none lg:bg-transparent lg:px-0 lg:py-10">
-              {STATIC_DEMO ? (
-                <div className="flex flex-col gap-8 motion-safe:animate-rise">
-                  <div className="flex flex-col gap-2">
-                    <h1 className="font-display text-display font-semibold text-ink lg:text-display-lg">
-                      Демо-версия
-                    </h1>
-                    <p className="text-body text-ink-muted">
-                      Код на почту здесь не придёт: это копия сайта без сервера. Можно сразу открыть
-                      кабинет тестовой мамы — Анны, 25 неделя.
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    {/* Обычная <a>: копия Анны лежит на другом basePath (/wmn/anna), next/link его не знает */}
-                    <a
-                      href={DEMO_USER_HREF}
-                      className={buttonClasses({ size: 'lg', fullWidth: true })}
-                    >
-                      Войти как Анна (демо)
-                    </a>
-                    <ButtonLink href="/" variant="ghost" fullWidth>
-                      Смотреть без входа
-                    </ButtonLink>
-                  </div>
-                </div>
-              ) : (
-                <LoginForm
-                  next={next}
-                  initialMode={mode}
-                  vkEnabled={getVkConfig() !== null}
-                  vkError={first(params.oshibka) === 'vk'}
-                />
-              )}
+              <LoginForm
+                next={next}
+                initialMode={mode}
+                vkEnabled={getVkConfig() !== null}
+                vkError={first(params.oshibka) === 'vk'}
+              />
               {back.href !== '/' ? (
                 <Link
                   href={back.href}

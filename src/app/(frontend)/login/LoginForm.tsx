@@ -4,6 +4,7 @@ import { CircleAlert, Mail } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import { Button, Checkbox, Input } from '@/components/ui'
+import { DEMO_USER_HREF, STATIC_DEMO } from '@/lib/demo'
 
 type Step = 'email' | 'code'
 
@@ -44,6 +45,26 @@ const MODE_TEXT: Record<
 }
 
 const CODE_INPUT_ID = 'vhod-code'
+
+/**
+ * Демо-копия на GitHub Pages: сервера нет, поэтому вход имитируется — email и код тестовой мамы
+ * уже подставлены, запросов нет, после «Войти» открывается копия кабинета Анны.
+ */
+const DEMO_EMAIL = 'anna@example.local'
+const DEMO_CODE = '123456'
+const DEMO_DELAY_MS = 600
+
+function pause(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function DemoNote({ children }: { children: string }) {
+  return (
+    <p className="rounded-lg bg-accent-soft px-4 py-3 text-body-sm text-pretty text-accent-ink">
+      {children}
+    </p>
+  )
+}
 
 const TITLE = 'font-display text-display font-semibold text-ink lg:text-display-lg'
 
@@ -119,7 +140,7 @@ export function LoginForm({
   const [mode, setMode] = useState<AuthMode>(initialMode)
   const text = MODE_TEXT[mode]
   const [step, setStep] = useState<Step>('email')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(STATIC_DEMO ? DEMO_EMAIL : '')
   // Согласие с политикой (152-ФЗ): без отметки код не отправляем и VK ID не открываем.
   // Запись согласия в базе по-прежнему делает /soglasiya после первого входа.
   const [agreed, setAgreed] = useState(false)
@@ -144,6 +165,14 @@ export function LoginForm({
   async function sendCode() {
     setError(null)
     setLoading(true)
+    if (STATIC_DEMO) {
+      await pause(DEMO_DELAY_MS)
+      setStep('code')
+      setCode(DEMO_CODE)
+      setWait(59)
+      setLoading(false)
+      return
+    }
     try {
       const { status, data } = await postJson('/api/auth/code', { email })
       if (status === 200) {
@@ -190,6 +219,12 @@ export function LoginForm({
       return
     }
     setLoading(true)
+    if (STATIC_DEMO) {
+      await pause(DEMO_DELAY_MS)
+      // Обычный переход: копия Анны лежит на другом basePath (/wmn/anna).
+      window.location.assign(DEMO_USER_HREF)
+      return
+    }
     try {
       const { status, data } = await postJson('/api/auth/verify', { email, code, next })
       if (status === 200 && typeof data.next === 'string') {
@@ -234,6 +269,9 @@ export function LoginForm({
             Если его нет — загляните в «Спам».
           </p>
         </div>
+        {STATIC_DEMO ? (
+          <DemoNote>Демо: письма нет, код уже подставлен — нажмите «Войти».</DemoNote>
+        ) : null}
         <form method="post" onSubmit={onCodeSubmit} className="flex flex-col gap-5" noValidate>
           <Input
             id={CODE_INPUT_ID}
@@ -285,6 +323,9 @@ export function LoginForm({
         <h1 className={TITLE}>{text.title}</h1>
         <p className="text-body text-pretty text-ink-muted">{text.lead}</p>
       </div>
+      {STATIC_DEMO ? (
+        <DemoNote>Демо: письма не будет, данные тестовой мамы Анны уже подставлены.</DemoNote>
+      ) : null}
 
       {vkEnabled ? (
         <div className="flex flex-col gap-6">
